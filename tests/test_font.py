@@ -7,6 +7,7 @@ from fontTools.ttLib import TTFont
 from build import build
 from tests.shaping import Shape
 from tintline.base import FAMILY, SOURCE, STYLES, WEB_CUTS
+from tintline.color import FOREGROUND
 
 
 class FamilyTest(unittest.TestCase):
@@ -92,7 +93,8 @@ class FamilyTest(unittest.TestCase):
                     self.assertTrue(glyph.isComposite())
                     self.assertEqual(glyph.getComponentNames(f["glyf"]), [layer.name])
                     self.assertEqual(f["hmtx"][name], f["hmtx"][layer.name])
-                    self.assertLess(layer.colorID, f["CPAL"].numPaletteEntries)
+                    if layer.colorID != FOREGROUND:
+                        self.assertLess(layer.colorID, f["CPAL"].numPaletteEntries)
 
     def test_size_budgets(self):
         for path in self.root.iterdir():

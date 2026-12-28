@@ -7,6 +7,7 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
 from tintline.base import make_base
+from tintline.color import FOREGROUND
 from tintline.drawing import redraw
 from tintline.lexer import highlight
 
@@ -20,6 +21,7 @@ class Shape:
         self.layers = {
             font.getGlyphID(name): (font.getGlyphID(layers[0].name), layers[0].colorID)
             for name, layers in font["COLR"].ColorLayers.items()
+            if layers[0].colorID != FOREGROUND
         }
 
     def run(self, text, **features):

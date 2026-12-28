@@ -31,6 +31,7 @@ PALETTES = (
 )
 
 IDENT = ascii_letters + digits + "_$"
+FOREGROUND = 0xFFFF
 
 
 def rgba(rgb):
@@ -73,8 +74,9 @@ class Rules:
             pen = TTGlyphPen(glyf)
             if glyf[base].numberOfContours:
                 pen.addComponent(base, (1, 0, 0, 1, 0, 0))
-                if role is not None:
-                    self.layers[name] = [(base, int(role))]
+                # Route plain and colored text through the same rasterizer. The
+                # foreground sentinel follows the app's text color, even on selection.
+                self.layers[name] = [(base, FOREGROUND if role is None else int(role))]
             glyf[name] = pen.glyph()
             self.font["hmtx"][name] = self.font["hmtx"][base]
             copies.append(name)

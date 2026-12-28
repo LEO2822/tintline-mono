@@ -164,4 +164,6 @@ def highlight(font):
     numbers(rules)
     calls(rules)
     evidence(rules)
+    rules.variants("Symbol", None, "[](){};=<>&|/:.?!+*-@#%~^,")
+    rules.passes.append("sub @srcSymbol by @vSymbol;")
     rules.compile()
