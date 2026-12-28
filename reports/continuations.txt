@@ -1,7 +1,7 @@
 6,107 distinct files {'c': 37, 'cpp': 5286, 'javascript': 778, 'typescript': 6}
 SHA-256 of sorted file digests 83296310306538c2f7a6e0769016be884c630bbe9e2c8272632067578518d327
 185,979 leading stars, 16,063 distinct row and label pairs
-Tintline Mono Regular 4cd659ab4ebb0ac21fd8c6fa3cd40fded37479e70032e5bb0637debb90f7f1da
+Tintline Mono Regular b1531ea652dd165ef6db060de2e60b61f0df21366112cffd484188b91a24be61
 Detected 131,417 of 185,173 comment stars.
 Miscolored 2 of 806 other stars.
 Miscolored 2 of 52 non-comment controls.

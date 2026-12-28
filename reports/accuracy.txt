@@ -13,22 +13,22 @@ $ uv run --locked -m checks.accuracy
   keyword     293 match     303 predicted     313 reference   precision 96.70%  recall 93.61%
 
 $ uv run --locked -m checks.accuracy --project --auto
-60,805 non-space characters
-   string  15,160 match  16,098 predicted  23,067 reference   precision 94.17%  recall 65.72%
-  comment   3,987 match   4,053 predicted   3,987 reference   precision 98.37%  recall 100.00%
-   number   1,171 match   1,232 predicted   1,180 reference   precision 95.05%  recall 99.24%
-  keyword   3,690 match   7,130 predicted   3,738 reference   precision 51.75%  recall 98.72%
+64,314 non-space characters
+   string  16,453 match  17,404 predicted  24,544 reference   precision 94.54%  recall 67.03%
+  comment   4,290 match   4,356 predicted   4,290 reference   precision 98.48%  recall 100.00%
+   number   1,173 match   1,234 predicted   1,182 reference   precision 95.06%  recall 99.24%
+  keyword   3,869 match   7,403 predicted   3,917 reference   precision 52.26%  recall 98.77%
 
 $ uv run --locked -m checks.accuracy --project
-60,805 non-space characters
-   string  15,160 match  16,098 predicted  23,067 reference   precision 94.17%  recall 65.72%
-  comment   3,987 match   4,032 predicted   3,987 reference   precision 98.88%  recall 100.00%
-   number   1,171 match   1,232 predicted   1,180 reference   precision 95.05%  recall 99.24%
-  keyword   3,713 match   4,643 predicted   3,738 reference   precision 79.97%  recall 99.33%
+64,314 non-space characters
+   string  16,453 match  17,404 predicted  24,544 reference   precision 94.54%  recall 67.03%
+  comment   4,290 match   4,335 predicted   4,290 reference   precision 98.96%  recall 100.00%
+   number   1,173 match   1,234 predicted   1,182 reference   precision 95.06%  recall 99.24%
+  keyword   3,892 match   4,835 predicted   3,917 reference   precision 80.50%  recall 99.36%
 
 $ uv run --locked -m checks.accuracy --project --blocks
-60,805 non-space characters
-   string  22,986 match  23,729 predicted  23,067 reference   precision 96.87%  recall 99.65%
-  comment   3,987 match   3,987 predicted   3,987 reference   precision 100.00%  recall 100.00%
-   number   1,176 match   1,180 predicted   1,180 reference   precision 99.66%  recall 99.66%
-  keyword   3,713 match   3,896 predicted   3,738 reference   precision 95.30%  recall 99.33%
+64,314 non-space characters
+   string  24,458 match  25,214 predicted  24,544 reference   precision 97.00%  recall 99.65%
+  comment   4,290 match   4,290 predicted   4,290 reference   precision 100.00%  recall 100.00%
+   number   1,178 match   1,182 predicted   1,182 reference   precision 99.66%  recall 99.66%
+  keyword   3,892 match   4,088 predicted   3,917 reference   precision 95.21%  recall 99.36%
