@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tintline Mono · Syntax highlighting in a font</title>
+    <meta
+      name="description"
+      content="Try Tintline Mono, a free monospaced font that colors code as you type. Download desktop and web fonts for personal or commercial work."
+    >
+    <link rel="icon" href="mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="tintline.css">
+    <link rel="stylesheet" href="site.css">
+  </head>
+  <body>
+    <a class="skip" href="#code">Skip to editor</a>
+    <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
+      <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8 8 0 1 1 .4 6" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
+      </symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></symbol>
+    </svg>
+    <header class="masthead">
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="#top" aria-label="Tintline home">
+          <svg aria-hidden="true" viewBox="0 0 40 28">
+            <path d="M0 28 10 0h7L7 28Zm11.5 0 10-28h7l-10 28ZM23 28 33 0h7L30 28Z" />
+          </svg>
+          Tintline
+        </a>
+        <div class="nav-links">
+          <a href="#playground">Playground</a>
+        </div>
+        <a class="button" href="downloads/TintlineMono.zip" download
+          ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download font</a
+        >
+      </nav>
+    </header>
+    <main id="top" class="wrap">
+      <section class="hero" aria-labelledby="title">
+        <div class="display">
+          <h1 id="title">Tintline Mono</h1>
+          <svg class="spectrum" viewBox="0 0 244 102" aria-hidden="true">
+            <path fill="#ff6043" d="M0 102 36 0h30L30 102Z" />
+            <path fill="#ffac26" d="M35.6 102 71.6 0h30l-36 102Z" />
+            <path fill="#e6d940" d="M71.2 102 107.2 0h30l-36 102Z" />
+            <path fill="#3cbb86" d="M106.8 102 142.8 0h30l-36 102Z" />
+            <path fill="#4599f5" d="M142.4 102 178.4 0h30l-36 102Z" />
+            <path fill="#9566ed" d="M178 102 214 0h30l-36 102Z" />
+          </svg>
+        </div>
+        <div class="subhead">
+          <p>A monospaced font with syntax highlighting built in.</p>
+          <a class="plain-link" href="example.html"
+            >Try without JavaScript<svg class="icon" aria-hidden="true">
+              <use href="#external" />
+            </svg></a
+          >
+        </div>
+      </section>
+      <section id="playground" class="playground" aria-label="Editable playground" data-theme="ink">
+        <div class="editor">
+          <div class="gutter js" aria-hidden="true" hidden><div id="lines"></div></div>
+          <textarea
+            aria-label="Type or paste code"
+            id="code"
+            class="tintline"
+            data-palette="ink"
+            wrap="off"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            rows="9"
+          >const colors = ["coral", "mint", "violet"];
+
+function paint(text, index = 0) {
+  const color = colors[index % colors.length];
+  return { text, color, bold: true };
+}
+
+// Try editing the string below
+paint("Hello, world!", 2);</textarea>
+        </div>
+      </section>
+      <div class="caption">
+        <p>Type or paste code above. Everything stays in your browser.</p>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span>Tintline Mono v0.1.0</span
+      ><span
+        >Based on <a href="https://github.com/vercel/geist-font">Geist Mono</a> · Inspired by
+        <a href="https://geist-mono-highlight.vercel.app/">Geist Mono Highlight</a></span
+      >
+    </footer>
+  </body>
+</html>
