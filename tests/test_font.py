@@ -228,6 +228,37 @@ class FamilyTest(unittest.TestCase):
                     sorted(used), list(range(table.LookupList.LookupCount))
                 )
 
+    def test_every_substitution_preserves_the_underlying_character(self):
+        for path in self.root.iterdir():
+            with self.subTest(path=path.name), TTFont(path) as font:
+                layers = font["COLR"].ColorLayers
+                outlines = font["glyf"]
+                metrics = font["hmtx"].metrics
+
+                base = {name: data[0].name for name, data in layers.items()}
+                for name in font.getGlyphOrder():
+                    if not outlines[name].numberOfContours:
+                        base[name] = None
+
+                for lookup in font["GSUB"].table.LookupList.Lookup:
+                    self.assertIn(lookup.LookupType, (1, 6, 8))
+                    if lookup.LookupType == 6:
+                        # Contextual rules dispatch to the same single substitutions.
+                        continue
+                    for table in lookup.SubTable:
+                        pairs = (
+                            table.mapping.items()
+                            if lookup.LookupType == 1
+                            else zip(
+                                table.Coverage.glyphs, table.Substitute, strict=True
+                            )
+                        )
+                        for old, new in pairs:
+                            self.assertEqual(
+                                base.get(old, old), base.get(new, new), (old, new)
+                            )
+                            self.assertEqual(metrics[old], metrics[new], (old, new))
+
     def test_color_glyphs_share_outlines_and_have_a_fallback(self):
         for path in self.root.iterdir():
             with self.subTest(font=path.stem), TTFont(path) as f:

@@ -103,7 +103,13 @@ class Rules:
         self.definitions.append(f"@{label} = [{' '.join(names)}];")
 
     def variants(self, tag: str, role: Role | None, chars=None, *, word_ends=False):
-        bases = self.alphabet if chars is None else self.names(chars)
+        # Matched input and output orders let OpenType encode contiguous
+        # substitutions as a single offset instead of a list of glyph IDs.
+        bases = (
+            self.alphabet
+            if chars is None
+            else sorted(self.names(chars), key=self.font.getGlyphID)
+        )
         glyf = self.font["glyf"]
         source, target = f"src{tag}", f"v{tag}"
         copies = []

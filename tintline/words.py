@@ -145,8 +145,8 @@ def keywords(rules: Rules):
     rules.variants("Hint", None, ascii_letters + digits + "_$ .,:!+-*/%&|~?")
     # Only conditional and leading words need an uncolored intermediate state.
     tentative = sorted(set("".join(CONDITIONAL.split()) + "".join(LEADING)))
-    rules.variants("Maybe", None, tentative, word_ends=True)
-    rules.group("confirmed", [rules.cmap[c] + ".Key" for c in tentative])
+    maybe = rules.variants("Maybe", None, tentative, word_ends=True)
+    rules.group("confirmed", [rules.bases[name] + ".Key" for name in maybe])
     for tag, role, text in (
         ("Key", Role.KEYWORD, STRONG + SQL + CONDITIONAL),
         ("PossibleType", None, TYPES),

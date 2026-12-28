@@ -99,7 +99,7 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     def group(name):
         if coverage == "ASCII":
             # Keep both the letter and identifier classes contiguous.
-            return name in words, chars[name].isalpha(), chars[name]
+            return name not in words, chars[name].isalpha(), chars[name]
         # Contiguous word classes shrink the lookup tables. Grouping accents
         # by base also lets compression reuse their outlines and deltas.
         parts = font["glyf"][name].getComponentNames(font["glyf"])
