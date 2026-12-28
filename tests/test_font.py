@@ -262,13 +262,13 @@ class FamilyTest(unittest.TestCase):
 
     def test_size_budgets(self):
         for path in self.root.iterdir():
-            budget = 275_000 if path.suffix == ".ttf" else 55_000
+            budget = 275_000 if path.suffix == ".ttf" else 50_000
             if "ASCII" in path.name:
                 budget = 18_000
             elif "Latin" in path.name:
                 budget = 28_000
             elif "Variable" in path.name:
-                budget = 380_000 if path.suffix == ".ttf" else 85_000
+                budget = 380_000 if path.suffix == ".ttf" else 82_000
             self.assertLess(path.stat().st_size, budget, path.name)
 
     def test_shared_layers_match_the_web_palette_and_outlines(self):
@@ -280,8 +280,17 @@ class FamilyTest(unittest.TestCase):
 
         for path in self.root.glob("*.ttf"):
             with TTFont(path) as desktop, TTFont(path.with_suffix(".woff2")) as web:
-                self.assertLess(len(desktop.reader["COLR"]), len(web.reader["COLR"]))
+                self.assertEqual(desktop.reader["COLR"], web.reader["COLR"])
                 self.assertEqual(layers(desktop), layers(web))
+        for path in self.root.iterdir():
+            with self.subTest(path=path.name), TTFont(path) as font:
+                entries = layers(font)
+                unique = {layer for record in entries.values() for layer in record}
+                self.assertLess(len(unique), len(entries))
+                # COLRv0 has a 14-byte header, six bytes per base, four per layer.
+                self.assertEqual(
+                    len(font.reader["COLR"]), 14 + 6 * len(entries) + 4 * len(unique)
+                )
 
     def test_palette_contrast(self):
         def luminance(rgb):

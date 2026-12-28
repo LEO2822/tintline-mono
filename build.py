@@ -29,6 +29,7 @@ def build(output: Path) -> None:
         # Several variant sets are only used as classes by contextual rules.
         font["GSUB"].prune_lookups()
         font["post"].formatType = 3.0
+        share_layers(font, compact_alphabet=bool(cut))
         for fmt in ("woff2",) if cut else ("woff2", "ttf"):
             file = output / f"TintlineMono-{style}.{fmt}"
             if fmt == "woff2":
@@ -37,9 +38,7 @@ def build(output: Path) -> None:
                     transformedTables={"glyf", "loca", "hmtx"}
                 )
             else:
-                # Brotli compresses the original sequential indices better.
                 font.flavor = font.flavorData = None
-                share_layers(font)
             font.save(file)
             print(f"{file.name}: {file.stat().st_size:,} bytes")
 
