@@ -135,14 +135,14 @@ def render(source, language, palette="ink"):
     return "".join(output)
 
 
-def embedded_css(text):
-    root = Path(__file__).resolve().parent
+def web_face(text):
     if text.isascii():
-        face = "ASCII"
-    elif all(ord(ch) <= 255 for ch in text):
-        face = "Latin"
-    else:
-        face = "Regular"
+        return "ASCII"
+    return "Latin" if all(ord(ch) <= 255 for ch in text) else "Regular"
+
+
+def embedded_css(face):
+    root = Path(__file__).resolve().parent
     binary = (root / "fonts" / f"TintlineMono-{face}.woff2").read_bytes()
     data = base64.b64encode(binary).decode("ascii")
     css = (root / "tintline.css").read_text(encoding="utf-8")
@@ -153,16 +153,23 @@ def embedded_css(text):
     )
 
 
+def license_details():
+    license_text = Path(__file__).with_name("OFL.txt").read_text(encoding="utf-8")
+    return (
+        "<details><summary>Tintline Mono · Font license</summary>"
+        f"<pre>{escape(license_text)}</pre></details>"
+    )
+
+
 def standalone(source, language, palette="ink"):
     block = render(source, language, palette)
-    license_text = Path(__file__).with_name("OFL.txt").read_text(encoding="utf-8")
     return f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Code sample · Tintline Mono</title>
 <style>
-{embedded_css(source)}
+{embedded_css(web_face(source))}
 :root {{ color-scheme: light dark; font: 100%/1.6 system-ui, sans-serif; }}
 body {{ max-width: 58rem; margin: 5vw auto; padding: 0 4vw; }}
 pre.tintline {{ font-size: 1rem; overflow: auto; padding: 1.3em; border-radius: .55em; tab-size: 4; }}
@@ -172,7 +179,7 @@ details pre {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
 </style>
 <main>
 {block}
-<details><summary>Tintline Mono · Font license</summary><pre>{escape(license_text)}</pre></details>
+{license_details()}
 </main>
 </html>"""
 

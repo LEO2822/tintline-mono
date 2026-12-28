@@ -182,6 +182,29 @@ def check_portable(browser, url):
     page.close()
 
 
+def check_editable_demo(browser):
+    url = (ROOT / "downloads/TintlineMono-demo.html").as_uri()
+    page = browser.new_page(
+        java_script_enabled=False, offline=True, viewport={"width": 320, "height": 800}
+    )
+    page.goto(url, wait_until="networkidle")
+    assert page.evaluate("""[...document.querySelectorAll('textarea, pre')].every(
+        el => el.scrollWidth <= el.clientWidth + 1
+    )""")
+    code = page.locator("#example")
+    line = 'return "café"; // return 42'
+    code.fill(line)
+    code.blur()
+    active = Image.open(BytesIO(code.screenshot())).convert("RGB")
+    for role in (Role.KEYWORD, Role.STRING, Role.COMMENT):
+        assert contains(active, PALETTES[2][2].split()[role]), role
+    page.locator("#color").uncheck()
+    plain = Image.open(BytesIO(code.screenshot())).convert("RGB")
+    assert not contains(plain, PALETTES[2][2].split()[Role.KEYWORD])
+    assert code.input_value() == line
+    page.close()
+
+
 def main():
     with TemporaryDirectory(dir=ROOT) as temp, sync_playwright() as pw:
         url = fixture(Path(temp))
@@ -197,6 +220,7 @@ def main():
             try:
                 check(browser, url)
                 check_portable(browser, single.as_uri())
+                check_editable_demo(browser)
                 for cut in ("ASCII", "Latin"):
                     check_subset(browser, Path(temp, f"{cut}.html").as_uri(), cut)
                 print(engine.name, browser.version, "passed")

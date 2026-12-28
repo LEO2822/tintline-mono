@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from release import BUNDLE, SITE, checksums
+from release import BUNDLE, SITE, checksums, portable_demo
 from tintline.base import ROOT
 
 
@@ -85,6 +85,8 @@ def verify() -> None:
     ):
         raise ValueError("Stale download checksum")
     verify_zip(website, read_sources(SITE))
+    if (bundle.parent / "TintlineMono-demo.html").read_text() != portable_demo():
+        raise ValueError("Stale portable demo")
     verify_consumer(package, files)
     (dist / "SHA256SUMS").write_bytes(
         checksums({path.name: path.read_bytes() for path in [website, package]})

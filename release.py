@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from codeblock import embedded_css, license_details
 from tintline.base import ROOT, STYLES, WEB_CUTS
 
 FONTS = [
@@ -33,6 +34,7 @@ SITE = [
     "OFL.txt",
     "INSTALL.md",
     "downloads/TintlineMono.zip",
+    "downloads/TintlineMono-demo.html",
     "downloads/SHA256SUMS",
 ]
 
@@ -63,12 +65,23 @@ def archive(path: Path, files: dict[str, bytes]):
     print(f"{path.name}: {path.stat().st_size:,} bytes")
 
 
+def portable_demo() -> str:
+    sample = (ROOT / "example.html").read_text()
+    link = '<link rel="stylesheet" href="tintline.css">'
+    if sample.count(link) != 1 or sample.count("</main>") != 1:
+        raise ValueError("Unexpected demo template")
+    # Users can type any supported character into the editable field.
+    html = sample.replace(link, f"<style>{embedded_css('Regular')}</style>")
+    return html.replace("</main>", f"{license_details()}</main>")
+
+
 def release(output: Path):
     bundle = output / "TintlineMono.zip"
     contents = {name: (ROOT / name).read_bytes() for name in BUNDLE}
     contents["FILES.sha256"] = checksums(contents)
     archive(bundle, contents)
     (output / "SHA256SUMS").write_bytes(checksums({bundle.name: bundle.read_bytes()}))
+    (output / "TintlineMono-demo.html").write_text(portable_demo(), encoding="utf-8")
 
 
 def website(output: Path):

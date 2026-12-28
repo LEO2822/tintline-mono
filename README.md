@@ -2,7 +2,7 @@
 
 Tintline Mono colors code as you type. It works in a plain text box or a code block. The browser needs one font file and no highlighting script. Text remains editable, searchable and copyable.
 
-[Try the playground](index.html) · [Try without scripts](example.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
+[Try the playground](index.html) · [Open the single-file demo](downloads/TintlineMono-demo.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
 
 This is a public preview, version 0.1.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
@@ -68,6 +68,7 @@ The release command rebuilds the fonts, checks formatting and lint, runs the tes
 | Output | Purpose |
 | --- | --- |
 | `downloads/TintlineMono.zip` | Fonts, stylesheet, license, guide, no-script demo and optional exporter |
+| `downloads/TintlineMono-demo.html` | Shareable, editable offline demo with the full Regular font |
 | `downloads/SHA256SUMS` | Checksum for the download |
 | `dist/TintlineMono-site.zip` | Static website with a playground and local download links |
 | `dist/tintline-mono-0.1.0.tgz` | Local package for a bundler |

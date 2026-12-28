@@ -54,6 +54,13 @@ class ReleaseTest(unittest.TestCase):
             output = Path(dest)
             release(output)
             bundle = output / "TintlineMono.zip"
+            demo = (output / "TintlineMono-demo.html").read_text()
+            self.assertIn("<textarea", demo)
+            self.assertIn("Font license", demo)
+            self.assertNotIn("<script", demo)
+            self.assertNotIn("<link", demo)
+            self.assertEqual(demo.count("data:font/woff2;base64,"), 1)
+            self.assertLess(len(demo.encode()), 85_000)
             original = bundle.read_bytes()
             release(output)
             self.assertEqual(original, bundle.read_bytes())
