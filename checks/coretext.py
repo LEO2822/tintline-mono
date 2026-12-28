@@ -47,7 +47,14 @@ CASES = {
         "CREATE FUNCTION f() RETURNS bigint LANGUAGE sql",
     ],
     "ss04": ["return */ let x = 1;"],
-    "ss02,ss08": [" * return 42;", " */ return 'value';", "count * price"],
+    "ss02,ss08": [
+        " * return 42;",
+        " */ return 'value';",
+        "count * price",
+        " *",
+        "**/ x",
+        "**ptr",
+    ],
     "ss02,ss09": [
         "function fn() { const string = str; }",
         "async function get() {}",

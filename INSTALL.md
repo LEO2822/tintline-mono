@@ -91,7 +91,7 @@ The default rules need no language setting. For a known language, set one of the
 | `data-comments="c"` | `ss02` | Treat `//` and `/*` as comments. Keep `#`, `--` and uppercase SQL identifiers as code. |
 | `data-comments="rust"` | `ss02` and `ss05` | Use C comments. Distinguish lifetimes and loop labels from character literals. |
 | `data-comments="sql"` | `ss03` | Use SQL keywords in any case, `--` and `/*` comments, and standard SQL quotes without backslash escapes. |
-| `data-comments="doc"` | `ss02` and `ss08` | Color a leading `* ` or `*/` in a C-style documentation block. Ignore leading spaces. |
+| `data-comments="doc"` | `ss02` and `ss08` | Color a leading `* `, a blank `*` line or a closing `*/` in a documentation block. Ignore leading spaces. |
 | `data-comments="continue"` | `ss04` | Start this line inside a block comment until the first `*/`. |
 
 For the last setting, mark each continuation line separately in preformatted text. It works even if the app shapes lines independently.

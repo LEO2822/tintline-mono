@@ -85,7 +85,7 @@ def documentation_lines(rules: Rules):
         f"{start} space [@word space less at];",
         # Match two words with bounded lookahead. A single operand after
         # a multiplication sign is too ambiguous without explicit ss08.
-        *(f"{start} {'@word ' * n}space @word;" for n in range(1, 15)),
+        *(f"{start} {'@word ' * n}space @word;" for n in range(1, 19)),
     ]
 
 
@@ -116,6 +116,9 @@ def strings_and_comments(rules: Rules):
         ignore sub @raw [space asterisk]';
         sub space' lookup toLine;
         sub asterisk' lookup toBlock [space slash slash.Plain slash.Start];
+        sub asterisk' lookup toBlock asterisk [slash slash.Start slash.Plain];
+        ignore sub asterisk' @raw;
+        sub asterisk' lookup toBlock;
         sub space.Line by space;
     """,
     )

@@ -86,6 +86,10 @@ class ContextTest(ShapingTest):
     def test_documentation_lines_are_explicit_and_end_at_the_slash(self):
         doc = {"ss02": True, "ss08": True}
         for spaces in ("", " ", " " * 128):
+            self.expect((C, spaces + "*"), **doc)
+            self.expect((None, spaces + "*"), ss02=True)
+            self.expect((C, spaces + "**/"), (None, " x"), **doc)
+            self.expect((None, spaces + "**ptr"), **doc)
             self.expect((C, spaces + '* return "ok"; // café'), **doc)
             self.expect((C, spaces + "*/"), (Role.KEYWORD, " return"), **doc)
             self.expect((C, spaces + "* a */"), (None, " x"), **doc)
