@@ -1,6 +1,8 @@
 """Carry lexical context in the preceding glyph. Scan each shaping run left to right."""
 
-from tintline.color import Role, Rules
+from string import ascii_letters, digits
+
+from tintline.color import IDENT, Role, Rules
 from tintline.words import evidence, keywords
 
 
@@ -9,6 +11,8 @@ def comment_options(rules: Rules):
     # They remain normal input to the string states, including escaped quotes.
     rules.alphabet.extend(rules.variants("Plain", None, " */#-'\\"))
     rules.alphabet.extend(rules.variants("Start", None, "/#-"))
+    rules.alphabet.extend(rules.variants("Literal", None, "/"))
+    rules.alphabet.extend(rules.variants("Quoted", None, "'"))
     rules.group("raw", rules.alphabet)
     rules.option(
         "ss01",
@@ -46,8 +50,71 @@ def comment_options(rules: Rules):
         "ss05",
         "Rust syntax",
         """
-        ignore sub quotesingle' @word quotesingle;
+        sub quotesingle' @word quotesingle by quotesingle.Quoted;
         sub quotesingle' @word by quotesingle.Plain;
+    """,
+    )
+    rules.stage("sub backslash' grave by backslash.Plain;", "ss13")
+
+
+def patterns(rules: Rules):
+    # Flag common expression starts. Lex decides whether the candidate
+    # slash is inside a comment, a string, or another pattern.
+    rules.group("operand", rules.names("(,=:!&|?{;["))
+    rules.scan(
+        "PatternStart",
+        """
+        sub quotesingle' by quotesingle.Quoted;
+        ignore sub @raw numbersign.Plain';
+        sub numbersign.Plain' exclam [slash space] by numbersign.Start;
+        ignore sub [@word period] r e t u r n space';
+        sub r e t u r n space' by space.Plain;
+        sub equal greater space' by space.Plain;
+        sub [@operand space.Plain] space' by space.Plain;
+        ignore sub @raw space';
+        sub space' by space.Plain;
+        ignore sub slash' [asterisk slash slash.Start space];
+        ignore sub [numbersign numbersign.Plain] exclam slash';
+        ignore sub [@word period] r e t u r n slash';
+        sub r e t u r n slash' by slash.Literal;
+        sub [@operand space.Plain] slash' by slash.Literal;
+        sub equal greater slash' by slash.Literal;
+        ignore sub @raw slash';
+        sub slash' by slash.Literal;
+        """,
+        "ss09",
+    )
+    rules.stage(
+        "lookup RestoreSpace { sub space.Plain by space; } RestoreSpace;", "ss09"
+    )
+    rules.stage("lookup PatternStart; lookup RestoreSpace;", "ss10")
+    printable = "".join(map(chr, range(32, 127)))
+    # Calls and keyword hints come later. Reuse their glyphs for the two
+    # pattern states, then give those letters their final string color.
+    ink = []
+    for tag, role, chars in (
+        ("Call", Role.CALL, IDENT),
+        ("Hint", None, ascii_letters + digits + "_$ .,:!+-*/%&|~?"),
+    ):
+        copies = rules.variants(tag, role, chars)
+        targets = " ".join(rules.bases[g] + ".Dq" for g in copies)
+        ink.append(f"sub @v{tag} by [{targets}];")
+    for tag, borrow in (("Pattern", "Hint"), ("Class", "Call")):
+        rules.variants(tag, Role.STRING, printable, aliases=True, borrow=borrow)
+        rules.variants(tag + "Esc", Role.STRING, "\\")
+    rules.variants("Flags", Role.STRING, "/dgimsuvy")
+    return (
+        "\n".join(ink),
+        """
+        sub @vPattern [slash slash.Start slash.Literal]' by slash.Flags;
+        sub @vPattern bracketleft' lookup toClass;
+        sub @vPattern backslash' lookup toPatternEsc;
+        sub [@vPattern @vPatternEsc] @srcPattern' lookup toPattern;
+        sub @vClass bracketright' lookup toPattern;
+        sub @vClass backslash' lookup toClassEsc;
+        sub [@vClass @vClassEsc] @srcClass' lookup toClass;
+        sub @vFlags [d g i m s u v y]' lookup toFlags;
+        sub slash.Literal' lookup toPattern;
     """,
     )
 
@@ -102,9 +169,11 @@ def strings_and_comments(rules: Rules):
     # Most adjacent glyphs in source code cannot open a string or comment.
     openers = set(rules.names("/#-\"'`")) | {
         "slash.Start",
+        "slash.Literal",
         "numbersign.Start",
         "hyphen.Start",
         "quotesingle.Plain",
+        "quotesingle.Quoted",
     }
     rules.group("ordinary", [g for g in rules.alphabet if g not in openers])
     # Temporarily mark leading spaces so only the first non-space character
@@ -130,6 +199,7 @@ def strings_and_comments(rules: Rules):
         sub @raw' lookup toBlock;
     """,
     )
+    ink, regex = patterns(rules)
     documentation = documentation_lines(rules)
     body = [
         "ignore sub [@raw @vClose @vStop] @ordinary';",
@@ -142,7 +212,9 @@ def strings_and_comments(rules: Rules):
         rules.variants(state, Role.STRING)
         rules.variants(f"{state}Esc", Role.STRING, "\\")
         if state == "Sq":
-            body.append("sub @vSq quotesingle.Plain' by quotesingle.Close;")
+            body.append(
+                "sub @vSq [quotesingle.Plain quotesingle.Quoted]' by quotesingle.Close;"
+            )
         body.extend(
             [
                 f"sub @v{state} {quote}' lookup toClose;",
@@ -155,6 +227,7 @@ def strings_and_comments(rules: Rules):
         [
             # The fast path and the quote and comment states above have
             # consumed all spaces and stars except at the start of a run.
+            regex,
             *documentation,
             "ignore sub @ordinary';",
             "sub @vStart' lookup toLine;",
@@ -170,6 +243,7 @@ def strings_and_comments(rules: Rules):
             "ignore sub less exclam hyphen' hyphen;",
             "ignore sub [@word parenright bracketright] hyphen' hyphen;",
             "sub hyphen' lookup toLine hyphen space;",
+            "sub quotesingle.Quoted' lookup toSq;",
             "ignore sub ampersand quotesingle' @word, less quotesingle' @word;",
             "ignore sub b r e a k space quotesingle' @word;",
             "ignore sub c o n t i n u e space quotesingle' @word;",
@@ -189,6 +263,8 @@ def strings_and_comments(rules: Rules):
         ]
     )
     rules.scan("Lex", "\n".join(body))
+    rules.scan("PatternInk", ink, "ss09")
+    rules.stage("lookup PatternInk;", "ss10")
     rules.option("ss06", "String span", "lookup toDq;")
     rules.option("ss07", "Comment span", "lookup toLine;")
 

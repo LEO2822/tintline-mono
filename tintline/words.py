@@ -1,8 +1,8 @@
 """Whole tokens shared across languages. Ordinary words need nearby code evidence."""
 
-from string import ascii_letters, ascii_uppercase, digits
+from string import ascii_letters, ascii_uppercase
 
-from tintline.color import IDENT, Role, Rules
+from tintline.color import Role, Rules
 from tintline.vocabulary import C_INTEGERS, DICTIONARIES, exceptions
 
 STRONG = """
@@ -142,8 +142,6 @@ def keywords(rules: Rules):
     # the original ellipsis in a Python stub before the dots are marked.
     rules.variants("Range", None, ".")
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
-    rules.variants("Call", Role.CALL, IDENT)
-    rules.variants("Hint", None, ascii_letters + digits + "_$ .,:!+-*/%&|~?")
     # Only conditional and leading words need an uncolored intermediate state.
     tentative = sorted(set("".join(CONDITIONAL.split()) + "".join(LEADING)))
     maybe = rules.variants("Maybe", None, tentative, word_ends=True)

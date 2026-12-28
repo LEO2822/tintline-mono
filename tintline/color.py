@@ -102,7 +102,16 @@ class Rules:
     def group(self, label, names):
         self.definitions.append(f"@{label} = [{' '.join(names)}];")
 
-    def variants(self, tag: str, role: Role | None, chars=None, *, word_ends=False):
+    def variants(
+        self,
+        tag: str,
+        role: Role | None,
+        chars=None,
+        *,
+        word_ends=False,
+        aliases=False,
+        borrow=None,
+    ):
         # Matched input and output orders let OpenType encode contiguous
         # substitutions as a single offset instead of a list of glyph IDs.
         bases = (
@@ -110,6 +119,9 @@ class Rules:
             if chars is None
             else sorted(self.names(chars), key=self.font.getGlyphID)
         )
+        if aliases:
+            included = set(bases)
+            bases.extend(g for g in self.alphabet if self.bases.get(g) in included)
         glyf = self.font["glyf"]
         source, target = f"src{tag}", f"v{tag}"
         copies = []
@@ -118,6 +130,9 @@ class Rules:
             # A language-specific delimiter can reuse the colored glyph of
             # its base once the delimiter is inside a string or comment.
             base = self.bases.get(previous, previous)
+            if borrow and f"{base}.{borrow}" in self.bases:
+                copies.append(f"{base}.{borrow}")
+                continue
             if previous != base:
                 copies.append(f"{base}.{tag}")
                 continue

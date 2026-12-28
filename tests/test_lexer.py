@@ -5,6 +5,64 @@ S, C = Role.STRING, Role.COMMENT
 
 
 class ContextTest(ShapingTest):
+    def test_script_patterns_end_before_the_next_token(self):
+        for tag in ("ss09", "ss10"):
+            options = {"ss02": True, tag: True}
+            for prefix in ["", "    ", "x =   ", "x=>", "x => ", "(", "x? ", "x:"]:
+                for pattern in [
+                    r"/^https?:\/\/[^/]+/gi",
+                    r"/[/*'`]+\/[^\]]*/u",
+                    r"/[a-z]+(?:\s|[0-9])/dy",
+                    r"/\\+/gm",
+                ]:
+                    with self.subTest(tag=tag, prefix=prefix, pattern=pattern):
+                        self.expect(
+                            (None, prefix),
+                            (S, pattern),
+                            (None, "; "),
+                            (Role.KEYWORD, "let"),
+                            (None, " x"),
+                            **options,
+                        )
+            self.expect(
+                (Role.KEYWORD, "return"),
+                (S, " /[//]/s"),
+                (None, "; "),
+                (C, "// end"),
+                **options,
+            )
+            self.expect(
+                (Role.KEYWORD, "return"), (S, "'x\\'y'"), (None, " + q"), **options
+            )
+            self.expect((C, "#!/usr/bin/env node"), **options)
+
+    def test_script_patterns_respect_context(self):
+        for tag in ("ss09", "ss10"):
+            options = {"ss02": True, tag: True}
+            for expr in [
+                "a / b / c",
+                "a   /   b   / c",
+                "x    /y",
+                "x=a/b/c",
+                "x++/y",
+                "obj.return / x",
+                "prereturn/y",
+                "</li>",
+                "<X />",
+                "(a+b)/x",
+            ]:
+                self.expect((None, expr), **options)
+            self.expect((S, '"a=/x/"'), (None, " + q"), **options)
+            self.expect((S, "'a=/'"), (None, " + q"), **options)
+            self.expect((C, "/* x=/[*/"), (None, " + q"), **options)
+            self.expect((None, "a = "), (C, "// x"), **options)
+            self.expect((None, "a = "), (C, "/* x */"), (None, " y"), **options)
+
+    def test_rust_character_reference_and_go_raw_string(self):
+        self.expect((None, "&"), (S, "'z'"), (None, ", &'a x"), ss02=True, ss05=True)
+        self.expect((S, "`foo\\`"), (None, " + x"), ss02=True, ss13=True)
+        self.expect((S, '"foo\\"bar"'), (None, " + x"), ss02=True, ss13=True)
+
     def test_precedence_and_escapes(self):
         for quote in "\"'`":
             with self.subTest(quote=quote):

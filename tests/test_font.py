@@ -382,7 +382,8 @@ class FamilyTest(unittest.TestCase):
         for path in self.root.iterdir():
             budget = 275_000 if path.suffix == ".ttf" else 50_000
             if "ASCII" in path.name:
-                budget = 18_000
+                # Keep the full set of language features, including patterns.
+                budget = 20_000
             elif "Latin" in path.name:
                 budget = 28_000
             elif "Variable" in path.name:
