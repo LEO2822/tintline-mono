@@ -1,5 +1,14 @@
 import { expect, test } from "bun:test";
-import { model, visible } from "../web/view.js";
+import { lineStarts, model, visible } from "../web/view.js";
+
+test("line positions use textarea offsets, including final blank lines", () => {
+  expect(lineStarts("🪐\nabc\n\n")).toEqual([0, 3, 7, 8]);
+  expect(lineStarts("x".repeat(8192))).toEqual([0]);
+  expect(lineStarts("x".repeat(8193))).toBeNull();
+  expect(lineStarts("\n".repeat(24999))).toHaveLength(25000);
+  expect(lineStarts("\n".repeat(25000))).toBeNull();
+  expect(lineStarts("code\n\u202e")).toBeNull();
+});
 
 test("only activate the extra layer when it can help", () => {
   for (const source of [

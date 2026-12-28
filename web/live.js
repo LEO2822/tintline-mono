@@ -16,7 +16,7 @@ function track(field, name, key, schedule, signal) {
     if (!target) return false;
     descriptor = read(target, name);
   }
-  const original = descriptor?.[key];
+  const original = descriptor[key];
   if (typeof original !== "function" || (own && !own.configurable)) return false;
   function changed(...args) {
     const result = original.apply(this, args);
@@ -32,38 +32,41 @@ function track(field, name, key, schedule, signal) {
   return true;
 }
 
-export function attach(field) {
+export function attach(field, { configure } = {}) {
   const previous = instances.get(field);
   if (previous) return previous;
-  if (!(field instanceof HTMLTextAreaElement)) throw new TypeError("Expected textarea");
+  const events = new AbortController();
+  const { signal } = events;
+  const { read, build } = configure?.(field, schedule, signal) ?? {};
+  if (!read && !(field instanceof HTMLTextAreaElement)) throw new TypeError("Expected textarea");
   const host = field.parentElement;
-  const { layer, draw } = painter(field);
+  const { layer, draw } = painter(field, read, build);
   let frame,
     timer,
     composing = false;
-  const events = new AbortController();
-  const listen = (target, type, handler) =>
-    target?.addEventListener(type, handler, { signal: events.signal });
+  const listen = (target, type, handler = schedule) =>
+    target?.addEventListener(type, handler, { signal });
   const capable = matchMedia("screen and (forced-colors: none) and (pointer: fine)");
   const tracked =
-    Object.isExtensible(field) &&
-    track(field, "value", "set", schedule, events.signal) &&
-    track(field, "setRangeText", "value", schedule, events.signal);
+    read ||
+    (Object.isExtensible(field) &&
+      track(field, "value", "set", schedule, signal) &&
+      track(field, "setRangeText", "value", schedule, signal));
 
   function refresh() {
     cancelAnimationFrame(frame);
     frame = 0;
     let ok = false;
     try {
-      ok = Boolean(
+      ok = !!(
         !composing &&
-          tracked &&
-          capable.matches &&
-          !events.signal.aborted &&
-          field.isConnected &&
-          field.parentElement === host &&
-          host?.classList.contains("tintline-live") &&
-          draw(),
+        tracked &&
+        capable.matches &&
+        !signal.aborted &&
+        field.isConnected &&
+        field.parentElement === host &&
+        host?.classList.contains("tintline-live") &&
+        draw()
       );
     } finally {
       layer.hidden = !ok;
@@ -71,7 +74,7 @@ export function attach(field) {
     return ok;
   }
   function schedule() {
-    if (!frame && !events.signal.aborted) frame = requestAnimationFrame(refresh);
+    if (!frame && !signal.aborted) frame = requestAnimationFrame(refresh);
   }
   listen(field, "compositionstart", () => {
     clearTimeout(timer);
@@ -85,16 +88,16 @@ export function attach(field) {
     }, 120);
   });
   for (const event of ["input", "scroll", "focus", "change", "selectionchange"])
-    listen(field, event, schedule);
-  listen(field.form, "reset", schedule);
-  listen(window, "pageshow", schedule);
-  listen(window, "resize", schedule);
+    listen(field, event);
+  listen(field.form, "reset");
+  listen(window, "pageshow");
+  listen(window, "resize");
   // A replacement stylesheet may finish loading fonts without a loadingdone event.
   const fontsReady = () => document.fonts.ready.then(schedule);
   listen(document.fonts, "loading", fontsReady);
   fontsReady();
-  listen(capable, "change", schedule);
-  listen(matchMedia("(prefers-color-scheme: dark)"), "change", schedule);
+  listen(capable, "change");
+  listen(matchMedia("(prefers-color-scheme: dark)"), "change");
   const resize = new ResizeObserver(schedule);
   const changes = new MutationObserver(schedule);
   for (const node of [field, host]) {
@@ -108,7 +111,7 @@ export function attach(field) {
       return !layer.hidden;
     },
     destroy() {
-      if (events.signal.aborted) return;
+      if (signal.aborted) return;
       events.abort();
       cancelAnimationFrame(frame);
       clearTimeout(timer);

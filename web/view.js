@@ -3,7 +3,7 @@ import { regions } from "./scan.js";
 export const maxLength = 524288;
 
 // Beyond these limits the field keeps its native font-only behavior.
-export function model(text, language) {
+export function lineStarts(text) {
   if (
     !text ||
     text.length > maxLength ||
@@ -19,6 +19,12 @@ export function model(text, language) {
     start = end + 1;
     starts.push(start);
   }
+  return starts;
+}
+
+export function model(text, language) {
+  const starts = lineStarts(text);
+  if (!starts) return null;
   const ranges = regions(text, language, 25000);
   return ranges?.length ? { text, starts, ranges } : null;
 }

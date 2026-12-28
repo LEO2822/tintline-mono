@@ -1,20 +1,10 @@
 import { profiles, regions } from "./scan.js";
 import { maxLength, model, parts, visible } from "./view.js";
 
-const metrics = [
-  "fontFamily",
-  "fontSize",
-  "fontWeight",
-  "fontStyle",
-  "fontStretch",
-  "fontVariationSettings",
-  "lineHeight",
-  "letterSpacing",
-  "wordSpacing",
-  "tabSize",
-  "textRendering",
-  "webkitFontSmoothing",
-];
+const metrics =
+  "fontFamily fontSize fontWeight fontStyle fontStretch fontVariationSettings lineHeight letterSpacing wordSpacing tabSize textRendering webkitFontSmoothing".split(
+    " ",
+  );
 const px = (n) => `${n}px`;
 
 function shown(style) {
@@ -27,7 +17,7 @@ function ready(field, style) {
   return (
     style.getPropertyValue("--tintline-live").trim() === "1" &&
     style.getPropertyValue("--tintline-ink").trim() &&
-    !!field.dataset.palette &&
+    field.dataset.palette &&
     field.offsetParent === field.parentElement &&
     field.clientWidth &&
     field.clientHeight &&
@@ -71,7 +61,7 @@ export function preview(text, language) {
   return ranges && fragment(parts(text, ranges, 0, text.length));
 }
 
-export function painter(field) {
+export function painter(field, read, build = model) {
   const layer = document.createElement("div");
   layer.className = "tintline-layer";
   layer.setAttribute("aria-hidden", "true");
@@ -87,7 +77,7 @@ export function painter(field) {
   let text, lang, doc, first, last;
   function draw() {
     if (
-      field.wrap !== "off" ||
+      (!read && field.wrap !== "off") ||
       field.disabled ||
       field.textLength > maxLength ||
       field.dataset.highlight === "off" ||
@@ -95,15 +85,15 @@ export function painter(field) {
       !Object.hasOwn(profiles, field.dataset.language)
     )
       return false;
-    const value = field.value;
+    const value = read ? read() : field.value;
     const language = field.dataset.language;
     if (value !== text || lang !== language) {
-      doc = model(value, language);
+      doc = build(value, language);
       text = value;
       lang = language;
       first = -1;
     }
-    if (!doc) return false;
+    if (!doc || doc.disabled) return false;
     const style = getComputedStyle(field);
     if (!ready(field, style)) return false;
     const top = parseFloat(style.paddingTop),
@@ -123,7 +113,7 @@ export function painter(field) {
     const end = Math.min(count, start + Math.ceil(height / step) + 7);
     if (start >= end) return false;
     if (first !== start || last !== end) {
-      const runs = visible(doc, start, end);
+      const runs = doc.view ? doc.view(start, end) : visible(doc, start, end);
       if (!runs) return false;
       ink.replaceChildren(fragment(runs));
       first = start;

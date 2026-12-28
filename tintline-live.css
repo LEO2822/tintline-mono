@@ -9,19 +9,21 @@
 
 @media screen and (forced-colors: none) and (pointer: fine) {
   @supports selector(:has(+ textarea)) {
-    .tintline-live > textarea.tintline {
+    .tintline-live > :is(textarea, pre[contenteditable]).tintline {
       --tintline-live: 1;
       caret-color: var(--tintline-ink, auto);
       transition: none;
     }
 
-    /* A direct ::selection rule on Chromium invalidates every row. */
     .tintline-live::selection,
-    .tintline-live > .tintline-layer:not([data-fill]) + textarea.tintline::selection {
+    .tintline-live
+      > .tintline-layer:not([data-fill])
+      + :is(textarea, pre[contenteditable]).tintline::selection {
       background-color: #7099da42;
     }
 
-    .tintline-live > .tintline-layer:not([hidden]):has(+ textarea.tintline) {
+    .tintline-live
+      > .tintline-layer:not([hidden]):has(+ :is(textarea, pre[contenteditable]).tintline) {
       display: block;
       position: absolute;
       z-index: 1;
@@ -41,12 +43,15 @@
       background: transparent;
     }
 
-    /* Some engines paint color glyphs through transparent text. */
-    .tintline-live > .tintline-layer:not([hidden], [data-fill]) + textarea.tintline {
+    .tintline-live
+      > .tintline-layer:not([hidden], [data-fill])
+      + :is(textarea, pre[contenteditable]).tintline {
       font-feature-settings: "calt" 0;
     }
 
-    .tintline-live > .tintline-layer:not([hidden]):has(> .tintline) + textarea.tintline {
+    .tintline-live
+      > .tintline-layer:not([hidden]):has(> .tintline)
+      + :is(textarea, pre[contenteditable]).tintline {
       color: transparent;
     }
   }
