@@ -19,6 +19,15 @@ class StaticFiles(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def end_headers(self):
+        if self.path == "/?strict":
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'none'; base-uri 'none'; form-action 'none'; "
+                "font-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'",
+            )
+        super().end_headers()
+
 
 @contextmanager
 def website():
@@ -36,6 +45,39 @@ def website():
             finally:
                 server.shutdown()
                 thread.join()
+
+
+def check_strict(browser, url):
+    """Exercise a static host that rejects inline code and network requests."""
+    page = browser.new_page()
+    errors = []
+    page.on("pageerror", errors.append)
+    page.add_init_script("""window.violations = []
+        document.addEventListener('securitypolicyviolation', event =>
+          violations.push([event.effectiveDirective, event.blockedURI]))""")
+    try:
+        response = page.goto(url + "?strict")
+        assert "default-src 'none'" in response.headers["content-security-policy"]
+        source = '/*\n</textarea><img src="missing">\n*/\nlet count = 5;'
+        code = page.locator("#code")
+        code.fill(source)
+        page.locator("#weight").select_option("200")
+        page.locator("#palette").select_option("signal")
+        page.wait_for_function(
+            """()=>{
+          const code=document.querySelector('#code')
+          const layer=document.querySelector('.tintline-layer')
+          return !layer.hidden && layer.textContent===code.value &&
+            getComputedStyle(layer.firstChild).fontFamily.includes('Mono VF')
+        }""",
+            timeout=8000,
+        )
+        assert code.input_value() == source
+        assert not page.locator(".tintline-layer img").count()
+        assert page.evaluate("violations") == []
+        assert not errors, errors
+    finally:
+        page.close()
 
 
 def check_snippets(page):
@@ -293,6 +335,7 @@ def main():
         for engine in (pw.chromium, pw.firefox, pw.webkit):
             browser = engine.launch()
             try:
+                check_strict(browser, url)
                 check_touch(browser, ROOT / "index.html", playground=True)
                 for width in (1440, 768, 390, 320):
                     check(
