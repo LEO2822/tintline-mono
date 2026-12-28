@@ -124,6 +124,7 @@ let undo = null;
 let timer;
 let frame = 0;
 let count = 1;
+let recount = true;
 
 function showNotice(text) {
   clearTimeout(timer);
@@ -182,6 +183,13 @@ ${field}`;
 
 function updateGutter() {
   frame = 0;
+  if (recount) {
+    recount = false;
+    const text = code.value;
+    count = 1;
+    for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) count++;
+    lines.parentElement.style.minWidth = `${String(count).length + 1}ch`;
+  }
   // The browser rounds each line to a fraction of a pixel. Measure the
   // full unwrapped text so those rounding errors cannot accumulate.
   const view = preview.hidden ? code : preview;
@@ -243,19 +251,18 @@ function previewMode(changed = false) {
 }
 
 function edited(event) {
-  const text = code.value;
-  count = 1;
-  for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) count++;
-  lines.parentElement.style.minWidth = `${String(count).length + 1}ch`;
+  recount = true;
   if (!event) live?.refresh();
   if (!preview.hidden) {
     previewMode(true);
     preview.scrollTop = preview.scrollLeft = 0;
   }
   scheduleGutter();
-  undo = null;
-  reset.title = "Reset sample";
-  reset.setAttribute("aria-label", reset.title);
+  if (undo !== null) {
+    undo = null;
+    reset.title = "Reset sample";
+    reset.setAttribute("aria-label", reset.title);
+  }
 }
 
 function choose(key) {

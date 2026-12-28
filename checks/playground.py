@@ -218,9 +218,24 @@ def check(browser, width, url):
     assert multiline.is_disabled() and layer.is_hidden()
     assert code.get_attribute("data-highlight") == "off"
     assert code.input_value() == changed
+    # One native insertion can dispatch an input event for every paragraph.
+    reads = code.evaluate("""el => {
+        const saved = Object.getOwnPropertyDescriptor(el, "value")
+        let reads = 0
+        Object.defineProperty(el, "value", {...saved, get() {
+            reads++
+            return saved.get.call(el)
+        }})
+        try {
+            el.value = 'row\\n'.repeat(10000) + 'last'
+            for (let i = 0; i < 256; i++) el.dispatchEvent(new Event('input'))
+            return reads
+        } finally {
+            Object.defineProperty(el, "value", saved)
+        }
+    }""")
+    assert reads == 0, f"Read the whole input {reads} times during a single event burst"
     code.evaluate("""el => {
-        el.value = 'row\\n'.repeat(10000) + 'last'
-        el.dispatchEvent(new Event('input'))
         el.scrollTop = el.scrollHeight
     }""")
     page.wait_for_function(
