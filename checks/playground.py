@@ -219,6 +219,23 @@ def check(browser, width, url):
     assert code.input_value() == initial
     changed = 'return "<b>pasted</b>";\n// café'
     code.fill(changed)
+    if width == 1440:
+        link = page.get_by_role("link", name="Open the offline editor in a new tab")
+        with page.expect_popup() as opened:
+            link.press("Enter")
+        editor = opened.value
+        try:
+            editor.wait_for_function(
+                "window.Tintline?.attach(document.querySelector('#source')).active"
+            )
+            assert editor.url == url + "downloads/TintlineMono-live.html"
+            assert editor.evaluate("window.opener === null")
+            assert "pasted" not in editor.evaluate(
+                "Tintline.sourceText(document.querySelector('#source'))"
+            )
+        finally:
+            editor.close()
+        assert code.input_value() == changed
     page.locator("[data-example=py]").click()
     page.locator("[data-example=js]").click()
     assert code.input_value() == changed

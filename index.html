@@ -196,7 +196,19 @@ paint("Hello, world!", 2);</textarea>
       </section>
       <div class="caption">
         <p id="editor-note">Type or paste code above. Everything stays in your browser.</p>
-        <a href="#inside">How it works ↓</a>
+        <div class="editor-links">
+          <a
+            class="plain-link"
+            href="downloads/TintlineMono-live.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open the offline editor in a new tab"
+            >Open the offline editor<svg class="icon" aria-hidden="true">
+              <use href="#external" />
+            </svg></a
+          >
+          <a href="#inside">How it works ↓</a>
+        </div>
       </div>
       <section class="section" id="glyphs" aria-labelledby="glyph-heading">
         <div class="section-head">
@@ -242,7 +254,7 @@ paint("Hello, world!", 2);</textarea>
           </p>
           <p>
             <strong>Across lines</strong>The optional helper follows strings and comments across
-            lines. For a published page, generate the HTML once and skip the script.
+            lines. For large pastes in desktop Chromium, open the offline editor.
           </p>
           <p>
             <strong>Try the difference</strong>Turn off Multiline to see where the font loses

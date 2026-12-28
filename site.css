@@ -487,9 +487,20 @@ footer {
   font-size: 14px;
   color: var(--muted);
   margin: 17px 0 86px;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.editor-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
 }
 .caption a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  font-size: inherit;
   color: var(--ink);
   white-space: nowrap;
 }
