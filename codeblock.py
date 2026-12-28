@@ -312,12 +312,37 @@ def web_face(text):
     return "Latin" if all(ord(ch) <= 255 for ch in text) else "Regular"
 
 
-def embedded_css(face):
+def sample_styles(css, language, palette):
+    """Keep the shared rules and the settings used by this fixed sample."""
+    values = {"palette": palette, "language": language, "comments": PROFILES[language]}
+
+    def selected(rule):
+        header = rule[1]
+        if header.startswith("@font-palette-values"):
+            return rule[0] if header.endswith("--tintline-" + palette) else ""
+        if "[data-variable]" in header or "[data-subset=" in header:
+            return ""
+        settings = re.findall(r'\[data-(palette|language|comments)="(\w+)"\]', header)
+        if settings and not any(values[name] == value for name, value in settings):
+            return ""
+        return rule[0]
+
+    # Match only leaf rules in our own stylesheet. Media queries keep their
+    # wrapping braces and the print and high-contrast overrides stay last.
+    css = re.sub(
+        r"((?:@font-palette-values|\.tintline)[^{}]*?)\s*\{[^{}]*\}", selected, css
+    )
+    return re.sub(r"\s*([{}:;,])\s*", r"\1", css).strip()
+
+
+def embedded_css(face, language=None, palette=None):
     root = Path(__file__).resolve().parent
     binary = (root / "fonts" / f"TintlineMono-{face}.woff2").read_bytes()
     data = base64.b64encode(binary).decode("ascii")
     css = (root / "tintline.css").read_text(encoding="utf-8")
     common = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", css)
+    if language:
+        common = sample_styles(common, language, palette)
     return (
         '@font-face{font-family:"Tintline Mono";'
         f'src:url("data:font/woff2;base64,{data}") format("woff2")}}\n{common}'
@@ -340,7 +365,7 @@ def standalone(source, language, palette="ink"):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Code sample · Tintline Mono</title>
 <style>
-{embedded_css(web_face(source))}
+{embedded_css(web_face(source), language, palette)}
 :root {{ color-scheme: light dark; font: 100%/1.6 system-ui, sans-serif; }}
 body {{ max-width: 58rem; margin: 5vw auto; padding: 0 4vw; }}
 pre.tintline {{ font-size: 1rem; overflow: auto; padding: 1.3em; border-radius: .55em; tab-size: 4; }}

@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from codeblock import regions, render, standalone
+from codeblock import PALETTES, regions, render, standalone
 from tintline.base import ROOT
 
 
@@ -88,6 +88,38 @@ class BlockTest(unittest.TestCase):
             self.assertEqual(page.count("url("), 1)
             if face == "ASCII":
                 self.assertLess(len(page.encode()), 34_000)
+
+    def test_portable_styles_keep_the_selected_profile_and_accessibility(self):
+        features = [
+            "python",
+            "json",
+            "sql",
+            None,
+            "rust",
+            None,
+            None,
+            None,
+            "javascript",
+            "typescript",
+            "c",
+            "cpp",
+            "go",
+        ]
+        for tag, language in enumerate(features, start=1):
+            if language:
+                page = standalone("x", language, "auto")
+                self.assertIn(f'"ss{tag:02}" 1', page)
+                self.assertIn("prefers-color-scheme:dark", page)
+                self.assertIn("forced-colors:active", page)
+                self.assertIn("print{", page)
+                self.assertNotIn("data-subset=", page)
+        for palette in PALETTES:
+            page = standalone("x", "python", palette)
+            self.assertNotIn('"ss10"', page)
+            if palette in ("clay", "lagoon", "signal"):
+                self.assertIn(f"@font-palette-values --tintline-{palette}", page)
+            else:
+                self.assertNotIn("@font-palette-values", page)
 
     def test_custom_delimiters_and_mixed_scripts(self):
         for language, token in [
