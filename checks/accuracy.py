@@ -21,10 +21,12 @@ PROFILES = {
     "python": {"ss01": True},
     "rust": {"ss02": True, "ss05": True},
     "sql": {"ss03": True},
-    **{
-        lang: {"ss02": True}
-        for lang in ("javascript", "typescript", "go", "c", "cpp", "json")
-    },
+    "javascript": {"ss02": True, "ss09": True},
+    "typescript": {"ss02": True, "ss10": True},
+    "c": {"ss02": True, "ss11": True},
+    "cpp": {"ss02": True, "ss12": True},
+    "go": {"ss02": True, "ss13": True},
+    "json": {"ss02": True},
 }
 SECTIONS = (
     ("javascript", 7),

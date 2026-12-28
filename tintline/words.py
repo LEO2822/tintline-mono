@@ -3,7 +3,7 @@
 from string import ascii_letters, ascii_uppercase, digits
 
 from tintline.color import IDENT, Role, Rules
-from tintline.vocabulary import exceptions
+from tintline.vocabulary import DICTIONARIES, exceptions
 
 STRONG = """
 async await catch const debugger enum export extends function implements import instanceof
@@ -49,6 +49,7 @@ friend override template using operator throws final native except exec pass rai
 global crate match trait unsafe ref self use loop move where go protocol extension
 guard fun sealed suspend companion internal end unless until require module rescue ensure
 then fi done local echo exit unset record partial init
+auto register mutable asm
 """
 TYPES = """
 bool boolean byte char double float int long short string str number bigint symbol dict tuple list
@@ -56,6 +57,7 @@ unknown never any object usize isize u8 u16 u32 u64 u128 i8 i16 i32 i64 i128 f32
 uint uint8 uint16 uint32 uint64 int8 int16 int32 int64 float32 float64 rune error
 String Boolean Number Array Object Date Promise RegExp Set Map Record ReadonlyArray
 Buffer BigInt Symbol Result Option Some Ok Err Vec Box HashMap HashSet Self
+size_t wchar_t char16_t char32_t uintptr
 """
 VALUES = (
     "true false null undefined NaN Infinity nullptr nil None True False NULL TRUE FALSE"
@@ -86,10 +88,12 @@ def boundaries(rules: Rules):
     rules.variants("EndColon", None, ":")
     rules.variants("Join", None, "-")
     rules.group("letters", rules.names(ascii_letters))
-    rules.group("content", ["@raw", "quotedbl.Dq", "quotesingle.Sq", "grave.Bt"])
+    rules.group(
+        "content", ["@raw", "@vHint", "quotedbl.Dq", "quotesingle.Sq", "grave.Bt"]
+    )
     body = [
         """
-        sub @word hyphen' lookup toJoin @letters;
+        sub [@word @vHint] hyphen' lookup toJoin [@letters @vHint];
         sub colon' lookup toEndColon colon' lookup toEndColon;
         sub colon' lookup toEndColon space period period period;
         """
@@ -107,7 +111,7 @@ def boundaries(rules: Rules):
         ignore sub colon' @content;
         sub colon' lookup toEndColon;
         ignore sub [@word period @vJoin] [b c p]';
-        ignore sub @word space [b c p]';
+        ignore sub [@word @vHint] space [b c p]';
         """
     )
     for token in ("break", "continue", "pass"):
@@ -126,11 +130,13 @@ def boundaries(rules: Rules):
 def keywords(rules: Rules):
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
     rules.variants("Call", Role.CALL, IDENT)
-    # Evidence turns possible matches into their colored equivalents by index.
-    # Each pair needs the same order, but only letters that occur in that category.
+    rules.variants("Hint", None, ascii_letters + digits + "_$ .,:!+-*/%&|~?")
+    # Only conditional and leading words need an uncolored intermediate state.
+    tentative = sorted(set("".join(CONDITIONAL.split()) + "".join(LEADING)))
+    rules.variants("Maybe", None, tentative, word_ends=True)
+    rules.group("confirmed", [rules.cmap[c] + ".Key" for c in tentative])
     for tag, role, text in (
         ("Key", Role.KEYWORD, STRONG + SQL + CONDITIONAL),
-        ("Maybe", None, STRONG + SQL + CONDITIONAL),
         ("PossibleType", None, TYPES),
         ("Type", Role.TYPE, TYPES),
         ("Value", Role.VALUE, VALUES),
@@ -138,11 +144,19 @@ def keywords(rules: Rules):
         rules.variants(
             tag, role, sorted(set("".join(text.split()))), word_ends=tag != "Type"
         )
-    boundaries(rules)
+    go = dict.fromkeys(("range", "map"), "Key")
     sql = dict.fromkeys(SQL.split(), "Key")
     sql.update(dict.fromkeys(("NULL", "TRUE", "FALSE"), "Value"))
     rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
     rules.scan("PythonWords", allow_words(rules, words, PYTHON.split()), "ss01")
+    for tag, (label, vocabulary) in DICTIONARIES.items():
+        if tag != "ss05":
+            rules.option(tag, label + " keywords", "")
+        candidates = words | go if tag == "ss13" else words
+        rules.scan(
+            "Words" + tag, allow_words(rules, candidates, vocabulary.split()), tag
+        )
+    boundaries(rules)
     # Mark word endings once, instead of storing the same right boundary
     # check for every word. Reuse the call glyphs before call detection.
     rules.scan(
@@ -156,11 +170,13 @@ def keywords(rules: Rules):
     # Removing the markers here bypasses the general dictionary for SQL.
     rules.stage("sub @vCall by @srcCall;", "ss03")
     rules.scan("Words", word_rules(rules, words))
+    rules.scan("GoWords", word_rules(rules, go), "ss13")
     rules.stage("sub @vCall by @srcCall;")
-    rules.stage("sub @vHint by @srcHint;", "ss01")
     # A known language can recognize short statements without a punctuation hint.
-    rules.stage("sub @vMaybe by @vKey;", "ss01")
-    rules.stage("sub @vPossibleType by @vType;", "ss01")
+    for tag in ("ss01", *DICTIONARIES):
+        rules.stage("sub @vHint by @srcHint;", tag)
+        rules.stage("sub @vMaybe by @confirmed;", tag)
+        rules.stage("sub @vPossibleType by @vType;", tag)
     # The C family commonly uses SQL names like LIMIT and KEY as constants.
     caps = rules.names(sorted(set(SQL) & set(ascii_uppercase)))
     rules.group("sqlCaps", [f"{name}.Key" for name in caps])
@@ -211,7 +227,6 @@ def word_rules(rules, words, fold=False):
 
 def evidence(rules: Rules):
     # Propagate evidence across identifiers and separators, never through a comment.
-    rules.variants("Hint", None, ascii_letters + digits + "_$ .,:!+-*/%&|~?")
     rules.group(
         "signals",
         [
@@ -251,13 +266,13 @@ def evidence(rules: Rules):
                 ]
             )
         for src, dest in [
-            ("vMaybe", "Key"),
-            ("vPossibleType", "Type"),
-            ("vNum", "NumHint"),
-            ("srcHint", "Hint"),
+            ("vMaybe", "confirmed"),
+            ("vPossibleType", "vType"),
+            ("vNum", "vNumHint"),
+            ("srcHint", "vHint"),
         ]:
             if direction == "Before":
-                lines.append(f"rsub @{src}' @signals by @v{dest};")
+                lines.append(f"rsub @{src}' @signals by @{dest};")
             else:
-                lines.append(f"sub @signals @{src}' by @v{dest};")
+                lines.append(f"sub @signals @{src}' by @{dest};")
         rules.scan(direction, "\n".join(lines))

@@ -142,6 +142,12 @@ class FamilyTest(unittest.TestCase):
                 for sample, settings in (
                     ("yield start, end, kind", {"ss01": True}),
                     ("int32 = int(self.value) + 42", {"ss01": True}),
+                    ("let var = Vec::new();", {"ss02": True, "ss05": True}),
+                    ("const string = str;", {"ss02": True, "ss09": True}),
+                    ("const move: string = s;", {"ss02": True, "ss10": True}),
+                    ("register int val;", {"ss02": True, "ss11": True}),
+                    ("return static_cast<int>(x);", {"ss02": True, "ss12": True}),
+                    ("for _, n := range data {", {"ss02": True, "ss13": True}),
                     (
                         "select class, let, count(*) from users limit 10;",
                         {"ss03": True},

@@ -2,6 +2,7 @@ from pathlib import Path
 
 from tests.shaping import ShapingTest
 from tintline.color import Role
+from tintline.vocabulary import DICTIONARIES
 from tintline.words import LEXICON, PYTHON, SQL
 
 K, S, C, N, F, T, V = Role
@@ -153,6 +154,45 @@ class TokenTest(ShapingTest):
         )
         self.expect(
             (P, "int32 = "), (T, "int"), (P, "("), (N, "42"), (P, ")"), ss01=True
+        )
+
+    def test_selected_dictionaries(self):
+        words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
+        words.update(dict.fromkeys(("map", "range"), "Key"))
+        for feature, (language, vocabulary) in DICTIONARIES.items():
+            options = {"ss02": True, feature: True}
+            allowed = set(vocabulary.split())
+            self.assertFalse(allowed - words.keys())
+            for token, kind in words.items():
+                with self.subTest(language=language, token=token):
+                    role = {"Value": V, "PossibleType": T}.get(kind, K)
+                    self.expect(
+                        (P, "("),
+                        (role if token in allowed else P, token),
+                        (P, ")"),
+                        **options,
+                    )
+                    self.expect(
+                        (P, f"(_{token} {token}_x obj.{token} a{token}z)"), **options
+                    )
+            self.expect((P, "pass"), **options)
+
+    def test_language_changes_word_meaning(self):
+        self.expect((K, "range"), (P, " nums"), ss02=True, ss13=True)
+        self.expect((F, "range"), (P, "("), (N, "8"), (P, ")"), ss01=True)
+        self.expect((T, "int"), (P, " val = str;"), ss02=True, ss11=True)
+        self.expect((K, "const"), (P, " move = str;"), ss02=True, ss10=True)
+        self.expect((K, "const"), (P, " string = str;"), ss02=True, ss09=True)
+        self.expect(
+            (K, "const"),
+            (P, " s: "),
+            (T, "string"),
+            (P, " = str;"),
+            ss02=True,
+            ss10=True,
+        )
+        self.expect(
+            (K, "let"), (P, " var = "), (N, "2"), (P, ";"), ss02=True, ss05=True
         )
 
     def test_sql_vocabulary(self):

@@ -42,7 +42,7 @@ def comment_options(rules: Rules):
     )
     rules.option(
         "ss05",
-        "Rust lifetimes",
+        "Rust syntax",
         """
         ignore sub quotesingle' @word quotesingle;
         sub quotesingle' @word by quotesingle.Plain;
@@ -198,6 +198,10 @@ def highlight(font):
     numbers(rules)
     calls(rules)
     evidence(rules)
-    rules.variants("Symbol", None, "[](){};=<>&|/:.?!+*-@#%~^,")
-    rules.stage("sub @srcSymbol by @vSymbol;")
+    # Reuse neutral variants that the code-context pass already needs.
+    rules.variants("Symbol", None, "[](){};=<>@#^")
+    common = rules.names("&|/:.?!+*-%~,")
+    rules.group("punctuation", common)
+    rules.group("neutral", [name + ".Hint" for name in common])
+    rules.stage("sub @srcSymbol by @vSymbol; sub @punctuation by @neutral;")
     rules.compile()
