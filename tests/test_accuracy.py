@@ -17,7 +17,7 @@ from checks.accuracy import (
 from checks.comparison import DemoFont
 from checks.continuations import rows
 from checks.examples import samples
-from checks.holdout import select, sources
+from checks.holdout import EXTRA, additional, select, sources
 from tests.shaping import Shape
 from tintline.color import Role
 
@@ -68,6 +68,15 @@ class AccuracyTest(unittest.TestCase):
     def test_reference_palette_is_specific_to_one_build(self):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             DemoFont(FONT)
+
+    def test_extra_corpora_must_match_the_pinned_bytes(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(ValueError, "Supply"):
+                list(additional(root))
+            (root / next(iter(EXTRA))).write_bytes(b"wrong source")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                list(additional(root))
 
     def test_leading_stars_use_file_context_and_unique_sources(self):
         with TemporaryDirectory() as temp, patch("builtins.print"):

@@ -6,7 +6,9 @@ import tomllib
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from hashlib import file_digest, sha256
+from itertools import chain
 from pathlib import Path
+from zipfile import ZipFile
 
 from fontTools.ttLib import TTFont
 
@@ -26,6 +28,48 @@ LANGUAGES = {
     ".py": "python",
     ".rs": "rust",
 }
+
+EXTRA = {
+    "sqlc-1.29.0.zip": (
+        "https://proxy.golang.org/github.com/sqlc-dev/sqlc/@v/v1.29.0.zip",
+        "c7e715fb5d4053d0c685b8955d642a89f10bdd9990cbe9476361f7e7385158a6",
+    ),
+    "zod-4.1.12.tgz": (
+        "https://registry.npmjs.org/zod/-/zod-4.1.12.tgz",
+        "2ef9d7a7d822b059c9bd21f87caa4fdc48220d437353678984df942fb67b43fa",
+    ),
+}
+
+
+def additional(directory):
+    """Read raw source bytes only, without installing or running the packages."""
+    for name, (url, digest) in EXTRA.items():
+        path = directory / name
+        if not path.is_file():
+            raise ValueError(f"Supply {url} as {name}")
+        with path.open("rb") as source:
+            if file_digest(source, "sha256").hexdigest() != digest:
+                raise ValueError(f"Wrong archive checksum for {name}")
+        print(name, "sha256:" + digest)
+
+    with ZipFile(directory / "sqlc-1.29.0.zip") as archive:
+        for info in archive.infolist():
+            name = info.filename
+            if not 128 <= info.file_size <= 65_536:
+                continue
+            if name.endswith(".go"):
+                yield name, "go", archive.read(info)
+            elif name.endswith(".sql") and "/postgresql/" in name:
+                yield name, "sql", archive.read(info)
+    with tarfile.open(directory / "zod-4.1.12.tgz", "r:gz") as archive:
+        for item in archive:
+            if (
+                item.isfile()
+                and item.name.startswith("package/src/")
+                and item.name.endswith(".ts")
+                and 128 <= item.size <= 65_536
+            ):
+                yield item.name, "typescript", archive.extractfile(item).read()
 
 
 def sources(directory):
@@ -66,10 +110,21 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--reference", type=Path)
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Add Go, PostgreSQL and TypeScript to the original six-language sample",
+    )
+    parser.add_argument("--font", type=Path, default=FONT)
     options = parser.parse_args()
-    files = list(select(sources(options.directory)))
+    corpus = sources(options.directory)
+    languages = set(LANGUAGES.values())
+    if options.all:
+        corpus = chain(corpus, additional(options.directory))
+        languages.update(("go", "sql", "typescript"))
+    files = list(select(corpus))
     counts = Counter(lang for _, lang, _ in files)
-    if set(counts) != set(LANGUAGES.values()):
+    if set(counts) != languages:
         raise ValueError("Missing samples for a language")
     if next(compare([(lang, text) for _, lang, text in files]), None):
         raise ValueError("The browser and exporter disagree")
@@ -84,8 +139,8 @@ def main():
     if options.reference:
         print("\nGeist Mono Highlight", identity(options.reference)["sha256"])
         report(DemoFont(options.reference), files, hints=False, auto=True)
-    print("\nTintline Mono Regular", identity(FONT)["sha256"])
-    with TTFont(FONT) as font:
+    print("\nTintline Mono Regular", identity(options.font)["sha256"])
+    with TTFont(options.font) as font:
         shape = Shape(font)
     report(shape, files, hints=False, auto=True)
     report(shape, files, hints=False)
