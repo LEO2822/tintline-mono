@@ -4,9 +4,9 @@ Tintline Mono colors code as you type. It works in a plain text box or a code bl
 
 [Playground](index.html) · [Font-only demo](downloads/TintlineMono-demo.html) · [Offline editor](downloads/TintlineMono-live.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
 
-This is a public preview, version 0.2.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
+This is a public preview, version 0.3.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
-The full Regular web font is 51.9 KB. The variable web font is 83.8 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
+The full Regular web font is 47.6 KB. The variable web font is 80 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
 
 | What you need | What to load |
 | --- | --- |
@@ -83,7 +83,7 @@ The release command rebuilds the fonts, checks formatting and lint, runs the tes
 | `downloads/TintlineMono-live.html` | One-file editor with multiline colors on desktop and a preview on touch screens |
 | `downloads/SHA256SUMS` | Checksum for the download |
 | `dist/TintlineMono-site.zip` | Static website with a playground and local download links |
-| `dist/tintline-mono-0.2.0.tgz` | Local package with editor and static rendering modules plus TypeScript declarations |
+| `dist/tintline-mono-0.3.0.tgz` | Local package with editor and static rendering modules plus TypeScript declarations |
 | `dist/SHA256SUMS` | Checksums for the verified package and site ZIP |
 
 To host the site, extract only the site ZIP into a static hosting directory. Serve the WOFF2 files as `font/woff2`. The site uses relative paths and needs no server-side code. The release command does not publish anything.

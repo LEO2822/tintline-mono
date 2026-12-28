@@ -5,17 +5,38 @@ import re
 import subprocess
 import tarfile
 import tempfile
+import tomllib
 import unittest
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
 
+from fontTools.ttLib import TTFont
+
 from checks.distribution import verify_package, verify_zip
-from release import BUNDLE, SITE, download_sizes, release, website
-from tintline.base import ROOT
+from release import BUNDLE, FONTS, SITE, download_sizes, release, website
+from tintline.base import ROOT, VERSION
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_release_identifiers_agree(self):
+        package = json.loads((ROOT / "package.json").read_text())
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+        version = package["version"]
+        self.assertEqual(project["version"], version)
+        major, minor, patch = map(int, version.split("."))
+        self.assertEqual(VERSION, f"{major}.{minor}{patch:02}")
+        for filename in FONTS:
+            with self.subTest(filename=filename), TTFont(ROOT / filename) as font:
+                self.assertEqual(font["name"].getDebugName(5), f"Version {VERSION}")
+                self.assertAlmostEqual(
+                    font["head"].fontRevision, float(VERSION), places=4
+                )
+        for filename in ("README.md", "INSTALL.md"):
+            self.assertIn(
+                f"{package['name']}-{version}.tgz", (ROOT / filename).read_text()
+            )
+
     def test_live_script_is_current_and_optional(self):
         config = json.loads((ROOT / "package.json").read_text())
         args = config["scripts"]["build:live"].partition(" --outfile")[0].split()

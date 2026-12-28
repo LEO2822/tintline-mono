@@ -1,6 +1,6 @@
 {
   "name": "tintline-mono",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "A self-hosted color font for code with optional offline multiline support.",
   "license": "OFL-1.1",
