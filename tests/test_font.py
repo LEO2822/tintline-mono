@@ -151,6 +151,17 @@ class FamilyTest(unittest.TestCase):
                 zero = sum(advance == 0 for advance, _ in font["hmtx"].metrics.values())
                 self.assertLessEqual(font["hhea"].numberOfHMetrics, 3 + zero)
 
+    def test_all_substitution_lookups_are_reachable(self):
+        for path in self.root.iterdir():
+            with self.subTest(font=path.name), TTFont(path) as font:
+                table = font["GSUB"].table
+                active = table.ScriptList.collect_features()
+                direct = table.FeatureList.collect_lookups(active)
+                used = table.LookupList.closure_lookups(direct)
+                self.assertEqual(
+                    sorted(used), list(range(table.LookupList.LookupCount))
+                )
+
     def test_color_glyphs_share_outlines_and_have_a_fallback(self):
         for path in self.root.iterdir():
             with self.subTest(font=path.stem), TTFont(path) as f:

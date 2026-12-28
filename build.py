@@ -23,6 +23,8 @@ def build(output: Path) -> None:
             font = make_base(weight, cut)
             redraw(font, weight)
         highlight(font)
+        # Several variant sets are only used as classes by contextual rules.
+        font["GSUB"].prune_lookups()
         font["post"].formatType = 3.0
         for fmt in ("woff2",) if cut else ("woff2", "ttf"):
             file = output / f"TintlineMono-{style}.{fmt}"
