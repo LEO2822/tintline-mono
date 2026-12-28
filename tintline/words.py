@@ -96,6 +96,7 @@ def boundaries(rules: Rules):
     )
     body = [
         """
+        sub [period period.Range] period' lookup toRange;
         sub [@word @vHint] hyphen' lookup toJoin [@letters @vHint];
         sub colon' lookup toEndColon colon' lookup toEndColon;
         sub colon' lookup toEndColon space period period period;
@@ -113,7 +114,7 @@ def boundaries(rules: Rules):
         sub colon' lookup toEndColon space;
         ignore sub colon' @content;
         sub colon' lookup toEndColon;
-        ignore sub [@word period @vJoin] [b c p]';
+        ignore sub [@word @vHint period @vJoin] [b c p]';
         ignore sub [@word @vHint] space [b c p]';
         """
     )
@@ -131,10 +132,9 @@ def boundaries(rules: Rules):
 
 
 def keywords(rules: Rules):
-    # Repeated dots introduce a range or spread. Only a single dot should
-    # block a match as property access. The reverse scan handles any length.
+    # Mark repeated dots in the forward boundary pass. A colon can still see
+    # the original ellipsis in a Python stub before the dots are marked.
     rules.variants("Range", None, ".")
-    rules.stage("rsub period period' by period.Range;")
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
     rules.variants("Call", Role.CALL, IDENT)
     rules.variants("Hint", None, ascii_letters + digits + "_$ .,:!+-*/%&|~?")
@@ -195,7 +195,8 @@ def allow_words(rules, words, allowed):
     # Reuse the neutral hint glyphs as temporary masks. A single masked
     # initial prevents a match, without storing a second set of colored words.
     excluded = []
-    body = ["ignore sub [@word @vHint period @vJoin] @initials';", "subtable;"]
+    # The shared word lookup checks dots and hyphens after boundary marking.
+    body = ["ignore sub [@word @vHint] @initials';", "subtable;"]
     for word, accept in exceptions(words, set(allowed)):
         if len(word) == 1:
             excluded.append(rules.cmap[word])

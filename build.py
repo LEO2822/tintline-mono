@@ -23,6 +23,9 @@ def build(output: Path) -> None:
             font = make_base(weight, cut)
             redraw(font, weight)
         highlight(font)
+        if cut == "ASCII":
+            # Printable ASCII has no combining marks or positioning lookups.
+            del font["GDEF"], font["GPOS"]
         # Several variant sets are only used as classes by contextual rules.
         font["GSUB"].prune_lookups()
         font["post"].formatType = 3.0

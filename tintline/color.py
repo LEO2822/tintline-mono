@@ -99,9 +99,12 @@ class Rules:
         copies = []
         for previous in bases:
             name = f"{previous}.{tag}"
-            # A delimiter may already be a neutral variant from a language option.
-            # COLR v0 layers should reference the original outline directly.
+            # A language-specific delimiter can reuse the colored glyph of
+            # its base once the delimiter is inside a string or comment.
             base = self.bases.get(previous, previous)
+            if previous != base:
+                copies.append(f"{base}.{tag}")
+                continue
             self.bases[name] = base
             pen = TTGlyphPen(glyf)
             if glyf[base].numberOfContours:

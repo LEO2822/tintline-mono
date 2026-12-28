@@ -1,4 +1,5 @@
 from pathlib import Path
+from string import ascii_letters
 
 from tests.shaping import ShapingTest
 from tintline.color import Role
@@ -54,6 +55,19 @@ class TokenTest(ShapingTest):
         self.expect((P, "...struct"), **js)
         self.expect((N, "0"), (P, ".."), (K, "match"), ss02=True, ss05=True)
         self.expect((N, "1"), (P, ".."), (N, "10"), (P, " ..."), (N, "42"))
+        self.expect((P, "-> "), (V, "None"), (P, ": ..."), ss01=True)
+        self.expect((P, "-> "), (T, "bool"), (P, ": ..."), ss01=True)
+
+    def test_masked_initials_cannot_split_a_name(self):
+        for settings in (
+            {"ss01": True},
+            *({"ss02": True, tag: True} for tag in DICTIONARIES),
+        ):
+            for prefix in ascii_letters:
+                for suffix in ("pass", "break", "continue"):
+                    name = prefix + suffix
+                    self.expect((P, name), **settings)
+                    self.expect((P, "obj."), (F, name), (P, "()"), **settings)
 
     def test_rust(self):
         self.expect(

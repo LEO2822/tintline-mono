@@ -140,6 +140,8 @@ class FamilyTest(unittest.TestCase):
                 )
                 shape = Shape(font)
                 for sample, settings in (
+                    ("def f() -> None: ...", {"ss01": True}),
+                    ("[...new Set(a)]", {"ss02": True, "ss09": True}),
                     ("yield start, end, kind", {"ss01": True}),
                     ("int32 = int(self.value) + 42", {"ss01": True}),
                     ("let var = Vec::new();", {"ss02": True, "ss05": True}),
