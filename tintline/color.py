@@ -5,11 +5,12 @@ from itertools import groupby
 from operator import itemgetter
 from string import ascii_letters, digits
 
-from fontTools.colorLib.builder import buildCOLR, buildCPAL
+from fontTools.colorLib.builder import buildCOLR, buildCPAL, populateCOLRv0
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.otlLib.maxContextCalc import maxCtxFont
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables import otTables
 
 
 class Role(IntEnum):
@@ -39,6 +40,32 @@ FOREGROUND = 0xFFFF
 def rgba(rgb):
     r, g, b = bytes.fromhex(rgb)
     return (r / 255, g / 255, b / 255, 1.0)
+
+
+def share_layers(font: TTFont) -> None:
+    """Share identical layer records in the uncompressed desktop font."""
+    colr = font["COLR"]
+    table = otTables.COLR()
+    table.Version = 0
+    layers = {
+        name: [(layer.name, layer.colorID) for layer in records]
+        for name, records in colr.ColorLayers.items()
+    }
+    populateCOLRv0(table, layers, font.getReverseGlyphMap())
+    indices = {}
+    unique = []
+    for record in table.BaseGlyphRecordArray.BaseGlyphRecord:
+        if record.NumLayers != 1:
+            raise ValueError("Expected one color layer per glyph")
+        layer = table.LayerRecordArray.LayerRecord[record.FirstLayerIndex]
+        key = layer.LayerGlyph, layer.PaletteIndex
+        if key not in indices:
+            indices[key] = len(unique)
+            unique.append(layer)
+        record.FirstLayerIndex = indices[key]
+    table.LayerRecordArray.LayerRecord = unique
+    table.LayerRecordCount = len(unique)
+    colr.table = table
 
 
 class Rules:

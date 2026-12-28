@@ -6,6 +6,7 @@ from pathlib import Path
 from fontTools.ttLib.woff2 import WOFF2FlavorData
 
 from tintline.base import ROOT, STYLES, WEB_CUTS, make_base
+from tintline.color import share_layers
 from tintline.drawing import redraw
 from tintline.lexer import highlight
 from tintline.variable import make_variable
@@ -23,13 +24,17 @@ def build(output: Path) -> None:
             redraw(font, weight)
         highlight(font)
         font["post"].formatType = 3.0
-        for fmt in ("woff2",) if cut else ("ttf", "woff2"):
+        for fmt in ("woff2",) if cut else ("woff2", "ttf"):
             file = output / f"TintlineMono-{style}.{fmt}"
             if fmt == "woff2":
                 font.flavor = fmt
                 font.flavorData = WOFF2FlavorData(
                     transformedTables={"glyf", "loca", "hmtx"}
                 )
+            else:
+                # Brotli compresses the original sequential indices better.
+                font.flavor = font.flavorData = None
+                share_layers(font)
             font.save(file)
             print(f"{file.name}: {file.stat().st_size:,} bytes")
 

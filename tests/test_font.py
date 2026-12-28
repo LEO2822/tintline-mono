@@ -185,14 +185,26 @@ class FamilyTest(unittest.TestCase):
 
     def test_size_budgets(self):
         for path in self.root.iterdir():
-            budget = 300_000 if path.suffix == ".ttf" else 60_000
+            budget = 275_000 if path.suffix == ".ttf" else 55_000
             if "ASCII" in path.name:
                 budget = 18_000
             elif "Latin" in path.name:
                 budget = 28_000
             elif "Variable" in path.name:
-                budget = 390_000 if path.suffix == ".ttf" else 85_000
+                budget = 380_000 if path.suffix == ".ttf" else 85_000
             self.assertLess(path.stat().st_size, budget, path.name)
+
+    def test_shared_layers_match_the_web_palette_and_outlines(self):
+        def layers(font):
+            return {
+                name: [(layer.name, layer.colorID) for layer in records]
+                for name, records in font["COLR"].ColorLayers.items()
+            }
+
+        for path in self.root.glob("*.ttf"):
+            with TTFont(path) as desktop, TTFont(path.with_suffix(".woff2")) as web:
+                self.assertLess(len(desktop.reader["COLR"]), len(web.reader["COLR"]))
+                self.assertEqual(layers(desktop), layers(web))
 
     def test_palette_contrast(self):
         def luminance(rgb):
