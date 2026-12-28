@@ -357,6 +357,13 @@ class FamilyTest(unittest.TestCase):
             elif "Variable" in path.name:
                 budget = 380_000 if path.suffix == ".ttf" else 82_000
             self.assertLess(path.stat().st_size, budget, path.name)
+            if path.suffix == ".ttf":
+                with TTFont(path) as font:
+                    tables = font.reader.tables
+                    size = tables["GDEF"].length + tables["GPOS"].length
+                    self.assertLess(
+                        size, 24_000 if "fvar" in font else 21_000, path.name
+                    )
 
     def test_shared_layers_match_the_web_palette_and_outlines(self):
         def layers(font):

@@ -138,6 +138,14 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
         for cp, name in font.getBestCmap().items()
         if chr(cp).isalnum() or chr(cp) in "_$"
     }
+    # Base glyphs covered by the same mark lookups can share short
+    # coverage ranges, including in each string and comment color.
+    marks = dict.fromkeys(order, 0)
+    for bit, lookup in enumerate(font["GPOS"].table.LookupList.Lookup):
+        if lookup.LookupType == 4:
+            for table in lookup.SubTable:
+                for name in table.BaseCoverage.glyphs:
+                    marks[name] |= 1 << bit
 
     def group(name):
         if coverage == "ASCII":
@@ -146,7 +154,12 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
         # Contiguous word classes shrink the lookup tables. Grouping accents
         # by base also lets compression reuse their outlines and deltas.
         parts = font["glyf"][name].getComponentNames(font["glyf"])
-        return font["hmtx"][name][0], name in words, parts[0] if parts else ""
+        return (
+            font["hmtx"][name][0],
+            name in words,
+            marks[name],
+            parts[0] if parts else "",
+        )
 
     reorderGlyphs(font, [".notdef", space, *sorted(rest, key=group)])
     missing = font["glyf"][".notdef"]
