@@ -5,7 +5,7 @@ from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 
-from PIL import Image
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 from codeblock import render, standalone
@@ -32,6 +32,7 @@ LANGUAGES = {
     "cpp": ("constexpr", "str"),
     "sql": ("Select", "let"),
 }
+DOC_LANGUAGES = ("javascript", "typescript", "go", "rust", "c", "cpp")
 
 
 def fixture(dest: Path):
@@ -80,6 +81,11 @@ def fixture(dest: Path):
             f'<pre class="tintline" id="{language}" data-language="{language}" '
             f'data-palette="paper">{keyword} {identifier};</pre>'
         )
+        if language in DOC_LANGUAGES:
+            html.append(
+                f'<pre class="tintline" id="doc-{language}" data-comments="doc" data-language="{language}" '
+                f'data-palette="paper"> * doc */ {keyword} {identifier};</pre>'
+            )
     path.write_text("".join(html))
     return path.as_uri()
 
@@ -167,6 +173,19 @@ def check(browser, url):
         assert not any(contains(names, color) for color in PALETTES[1][2].split()), (
             language
         )
+        if language in DOC_LANGUAGES:
+            shot = page.locator(f"#doc-{language}").screenshot()
+            doc = Image.open(BytesIO(shot)).convert("RGB")
+            end = len(" * doc */ ") * 19.2
+            assert contains(
+                doc.crop((0, 0, end, 48)), PALETTES[1][2].split()[Role.COMMENT]
+            ), language
+            # Subpixel smoothing can round a channel one step differently.
+            difference = ImageChops.difference(
+                doc.crop((end, 0, end + split + names.width, 48)),
+                image.crop((0, 0, split + names.width, 48)),
+            )
+            assert all(high <= 1 for _, high in difference.getextrema()), language
     area = page.locator("textarea")
     assert area.input_value() == SAMPLE
     area.fill("return 42;")

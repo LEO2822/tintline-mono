@@ -102,7 +102,7 @@ For the last setting, mark each continuation line separately in preformatted tex
 <span class="tintline" data-comments="continue">*/ return 42;</span></pre>
 ```
 
-The documentation setting works inside the font. It can mistake a line like `* rate` for a comment. Use it only for code with starred comments. The default stays unchanged.
+The documentation setting works inside the font. You can combine `data-comments="doc"` with `data-language="javascript"`, `typescript`, `c`, `cpp`, `go` or `rust`. It can mistake a line like `* rate` for a comment. Use it only for code with starred comments.
 
 ### Select language keywords
 

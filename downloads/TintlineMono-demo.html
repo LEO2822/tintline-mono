@@ -21,6 +21,7 @@
 }
 
 .tintline {
+  --tintline-doc: 0;
   font-family: "Tintline Mono", ui-monospace, monospace;
   font-kerning: none;
   font-synthesis: none;
@@ -91,17 +92,24 @@
     "ss01" 1;
 }
 
+.tintline[data-comments="doc"] {
+  --tintline-doc: 1;
+}
+
+.tintline[data-comments="doc"],
 .tintline[data-comments="c"],
 .tintline[data-language="json"] {
   font-feature-settings:
     "calt" 1,
-    "ss02" 1;
+    "ss02" 1,
+    "ss08" var(--tintline-doc);
 }
 
 .tintline[data-language="javascript"] {
   font-feature-settings:
     "calt" 1,
     "ss02" 1,
+    "ss08" var(--tintline-doc),
     "ss09" 1;
 }
 
@@ -109,6 +117,7 @@
   font-feature-settings:
     "calt" 1,
     "ss02" 1,
+    "ss08" var(--tintline-doc),
     "ss10" 1;
 }
 
@@ -116,6 +125,7 @@
   font-feature-settings:
     "calt" 1,
     "ss02" 1,
+    "ss08" var(--tintline-doc),
     "ss11" 1;
 }
 
@@ -123,6 +133,7 @@
   font-feature-settings:
     "calt" 1,
     "ss02" 1,
+    "ss08" var(--tintline-doc),
     "ss12" 1;
 }
 
@@ -130,14 +141,8 @@
   font-feature-settings:
     "calt" 1,
     "ss02" 1,
+    "ss08" var(--tintline-doc),
     "ss13" 1;
-}
-
-.tintline[data-comments="doc"] {
-  font-feature-settings:
-    "calt" 1,
-    "ss02" 1,
-    "ss08" 1;
 }
 
 .tintline[data-comments="rust"],
@@ -145,6 +150,7 @@
   font-feature-settings:
     "calt" 1,
     "ss02" 1,
+    "ss08" var(--tintline-doc),
     "ss05" 1;
 }
 
