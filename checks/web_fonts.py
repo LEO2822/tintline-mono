@@ -50,7 +50,7 @@ def fixture(dest: Path):
         html.append(
             f"<style>@font-face{{font-family:{cut};src:url(fonts/TintlineMono-{cut}.woff2)}}</style>"
         )
-        html.append(f'<pre style="font-family:{cut}">{SAMPLE}</pre>')
+        html.append(f'<pre class="tintline" style="font-family:{cut}">{SAMPLE}</pre>')
     for name, weight in [("clay", 545), ("lagoon", 700), ("signal", 900)]:
         html.append(
             f'<pre class="tintline" data-variable data-palette="{name}" style="font-weight:{weight}">{SAMPLE}</pre>'
@@ -126,6 +126,14 @@ def check(browser, url):
     rendered = Image.open(BytesIO(area.screenshot())).convert("RGB")
     assert contains(rendered, PALETTES[2][2].split()[Role.NUMBER])
     assert contains(rendered, PALETTES[2][2].split()[Role.KEYWORD])
+    # Keep the system's colored focus ring outside the text-color check.
+    area.blur()
+    for mode in [{"media": "print"}, {"media": "screen", "forced_colors": "active"}]:
+        page.emulate_media(**mode)
+        picture = Image.open(BytesIO(page.screenshot())).convert("RGB")
+        colors = picture.getcolors(65536)
+        assert sum(n for n, rgb in colors if max(rgb) < 120) > 2000, mode
+        assert all(max(rgb) - min(rgb) <= 2 for n, rgb in colors), mode
 
 
 def main():
