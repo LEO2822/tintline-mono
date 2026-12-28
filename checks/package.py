@@ -6,7 +6,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from shutil import copy2, rmtree
+from tempfile import TemporaryDirectory, mkdtemp
 
 from release import FONTS, SITE
 from tintline.base import ROOT
@@ -54,30 +55,47 @@ def inputs(root):
 
 
 def publish_local(root, stage, names):
-    old = {}
+    changed = []
     for name in names:
-        destination = root / name
-        if not (stage / name).is_file():
+        candidate, destination = stage / name, root / name
+        if candidate.is_symlink() or not candidate.is_file():
             raise FileNotFoundError(name)
         if destination.is_symlink() or not destination.resolve().is_relative_to(root):
             raise ValueError(f"Unsafe release path {name}")
-        old[name] = destination.read_bytes() if destination.exists() else None
+        if (
+            not destination.exists()
+            or destination.read_bytes() != candidate.read_bytes()
+        ):
+            changed.append(name)
 
-    installed = []
+    # Prepare every backup before changing any destination. Restore by rename,
+    # so a second failure can never leave a truncated download.
+    backup = Path(mkdtemp(dir=stage.parent, prefix="restore-"))
+    installed, failed = [], []
     try:
-        for name in names:
-            destination = root / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            if old[name] != (stage / name).read_bytes():
-                (stage / name).replace(destination)
-                installed.append(name)
-    except BaseException:
+        for name in changed:
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            if (root / name).exists():
+                (backup / name).parent.mkdir(parents=True, exist_ok=True)
+                copy2(root / name, backup / name)
+        for name in changed:
+            (stage / name).replace(root / name)
+            installed.append(name)
+    except BaseException as error:
         for name in reversed(installed):
-            if old[name] is None:
-                (root / name).unlink(missing_ok=True)
-            else:
-                (root / name).write_bytes(old[name])
+            try:
+                if (backup / name).exists():
+                    (backup / name).replace(root / name)
+                else:
+                    (root / name).unlink(missing_ok=True)
+            except OSError:
+                failed.append(name)
+        if failed:
+            error.add_note(f"Restore failed for {failed}. Backups remain in {backup}.")
         raise
+    finally:
+        if not failed:
+            rmtree(backup)
 
 
 def release(root=ROOT):
@@ -104,6 +122,7 @@ def release(root=ROOT):
             "PLAYWRIGHT_BROWSERS_PATH": str(browsers),
             "UV_PROJECT_ENVIRONMENT": sys.prefix,
             "UV_OFFLINE": "1",
+            "PYTHONUTF8": "1",
             "TMPDIR": directory,
             "TMP": directory,
             "TEMP": directory,
