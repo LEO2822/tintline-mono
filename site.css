@@ -395,7 +395,8 @@ footer {
   overflow: auto;
 }
 #preview::after {
-  content: "\200b";
+  content: "";
+  display: inline-block;
 }
 #code[data-palette="duplex"],
 #preview[data-palette="duplex"] {

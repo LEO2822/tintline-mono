@@ -62,6 +62,26 @@ def check_touch(browser, file, *, playground=False):
         assert preview.is_hidden() and field.is_visible()
         assert field.input_value() == source
         assert field.evaluate("e=>[e.selectionStart,e.selectionEnd]") == [3, 10]
+        long_text = "line\n" * 100 + "\n"
+        field.fill(long_text)
+        height, scroll = field.evaluate("""e=>{
+          e.scrollTop=e.scrollHeight
+          return [e.scrollHeight,e.scrollTop]
+        }""")
+        button.click()
+        assert preview.text_content() == long_text
+        assert preview.evaluate(
+            "e=>!getComputedStyle(e,'::after').content.includes('\\u200b')"
+        )
+        heights = preview.evaluate("e=>[e.scrollHeight,e.scrollTop]")
+        assert abs(heights[0] - height) <= 1 and abs(heights[1] - scroll) <= 1, (
+            height,
+            scroll,
+            heights,
+        )
+        button.click()
+        assert field.input_value() == long_text
+        assert abs(field.evaluate("e=>e.scrollTop") - scroll) <= 1
         field.fill("x" * 65537)
         button.click()
         assert field.is_visible() and preview.is_hidden()
