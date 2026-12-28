@@ -1,0 +1,48 @@
+import { regions } from "./scan.js";
+
+// Beyond these limits the field keeps its native font-only behavior.
+export function model(text, language) {
+  if (
+    !text ||
+    text.length > 524288 ||
+    /[\u0590-\u08ff\u200e\u200f\u202a-\u202e\u2066-\u2069\ufb1d-\ufdff\ufe70-\ufeff]/.test(text)
+  )
+    return null;
+  const starts = [0];
+  let start = 0;
+  while (true) {
+    const end = text.indexOf("\n", start);
+    if ((end < 0 ? text.length : end) - start > 8192 || starts.length > 25000) return null;
+    if (end < 0) break;
+    start = end + 1;
+    starts.push(start);
+  }
+  const ranges = regions(text, language);
+  return ranges.length ? { text, starts, ranges } : null;
+}
+
+// Both line and token intervals are half-open. A range may begin long before
+// the visible rows and end long after them.
+export function visible({ text, starts, ranges }, first, last) {
+  const result = [];
+  let at = starts[first];
+  const stop = last < starts.length ? starts[last] - 1 : text.length;
+  if (stop - at > 65536) return null;
+  let low = 0,
+    high = ranges.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (ranges[middle][1] <= at) low = middle + 1;
+    else high = middle;
+  }
+  for (let n = low; n < ranges.length && ranges[n][0] < stop; n++) {
+    if (n - low >= 1000) return null;
+    const [from, to, kind] = ranges[n];
+    if (from > at) result.push([text.slice(at, from)]);
+    const end = Math.min(to, stop);
+    if (end > at) result.push([text.slice(Math.max(at, from), end), kind]);
+    at = end;
+  }
+  if (at < stop) result.push([text.slice(at, stop)]);
+  return result;
+}
