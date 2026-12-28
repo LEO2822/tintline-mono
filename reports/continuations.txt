@@ -1,15 +1,15 @@
-6,107 distinct files {'c': 37, 'cpp': 5286, 'javascript': 778, 'typescript': 6}
-SHA-256 of sorted file digests 83296310306538c2f7a6e0769016be884c630bbe9e2c8272632067578518d327
-185,979 leading stars, 16,063 distinct row and label pairs
-Tintline Mono Regular b1531ea652dd165ef6db060de2e60b61f0df21366112cffd484188b91a24be61
-Detected 131,417 of 185,173 comment stars.
-Miscolored 2 of 806 other stars.
+6,113 distinct files {'c': 43, 'cpp': 5286, 'javascript': 778, 'typescript': 6}
+SHA-256 of sorted file digests addaf1d5472e49b7b16c980ff423654427f80726293d09c243d6477ed8089c78
+202,940 leading stars, 16,063 distinct row and label pairs
+Tintline Mono Regular b9daed6ac2313c129c82650f7bc9cbb073c19ece3732b5895351b6e3ccbd78b6
+Detected 145,324 of 201,660 comment stars.
+Miscolored 2 of 1,280 other stars.
 Miscolored 2 of 52 non-comment controls.
 Tintline Mono Regular with documentation settings (ss02 and ss08)
-Detected 185,169 of 185,173 comment stars.
-Miscolored 22 of 806 other stars.
+Detected 201,656 of 201,660 comment stars.
+Miscolored 22 of 1,280 other stars.
 Miscolored 48 of 52 non-comment controls.
 Geist Mono Highlight c615ddc52e1d5af6b2e8cb4e6f984ab309ddbe6cd4e98615c227da8a53e84ab8
-Detected 165,392 of 185,173 comment stars.
-Miscolored 18 of 806 other stars.
+Detected 177,873 of 201,660 comment stars.
+Miscolored 18 of 1,280 other stars.
 Miscolored 42 of 52 non-comment controls.
