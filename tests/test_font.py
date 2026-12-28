@@ -1,4 +1,6 @@
 import io
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +38,17 @@ class FamilyTest(unittest.TestCase):
                     fresh.read_bytes() == (ROOT / "fonts" / fresh.name).read_bytes(),
                     f"Rebuild {fresh.name} before packaging",
                 )
+
+    def test_sanitizer_accepts_all_desktop_and_web_files(self):
+        for path in self.root.iterdir():
+            with self.subTest(file=path.name):
+                result = subprocess.run(
+                    [sys.executable, "-m", "ots", str(path)],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_coverage_and_naming(self):
         with TTFont(SOURCE) as original:
