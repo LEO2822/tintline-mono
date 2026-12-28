@@ -1,0 +1,6 @@
+{
+  "files": { "includes": ["*.js", "*.css", "*.html", "biome.json", "package.json"] },
+  "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 100 },
+  "html": { "formatter": { "enabled": true }, "linter": { "enabled": true } },
+  "linter": { "enabled": true }
+}

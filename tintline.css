@@ -1,0 +1,109 @@
+@font-face {
+  font-family: "Tintline Mono";
+  src: url("./fonts/TintlineMono-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tintline Mono";
+  src: url("./fonts/TintlineMono-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-palette-values --tintline-clay {
+  font-family: "Tintline Mono";
+  base-palette: 3;
+}
+
+@font-palette-values --tintline-lagoon {
+  font-family: "Tintline Mono";
+  base-palette: 4;
+}
+
+@font-palette-values --tintline-signal {
+  font-family: "Tintline Mono";
+  base-palette: 5;
+}
+
+.tintline {
+  font-family: "Tintline Mono", ui-monospace, monospace;
+  font-kerning: none;
+  font-synthesis: none;
+  letter-spacing: normal;
+  font-feature-settings: "calt" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tintline[data-palette="paper"] {
+  font-palette: light;
+  background-color: #fff;
+  color: #24232a;
+}
+
+.tintline[data-palette="ink"] {
+  font-palette: dark;
+  background-color: #17191d;
+  color: #eeedf1;
+}
+
+.tintline[data-palette="clay"] {
+  font-palette: --tintline-clay;
+  background-color: #f8f7f2;
+  color: #342822;
+}
+
+.tintline[data-palette="lagoon"] {
+  font-palette: --tintline-lagoon;
+  background-color: #172236;
+  color: #ecf3ff;
+}
+
+.tintline[data-palette="signal"] {
+  font-palette: --tintline-signal;
+  background-color: #0b1118;
+  color: #fff;
+}
+
+.tintline[data-comments="python"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss01" 1;
+}
+
+.tintline[data-comments="c"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1;
+}
+
+.tintline[data-comments="sql"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss03" 1;
+}
+
+.tintline[data-comments="continue"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss04" 1;
+}
+
+.tintline[data-highlight="off"] {
+  font-feature-settings: "calt" 0;
+}
+
+@media (forced-colors: active), print {
+  .tintline,
+  .tintline[data-comments] {
+    font-feature-settings: "calt" 0;
+  }
+
+  .tintline[data-palette] {
+    color: CanvasText;
+    background-color: Canvas;
+  }
+}

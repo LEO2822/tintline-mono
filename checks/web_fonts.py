@@ -1,0 +1,117 @@
+"""Render the public files in real browsers with page JavaScript disabled."""
+
+from io import BytesIO
+from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+from tintline.base import ROOT
+from tintline.color import PALETTES, Role
+
+SAMPLE = 'const ok: int = read(42, "text", true); // note'
+CASES = {
+    "python": ("total // count #comment", "#", Role.COMMENT),
+    "c": ("total // 2", "2", Role.COMMENT),
+    "sql": ("n--comment", "m", Role.COMMENT),
+    "continue": ("inside */ return", "i", Role.COMMENT),
+}
+
+
+def fixture(dest: Path):
+    (dest / "fonts").mkdir()
+    for file in (ROOT / "fonts").glob("*.woff2"):
+        copyfile(file, dest / "fonts" / file.name)
+    copyfile(ROOT / "tintline.css", dest / "tintline.css")
+    html = [
+        '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="tintline.css">',
+        (
+            "<style>body{margin:0}textarea,pre{display:block;margin:0;border:none;padding:0;"
+            "font:32px/48px monospace;width:950px;height:48px;overflow:hidden;resize:none}"
+            "#bold{font-weight:700}</style>"
+        ),
+    ]
+    for name, _, _ in PALETTES:
+        html.append(
+            f'<pre class="tintline" data-palette="{name.lower()}">{SAMPLE}</pre>'
+        )
+    for tag, (text, _, _) in CASES.items():
+        html.append(f'<pre class="tintline" data-comments="{tag}">{text}</pre>')
+    html.append(f'<pre class="tintline" data-highlight="off">{SAMPLE}</pre>')
+    html.append(
+        f'<textarea id="bold" class="tintline" data-palette="ink">{SAMPLE}</textarea>'
+    )
+    for cut in ("ASCII", "Latin"):
+        html.append(
+            f"<style>@font-face{{font-family:{cut};src:url(fonts/TintlineMono-{cut}.woff2)}}</style>"
+        )
+        html.append(f'<pre style="font-family:{cut}">{SAMPLE}</pre>')
+    path = dest / "check.html"
+    path.write_text("".join(html))
+    return path.as_uri()
+
+
+def contains(im, hex_code):
+    color = bytes.fromhex(hex_code)
+    return any(
+        max(abs(a - b) for a, b in zip(rgb, color)) <= 2
+        for _, rgb in im.getcolors(65536)
+    )
+
+
+def check(browser, url):
+    errors = []
+    page = browser.new_page(
+        java_script_enabled=False, viewport={"width": 960, "height": 800}
+    )
+    page.on("requestfailed", lambda request: errors.append(request.url))
+    page.on(
+        "console", lambda msg: errors.append(msg.text) if msg.type == "error" else None
+    )
+    page.goto(url, wait_until="networkidle")
+    im = Image.open(BytesIO(page.screenshot())).convert("RGB")
+    assert not errors, errors
+
+    def row(i):
+        return im.crop((0, 48 * i, 950, 48 * (i + 1)))
+
+    def expect_palette(index, palette):
+        for role, color in zip(Role, PALETTES[palette][2].split(), strict=True):
+            assert contains(row(index), color), (index, role, color)
+
+    for i in range(len(PALETTES)):
+        expect_palette(i, i)
+    for i, (text, probe, role) in enumerate(CASES.values(), len(PALETTES)):
+        x = round(text.rindex(probe) * 19.2)
+        assert contains(
+            row(i).crop((x, 0, x + 19, 48)), PALETTES[0][2].split()[role]
+        ), text
+    assert all(r == g == b for _, (r, g, b) in row(10).getcolors(65536))
+    expect_palette(11, 2)
+    expect_palette(12, 0)
+    expect_palette(13, 0)
+    area = page.locator("textarea")
+    assert area.input_value() == SAMPLE
+    area.fill("return 42;")
+    assert area.input_value() == "return 42;"
+    rendered = Image.open(BytesIO(area.screenshot())).convert("RGB")
+    assert contains(rendered, PALETTES[2][2].split()[Role.NUMBER])
+    assert contains(rendered, PALETTES[2][2].split()[Role.KEYWORD])
+
+
+def main():
+    with TemporaryDirectory(dir=ROOT) as temp, sync_playwright() as pw:
+        url = fixture(Path(temp))
+        for engine in (pw.chromium, pw.firefox, pw.webkit):
+            browser = engine.launch()
+            try:
+                check(browser, url)
+                print(engine.name, browser.version, "passed")
+            finally:
+                browser.close()
+
+
+if __name__ == "__main__":
+    main()
