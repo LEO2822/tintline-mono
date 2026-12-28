@@ -82,12 +82,18 @@ def check(browser, width, url):
         ),
     )
     page.add_init_script("""Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: async (text) => { window.copied = text; } }
+      value: { writeText: async text => {
+        if (window.denyCopy) throw Error('denied');
+        window.copied = text;
+      } }
     })""")
     page.goto(url)
     expect_weights("Regular")
     assert not errors, errors
     code = page.locator("#code")
+    snippet = page.locator("#snippet")
+    assert "data-variable" not in snippet.text_content()
+    assert "data-highlight" not in snippet.text_content()
     initial = code.input_value()
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     check_spacing()
@@ -102,6 +108,7 @@ def check(browser, width, url):
         tab.click()
         assert tab.get_attribute("aria-pressed") == "true"
         assert code.get_attribute("data-comments") == label
+        assert f'data-comments="{label}"' in snippet.text_content()
         assert code.evaluate("el=>el.scrollWidth <= el.clientWidth + 1"), (width, key)
     assert initial == code.input_value()
     changed = 'return "<b>pasted</b>";\n// café'
@@ -115,6 +122,13 @@ def check(browser, width, url):
     assert code.input_value() == changed
     page.locator("#copy-code").click()
     assert page.evaluate("window.copied") == changed
+    assert "pasted" not in snippet.text_content()
+    page.evaluate("window.denyCopy = true")
+    page.locator("#copy-code").click()
+    assert code.evaluate(
+        "el=>document.activeElement===el && !el.selectionStart && el.selectionEnd===el.value.length"
+    )
+    page.evaluate("window.denyCopy = false")
     page.locator("#palette").select_option("lagoon")
     assert code.get_attribute("data-palette") == "lagoon"
     page.locator("#weight").select_option("700")
@@ -161,7 +175,19 @@ def check(browser, width, url):
     )
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.locator("#copy-snippet").click()
-    assert page.evaluate("window.copied") == page.locator("#snippet").text_content()
+    copied = page.evaluate("window.copied")
+    assert copied == snippet.text_content()
+    for setting in (
+        "data-variable",
+        'data-palette="lagoon"',
+        'data-highlight="off"',
+        "font-weight: 200",
+        "font-size: 32px",
+    ):
+        assert setting in copied
+    page.evaluate("window.denyCopy = true")
+    page.locator("#copy-snippet").click()
+    assert page.evaluate("getSelection().toString()") == copied
     if width > 800:
         with page.expect_download() as event:
             page.locator(".masthead [download]").click()

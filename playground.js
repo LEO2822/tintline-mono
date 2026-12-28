@@ -7,6 +7,7 @@ const size = document.getElementById("size");
 const highlight = document.getElementById("highlight");
 const notice = document.getElementById("notice");
 const reset = document.getElementById("reset-code");
+const snippet = document.getElementById("snippet");
 const buttons = document.querySelectorAll("[data-example]");
 
 const examples = {
@@ -66,12 +67,30 @@ let timer;
 let frame = 0;
 let count = 1;
 
-function status(text) {
+function showNotice(text) {
   clearTimeout(timer);
   notice.textContent = text;
   timer = setTimeout(() => {
     notice.textContent = "";
   }, 2500);
+}
+
+function updateSnippet() {
+  const sample = {
+    js: 'console.log("Hello, world!");',
+    ts: 'const text: string = "Hello, world!";',
+    py: 'print("Hello, world!")',
+    rs: 'println!("Hello, world!");',
+    sql: "SELECT 'Hello, world!';",
+  };
+  const variable = code.hasAttribute("data-variable") ? " data-variable" : "";
+  const off = highlight.checked ? "" : ' data-highlight="off"';
+  snippet.textContent = `<link rel="stylesheet" href="tintline.css">
+<pre class="tintline"${variable}
+  data-palette="${palette.value}"${off}
+  data-comments="${comments[current]}"
+  style="font-size: ${size.value}px; font-weight: ${weight.value}">
+${sample[current]}</pre>`;
 }
 
 function updateGutter() {
@@ -118,6 +137,7 @@ function choose(key) {
     button.setAttribute("aria-pressed", String(button.dataset.example === current));
   }
   edited();
+  updateSnippet();
 }
 
 function theme() {
@@ -126,6 +146,7 @@ function theme() {
   for (const [i, color] of swatches[palette.value].entries()) {
     panel.style.setProperty(`--swatch-${i + 1}`, color);
   }
+  updateSnippet();
 }
 
 function typography() {
@@ -134,6 +155,7 @@ function typography() {
   code.style.fontWeight = weight.value;
   document.getElementById("px").value = `${size.value}px`;
   code.dataset.highlight = highlight.checked ? "on" : "off";
+  updateSnippet();
   scheduleGutter();
 }
 
@@ -141,11 +163,13 @@ async function copy(element) {
   const text = element.value ?? element.textContent;
   try {
     await navigator.clipboard.writeText(text);
-    status("Copied");
+    showNotice("Copied");
   } catch {
-    if (element === code) code.select();
-    else window.getSelection().selectAllChildren(element);
-    status("Text selected. Use Copy to finish.");
+    if (element === code) {
+      code.focus({ preventScroll: true });
+      code.select();
+    } else window.getSelection().selectAllChildren(element);
+    showNotice("Text selected. Use Copy to finish.");
   }
 }
 
@@ -162,13 +186,11 @@ reset.addEventListener("click", () => {
     undo = saved;
     reset.title = "Undo reset";
     reset.setAttribute("aria-label", reset.title);
-    status("Sample reset. Press again to undo.");
-  } else status(restoring ? "Edits restored" : "Sample reset");
+    showNotice("Sample reset. Press again to undo.");
+  } else showNotice(restoring ? "Edits restored" : "Sample reset");
 });
 document.getElementById("copy-code").addEventListener("click", () => copy(code));
-document
-  .getElementById("copy-snippet")
-  .addEventListener("click", () => copy(document.getElementById("snippet")));
+document.getElementById("copy-snippet").addEventListener("click", () => copy(snippet));
 code.addEventListener("input", edited);
 code.addEventListener("scroll", scheduleGutter);
 window.addEventListener("resize", scheduleGutter);
