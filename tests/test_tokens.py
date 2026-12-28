@@ -207,6 +207,21 @@ class TokenTest(ShapingTest):
             (K, "if"), (P, " (x "), (K, "instanceof"), (P, " Y) "), (K, "return")
         )
 
+    def test_unmatched_endings_restore_before_numbers_and_calls(self):
+        for profile in ({}, {"ss01": True}, {"ss02": True}, {"ss03": True}):
+            with self.subTest(profile=profile):
+                self.expect(
+                    (P, "id1 a.b v1_2 "),
+                    (F, "get2"),
+                    (P, "("),
+                    (N, "12.5"),
+                    (P, ", "),
+                    (N, "0xF0"),
+                    (P, ")"),
+                    **profile,
+                )
+                self.expect((P, "returnValue xreturn user.return valid-key"), **profile)
+
     def test_prose(self):
         for sentence in [
             "In today's rapidly evolving digital landscape, observability has become more important than ever.",

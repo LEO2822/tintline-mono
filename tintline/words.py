@@ -2,7 +2,7 @@
 
 from string import ascii_letters, ascii_uppercase, digits
 
-from tintline.color import Role, Rules
+from tintline.color import IDENT, Role, Rules
 
 STRONG = """
 async await catch const debugger enum export extends function implements import instanceof
@@ -124,6 +124,7 @@ def boundaries(rules: Rules):
 
 def keywords(rules: Rules):
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
+    rules.variants("Call", Role.CALL, IDENT)
     # Evidence turns possible matches into their colored equivalents by index.
     # Each pair needs the same order, but only letters that occur in that category.
     for tag, role, text in (
@@ -133,19 +134,29 @@ def keywords(rules: Rules):
         ("Type", Role.TYPE, TYPES),
         ("Value", Role.VALUE, VALUES),
     ):
-        rules.variants(tag, role, sorted(set("".join(text.split()))))
+        rules.variants(
+            tag, role, sorted(set("".join(text.split()))), word_ends=tag != "Type"
+        )
     boundaries(rules)
     sql = dict.fromkeys(SQL.split(), "Key")
     sql.update(dict.fromkeys(("NULL", "TRUE", "FALSE"), "Value"))
-    rules.scan("SqlWords", word_rules(rules, sql, fold=True), "ss03")
     rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
     rules.scan("PythonWords", allow_words(rules, words, PYTHON.split()), "ss01")
-    # SQL already has a complete case-insensitive pass. Hide all unmarked
-    # identifiers from the shared dictionary until number and call detection.
-    rules.stage("sub @srcHint by @vHint;", "ss03")
+    # Mark word endings once, instead of storing the same right boundary
+    # check for every word. Reuse the call glyphs before call detection.
+    rules.scan(
+        "Ends",
+        """
+        ignore sub @srcCall' [@word colon @vJoin];
+        sub @srcCall' lookup toCall;
+    """,
+    )
+    rules.scan("SqlWords", word_rules(rules, sql, fold=True), "ss03")
+    # Removing the markers here bypasses the general dictionary for SQL.
+    rules.stage("sub @vCall by @srcCall;", "ss03")
     rules.scan("Words", word_rules(rules, words))
-    for profile in ("ss03", "ss01"):
-        rules.stage("sub @vHint by @srcHint;", profile)
+    rules.stage("sub @vCall by @srcCall;")
+    rules.stage("sub @vHint by @srcHint;", "ss01")
     # A known language can recognize short statements without a punctuation hint.
     rules.stage("sub @vMaybe by @vKey;", "ss01")
     rules.stage("sub @vPossibleType by @vType;", "ss01")
@@ -178,17 +189,17 @@ def word_rules(rules, words, fold=False):
     initials = "letters" if fold else "initials"
     guard = "@word period @vJoin" if fold else "@word period @vJoin @vHint"
     body = [f"ignore sub [{guard}] @{initials}';", "subtable;"]
-    for word in sorted(words, key=lambda w: (-len(w), w)):
-        seq = [f"[{c} {c.lower()}]" if fold else rules.cmap[c] for c in word]
-        guard = " ".join(f"{g}'" for g in seq)
+    for word in sorted(words, key=lambda w: (len(w), w)):
+        seq = []
+        for i, c in enumerate(word):
+            end = ".Call" if i == len(word) - 1 else ""
+            seq.append(f"[{c}{end} {c.lower()}{end}]" if fold else rules.cmap[c] + end)
         paint = " ".join(f"{g}' lookup to{words[word]}" for g in seq)
-        # A label or object key may have the same spelling as a reserved word.
-        body.append(f"ignore sub {guard} [@word colon @vJoin];")
         # After another plain word, defer common verbs to the evidence pass.
         # A statement can still start with "return name" or "from x import y".
         if word in LEADING:
             tentative = " ".join(f"{g}' lookup toMaybe" for g in seq)
-            body.append(f"sub [@word @vMaybe @vPossibleType] space {tentative};")
+            body.append(f"sub [@word @vCall @vMaybe @vPossibleType] space {tentative};")
         body.append(f"sub {paint};")
     return "\n".join(body)
 

@@ -92,7 +92,7 @@ class Rules:
     def group(self, label, names):
         self.definitions.append(f"@{label} = [{' '.join(names)}];")
 
-    def variants(self, tag: str, role: Role | None, chars=None):
+    def variants(self, tag: str, role: Role | None, chars=None, *, word_ends=False):
         bases = self.alphabet if chars is None else self.names(chars)
         glyf = self.font["glyf"]
         source, target = f"src{tag}", f"v{tag}"
@@ -123,9 +123,11 @@ class Rules:
             copies.append(name)
         self.group(source, bases)
         self.group(target, copies)
-        self.definitions.append(
-            f"lookup to{tag} {{ sub @{source} by @{target}; }} to{tag};"
-        )
+        substitutions = f"sub @{source} by @{target};"
+        if word_ends:
+            self.group(f"end{tag}", [f"{base}.Call" for base in bases])
+            substitutions += f" sub @end{tag} by @{target};"
+        self.definitions.append(f"lookup to{tag} {{ {substitutions} }} to{tag};")
         return copies
 
     def option(self, tag, label, body):

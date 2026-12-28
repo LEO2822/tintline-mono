@@ -1,6 +1,6 @@
 """Carry lexical context in the preceding glyph. Scan each shaping run left to right."""
 
-from tintline.color import IDENT, Role, Rules
+from tintline.color import Role, Rules
 from tintline.words import evidence, keywords
 
 
@@ -181,7 +181,6 @@ def numbers(rules: Rules):
 
 
 def calls(rules: Rules):
-    rules.variants("Call", Role.CALL, IDENT)
     rules.scan(
         "Calls",
         """
