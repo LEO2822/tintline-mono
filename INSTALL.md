@@ -173,6 +173,17 @@ It uses the native field for ordinary text, touch-first devices, input compositi
 
 For large inputs the live layer stops at 524,288 UTF-16 units, 25,000 rows or 8,192 units per line. A dense viewport also uses the native field. Use a full editor for very large files.
 
+### Preview on touch screens
+
+Keep the normal text box for typing. To show a read-only preview, call `Tintline.preview` on demand. Give the target `pre` the same `tintline` class, language and palette as the text box.
+
+```js
+const preview = Tintline.preview(field.value, field.dataset.language);
+target.replaceChildren(preview ?? field.value);
+```
+
+It returns a document fragment made from text and spans. It never interprets the code as HTML. It returns `null` above 65,536 UTF-16 units or 1,000 marked regions. The example falls back to the font alone. With a bundler, import `{ preview }` from `tintline-mono/live`.
+
 ### Keep multiline examples in color
 
 For published code, generate HTML once. The page needs only the base stylesheet and font. With the JavaScript package, use this during the build.

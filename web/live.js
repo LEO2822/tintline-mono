@@ -1,5 +1,7 @@
 import { painter } from "./paint.js";
 
+export { preview } from "./paint.js";
+
 const instances = new WeakMap();
 
 // Neither API dispatches input. Keep hooks local to this field and preserve

@@ -1,3 +1,5 @@
+import type { Language } from "./render.js";
+
 export interface LiveEditor {
   readonly active: boolean;
   /** Repaint immediately, for example after changing layout. Returns false in native mode. */
@@ -7,3 +9,6 @@ export interface LiveEditor {
 }
 
 export function attach(field: HTMLTextAreaElement): LiveEditor;
+
+/** Build a read-only preview from plain text. Returns null over the preview limits. */
+export function preview(text: string, language: Language): DocumentFragment | null;

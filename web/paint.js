@@ -1,5 +1,5 @@
-import { profiles } from "./scan.js";
-import { maxLength, model, visible } from "./view.js";
+import { profiles, regions } from "./scan.js";
+import { maxLength, model, parts, visible } from "./view.js";
 
 const metrics = [
   "fontFamily",
@@ -49,9 +49,9 @@ function ready(field, style) {
   );
 }
 
-function populate(ink, parts) {
+function fragment(runs) {
   const content = document.createDocumentFragment();
-  for (const [text, kind] of parts) {
+  for (const [text, kind] of runs) {
     if (!kind) content.append(text);
     else {
       const token = document.createElement("span");
@@ -60,7 +60,15 @@ function populate(ink, parts) {
       content.append(token);
     }
   }
-  ink.replaceChildren(content);
+  return content;
+}
+
+export function preview(text, language) {
+  if (typeof text !== "string" || typeof language !== "string")
+    throw new TypeError("Expected strings");
+  if (text.length > 65536) return null;
+  const ranges = regions(text, language, 1000);
+  return ranges && fragment(parts(text, ranges, 0, text.length));
 }
 
 export function painter(field) {
@@ -115,15 +123,15 @@ export function painter(field) {
     const end = Math.min(count, start + Math.ceil(height / step) + 7);
     if (start >= end) return false;
     if (first !== start || last !== end) {
-      const parts = visible(doc, start, end);
-      if (!parts) return false;
-      populate(ink, parts);
+      const runs = visible(doc, start, end);
+      if (!runs) return false;
+      ink.replaceChildren(fragment(runs));
       first = start;
       last = end;
     }
     for (const key of metrics) ink.style[key] = style[key];
     ink.dataset.palette = field.dataset.palette;
-    ink.dataset.comments = field.dataset.comments === "doc" ? "doc" : profiles[lang];
+    ink.dataset.comments = field.dataset.comments ?? "";
     ink.dataset.language = lang;
     ink.style.top = px(top + start * step - field.scrollTop);
     ink.style.left = px(parseFloat(style.paddingLeft) - field.scrollLeft);

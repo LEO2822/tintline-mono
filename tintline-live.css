@@ -15,8 +15,7 @@
       transition: none;
     }
 
-    /* Inherit the selection in Chromium. Styling it on the field directly
-       makes a color change invalidate every line of a large textarea. */
+    /* A direct ::selection rule on Chromium invalidates every row. */
     .tintline-live::selection,
     .tintline-live > .tintline-layer:not([data-fill]) + textarea.tintline::selection {
       background-color: #7099da42;
@@ -42,12 +41,11 @@
       background: transparent;
     }
 
-    /* Some renderers still paint the font's own colors on transparent text. */
+    /* Some engines paint color glyphs through transparent text. */
     .tintline-live > .tintline-layer:not([hidden], [data-fill]) + textarea.tintline {
       font-feature-settings: "calt" 0;
     }
 
-    /* Removing or hiding the paint layer restores the field immediately. */
     .tintline-live > .tintline-layer:not([hidden]):has(> .tintline) + textarea.tintline {
       color: transparent;
     }

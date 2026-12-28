@@ -91,6 +91,24 @@ def check_editor(page):
     }""")
 
 
+def check_preview(page):
+    assert page.evaluate(r"""()=>{
+      const source="/*\n</pre><img onerror=alert(1)>\n*/\nconst s = `ab\ncd`;\n"
+      const fragment=Tintline.preview(source, "javascript")
+      if(!(fragment instanceof DocumentFragment) || fragment.textContent!==source ||
+         fragment.querySelector("img") || fragment.querySelectorAll("span").length!==2 ||
+         fragment.querySelector('[data-tintline="string"]').textContent!=="`ab\ncd`") return false
+      const dense='"é" '.repeat(1000)
+      const large="a".repeat(65536)
+      return Tintline.preview(large,"go").textContent===large &&
+        Tintline.preview(large+"a","go")===null &&
+        Tintline.preview(dense,"javascript").textContent===dense &&
+        Tintline.preview(dense+'"é"',"javascript")===null &&
+        Tintline.preview("","c").textContent==="" &&
+        Tintline.preview("/* שלום\nالعربية */","c").firstChild.dataset.tintline==="comment"
+    }""")
+
+
 def check_font_failure(browser, path):
     # Start with an unreadable font and restore the real stylesheet later.
     (path / "missing").mkdir(exist_ok=True)
@@ -161,6 +179,7 @@ def main():
                 errors = []
                 page.on("pageerror", errors.append)
                 setup(page, fixture.as_uri())
+                check_preview(page)
                 check_writes(page)
                 check_palettes(page)
                 check_alignment(page)

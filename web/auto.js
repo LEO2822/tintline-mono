@@ -1,6 +1,6 @@
-import { attach } from "./live.js";
+import { attach, preview } from "./live.js";
 
-window.Tintline = { attach };
+window.Tintline = { attach, preview };
 for (const field of document.querySelectorAll(
   ".tintline-live > textarea.tintline[data-language]",
 )) {

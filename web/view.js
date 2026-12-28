@@ -26,10 +26,13 @@ export function model(text, language) {
 // Both line and token intervals are half-open. A range may begin long before
 // the visible rows and end long after them.
 export function visible({ text, starts, ranges }, first, last) {
-  const result = [];
-  let at = starts[first];
   const stop = last < starts.length ? starts[last] - 1 : text.length;
+  return parts(text, ranges, starts[first], stop);
+}
+
+export function parts(text, ranges, at, stop) {
   if (stop - at > 65536) return null;
+  const result = [];
   let low = 0,
     high = ranges.length;
   while (low < high) {
