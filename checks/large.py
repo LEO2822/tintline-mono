@@ -129,15 +129,40 @@ def check_insertions(page):
 
 
 def check_alignment(browser, file):
-    page = browser.new_page(offline=True)
+    page = browser.new_page(
+        offline=True, permissions=["clipboard-write", "clipboard-read"]
+    )
     try:
         setup(page, file.as_uri())
         page.wait_for_function("ctrl.active")
         check_palettes(page)
-        for row in (0, 18194, 24990):
+        for mode, row in (
+            ("short", 0),
+            ("short", 18194),
+            ("short", 24990),
+            ("trailing", 10000),
+            ("clipboard", 10000),
+        ):
+            trailing = mode != "short"
+            source = "/*\n" + "MWxyz hello\nab\n" * (4999 if trailing else 12499) + "*/"
+            if trailing:
+                source += "\n"
+            if mode == "clipboard":
+                page.evaluate(
+                    """text=>{
+                  field.textContent='a'
+                  field.focus()
+                  getSelection().selectAllChildren(field)
+                  return navigator.clipboard.writeText(text)
+                }""",
+                    source,
+                )
+                page.keyboard.press("ControlOrMeta+v")
+            else:
+                page.evaluate("text=>field.textContent=text", source)
+            assert page.evaluate("Tintline.sourceText(field)") == source
             page.evaluate(
-                r"""row=>{
-              field.textContent="/*\n"+'MWxyz hello\n'.repeat(24998)+'*/'
+                """row=>{
               field.scrollTop=32*row
               delete field.dataset.multiline
             }""",
@@ -150,7 +175,10 @@ def check_alignment(browser, file):
             for a, b in zip(active, native, strict=True):
                 assert (
                     a and b and max(abs(x - y) for x, y in zip(a, b, strict=True)) <= 1
-                ), (row, a, b)
+                ), (mode, row, a, b)
+            if mode == "clipboard":
+                page.keyboard.press("k")
+                assert page.evaluate("Tintline.sourceText(field)") == source + "k"
     finally:
         page.close()
 

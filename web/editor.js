@@ -46,7 +46,13 @@ function configure(field, schedule, signal) {
     }
   }
   for (const type of ["copy", "cut", "dragstart"]) field.addEventListener(type, copy, { signal });
-  return { build, read: () => sourceText(field) ?? "" };
+  function read() {
+    const text = sourceText(field) ?? "";
+    // A literal final newline without a placeholder has no painted row.
+    // Exclude it only from layout. The public text and the DOM stay intact.
+    return text.endsWith("\n") && field.lastChild.nodeName !== "BR" ? text.slice(0, -1) : text;
+  }
+  return { build, read };
 }
 
 export function attach(field) {
