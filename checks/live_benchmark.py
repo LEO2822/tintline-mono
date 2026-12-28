@@ -14,15 +14,17 @@ from checks.live import HTML, setup
 from checks.paste import FAST_HTML, headless_shell
 from tintline.base import ROOT
 
-INIT = r"""async ([rows, mode, division]) => {
+INIT = r"""async ([rows, mode, division, position]) => {
     const live = mode !== "font_only";
     const fast = mode === "fast";
     if (field.isContentEditable !== fast) throw Error("Unexpected editing surface");
     const read = fast ? () => Tintline.sourceText(field) : () => field.value;
     // Repeated lines keep content and caret distance equal across engines.
-    const line = division ? 'const x = read(42) / 2; // n!\n' : 'const x = read(42); // sample\n';
-    const head = line.repeat(rows / 2 - 2) + '/* comment\n';
-    const text = head + 'return 42;\n*/\n' + line.repeat(rows / 2 - 2) + 'return x;';
+    const line = rows > 10000 ? 'let x = n / 2;\n'
+        : division ? 'const x = read(42) / 2; // n!\n' : 'const x = read(42); // sample\n';
+    const before = position === "start" ? 0 : Math.floor(rows / 2) - 2;
+    const head = line.repeat(before) + '/* comment\n';
+    const text = head + 'return 42;\n*/\n' + line.repeat(rows - before - 4) + 'return x;';
     const frame = () => new Promise(requestAnimationFrame);
     if (!live) ctrl.destroy();
     field.focus();
@@ -36,7 +38,7 @@ INIT = r"""async ([rows, mode, division]) => {
         field.value = text;
         field.setSelectionRange(at, at);
     }
-    field.scrollTop = field.scrollHeight / 2;
+    field.scrollTop = position === "start" ? 0 : field.scrollHeight / 2;
     if (live) ctrl.refresh();
     field.offsetHeight;
     const initial = performance.now()-start;
@@ -80,14 +82,14 @@ def stats(times):
     }
 
 
-def run(browser, url, rows, mode, cycles, division=False):
+def run(browser, url, rows, mode, cycles, division=False, position="middle"):
     page = browser.new_page(offline=True, viewport={"width": 600, "height": 300})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     try:
         setup(page, url)
         page.wait_for_function("ctrl.active")
-        length, initial = page.evaluate(INIT, [rows, mode, division])
+        length, initial = page.evaluate(INIT, [rows, mode, division, position])
         pattern = ["a", "Backspace", "Enter", "Backspace"]
         for i, key in enumerate(pattern * (cycles + 1), start=1):
             page.keyboard.press(key)
@@ -99,6 +101,7 @@ def run(browser, url, rows, mode, cycles, division=False):
             raise ValueError(errors)
         return {
             "lines": rows,
+            "position": position,
             "characters": length,
             "mode": mode,
             "initial_layout_ms": round(initial, 2),
@@ -115,6 +118,11 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--cycles", type=int, default=8)
     parser.add_argument(
+        "--large",
+        action="store_true",
+        help="Type at the start and middle of 24,999 lines. Enter reaches 25,000.",
+    )
+    parser.add_argument(
         "--division",
         action="store_true",
         help="Exercise expression tracking in all modes",
@@ -123,7 +131,7 @@ def main():
     if args.cycles < 1:
         parser.error("Use a positive cycle count.")
     result = {
-        "division": args.division,
+        "division": args.division or args.large,
         "inputs": ["a", "Backspace", "Enter", "Backspace"],
         "samples_per_case": 4 * args.cycles,
         "live_script": identity(ROOT / "tintline-live.js"),
@@ -133,6 +141,11 @@ def main():
         "regular_font": identity(ROOT / "fonts/TintlineMono-Regular.woff2"),
         "browsers": {},
     }
+    cases = (
+        [(24999, "start"), (24999, "middle")]
+        if args.large
+        else [(1000, "middle"), (10000, "middle")]
+    )
     with TemporaryDirectory(dir=ROOT) as path, sync_playwright() as pw:
         root = Path(path)
         for name, markup in [
@@ -160,8 +173,9 @@ def main():
                             mode,
                             args.cycles,
                             args.division,
+                            position,
                         )
-                        for rows in (1000, 10000)
+                        for rows, position in cases
                         for mode in modes
                     ],
                 }
