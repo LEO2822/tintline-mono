@@ -46,11 +46,10 @@ def fixture(dest: Path):
     html.append(
         f'<textarea id="bold" class="tintline" data-palette="ink">{SAMPLE}</textarea>'
     )
-    for cut in ("ASCII", "Latin"):
+    for cut, palette in (("ascii", "clay"), ("latin", "lagoon")):
         html.append(
-            f"<style>@font-face{{font-family:{cut};src:url(fonts/TintlineMono-{cut}.woff2)}}</style>"
+            f'<pre class="tintline" data-subset="{cut}" data-palette="{palette}">{SAMPLE}</pre>'
         )
-        html.append(f'<pre class="tintline" style="font-family:{cut}">{SAMPLE}</pre>')
     for name, weight in [("clay", 545), ("lagoon", 700), ("signal", 900)]:
         html.append(
             f'<pre class="tintline" data-variable data-palette="{name}" style="font-weight:{weight}">{SAMPLE}</pre>'
@@ -110,7 +109,7 @@ def check(browser, url):
             )
     off = len(PALETTES) + len(CASES)
     assert all(r == g == b for _, (r, g, b) in row(off).getcolors(65536))
-    for index, palette in enumerate([2, 0, 0, 3, 4, 5], off + 1):
+    for index, palette in enumerate([2, 3, 4, 3, 4, 5], off + 1):
         expect_palette(index, palette)
     block = off + 7
     assert page.locator(".multi code").first.text_content() == MULTILINE
@@ -155,14 +154,33 @@ def check(browser, url):
         assert sum(n for n, rgb in colors if max(rgb) < 120) > 2000, mode
         assert all(max(rgb) - min(rgb) <= 2 for n, rgb in colors), mode
 
+    page.close()
+
+
+def check_subset(browser, url, cut):
+    page = browser.new_page(java_script_enabled=False)
+    page.goto(url, wait_until="networkidle")
+    loaded = page.evaluate(
+        "[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family)"
+    )
+    assert len(loaded) == 1 and f"Tintline {cut}" in loaded[0], loaded
+    page.close()
+
 
 def main():
     with TemporaryDirectory(dir=ROOT) as temp, sync_playwright() as pw:
         url = fixture(Path(temp))
+        for cut in ("ASCII", "Latin"):
+            Path(temp, f"{cut}.html").write_text(
+                '<!doctype html><meta charset=utf-8><link rel="stylesheet" href="tintline.css">'
+                f'<pre class="tintline" data-subset="{cut.lower()}">{SAMPLE}</pre>'
+            )
         for engine in (pw.chromium, pw.firefox, pw.webkit):
             browser = engine.launch()
             try:
                 check(browser, url)
+                for cut in ("ASCII", "Latin"):
+                    check_subset(browser, Path(temp, f"{cut}.html").as_uri(), cut)
                 print(engine.name, browser.version, "passed")
             finally:
                 browser.close()

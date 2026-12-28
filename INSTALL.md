@@ -30,9 +30,13 @@ For a bundled site, import `tintline-mono/tintline.css` from the installed packa
 | TintlineMono-Regular.ttf and TintlineMono-Bold.ttf | Desktop installation |
 | TintlineMono-Variable.ttf | Desktop apps with variable weight controls |
 
-The stylesheet requests a weight only when used. To use a smaller cut, replace the Regular URL in the stylesheet. Choose a single cut per block. Mixing fonts can interrupt a string or comment. Avoid tools that remove layout or color tables.
+The stylesheet requests only the faces you use. For a smaller Regular file, add `data-subset="ascii"` or `data-subset="latin"`. Choose a single cut per block. A missing character can switch fonts and interrupt a string or comment. Use the full font for arbitrary input.
 
-Add `data-variable` to use the variable font. Set any CSS weight from 100 to 900, including intermediate values.
+```html
+<pre class="tintline" data-subset="ascii" data-palette="auto">const n = 42;</pre>
+```
+
+Add `data-variable` to use the full variable font. This takes priority over `data-subset`. Set any CSS weight from 100 to 900, including intermediate values.
 
 ```html
 <pre class="tintline" data-palette="clay" data-variable style="font-weight: 545">return 42;</pre>

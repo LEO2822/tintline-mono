@@ -16,7 +16,7 @@ This is a public preview, version 0.1.0. It adapts the upright [Geist Mono](sour
 <pre class="tintline" data-palette="auto">return "return"; // return early</pre>
 ```
 
-For a bundled website, import `tintline-mono/tintline.css` from the installed package. Add `data-variable` for continuous weight control. Only used faces load.
+For a bundled website, import `tintline-mono/tintline.css` from the installed package. Add `data-variable` for continuous weight control. For short ASCII-only snippets, use `data-subset="ascii"` to load the smallest font.
 
 On the desktop, install the Regular and Bold TTF files or the Variable TTF. Select **Tintline Mono** or **Tintline Mono VF**. Enable contextual alternates if the app provides that option.
 
