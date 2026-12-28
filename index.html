@@ -257,8 +257,13 @@ paint("Hello, world!", 2);</textarea>
             <h3>On the web</h3>
             <p>
               Keep the fonts folder beside the stylesheet.
-              <span class="js" hidden>This example uses your playground settings.</span>
+              <span class="js" hidden>Only the live editor needs the two extra files.</span>
             </p>
+            <fieldset class="formats js" aria-label="HTML example" hidden>
+              <label><input type="radio" name="format" value="block" checked>Code block</label>
+              <label><input type="radio" name="format" value="box">Text box</label>
+              <label><input type="radio" name="format" value="live">Live editor</label>
+            </fieldset>
             <div class="snippet">
               <pre id="snippet">&lt;link rel="stylesheet" href="tintline.css"&gt;
 &lt;pre class="tintline" data-palette="ink"&gt;

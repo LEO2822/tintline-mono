@@ -37,6 +37,40 @@ def website():
                 thread.join()
 
 
+def check_snippets(page):
+    for mode in ("live", "box", "block"):
+        page.locator(f'.formats input[value="{mode}"]').check()
+        page.locator("#copy-snippet").click()
+        copied = page.evaluate("window.copied")
+        assert "pasted" not in copied
+        assert ("tintline-live" in copied) == (mode == "live")
+        assert ("<textarea" in copied) == (mode != "block")
+        page.evaluate("""() => new Promise(resolve => {
+            const frame = document.createElement('iframe');
+            frame.onload = () => resolve(true);
+            frame.srcdoc = '<!doctype html>' + window.copied;
+            document.body.append(frame);
+            frame.scrollIntoView();
+        })""")
+        frame = page.frames[-1]
+        field = frame.locator("pre" if mode == "block" else "textarea")
+        sample = 'console.log("Hello, world!");'
+        assert field.evaluate("e => e.value ?? e.textContent") == sample
+        assert field.evaluate(
+            "e => getComputedStyle(e).fontFamily.includes('Tintline')"
+        )
+        assert frame.evaluate("!!window.Tintline") == (mode == "live")
+        if mode == "live":
+            field.fill("/* First\n return 5; */")
+            frame.wait_for_function(
+                "Tintline.attach(document.querySelector('textarea')).active"
+            )
+            assert (
+                frame.locator(".tintline-layer").text_content() == field.input_value()
+            )
+        page.locator("iframe").evaluate("e=>e.remove()")
+
+
 def check(browser, width, url):
     page = browser.new_page(viewport={"width": width, "height": 850})
     page.set_default_timeout(8000)
@@ -141,6 +175,8 @@ def check(browser, width, url):
     page.locator("[data-example=py]").click()
     page.locator("[data-example=js]").click()
     assert code.input_value() == changed
+    if width > 800:
+        check_snippets(page)
     page.locator("#reset-code").click()
     assert code.input_value() == initial
     page.locator("#reset-code").click()

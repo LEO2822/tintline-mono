@@ -12,6 +12,7 @@ const note = document.getElementById("editor-note");
 const notice = document.getElementById("notice");
 const reset = document.getElementById("reset-code");
 const snippet = document.getElementById("snippet");
+const formats = document.querySelector(".formats");
 const buttons = document.querySelectorAll("[data-example]");
 const more = document.getElementById("more");
 const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
@@ -144,12 +145,37 @@ function updateSnippet() {
   };
   const variable = code.hasAttribute("data-variable") ? " data-variable" : "";
   const off = highlight.checked ? "" : ' data-highlight="off"';
-  snippet.textContent = `<link rel="stylesheet" href="tintline.css">
-<pre class="tintline"${variable}
+  const base = '<link rel="stylesheet" href="tintline.css">';
+  const props = `class="tintline"${variable}
   data-palette="${palette.value}"${off}
-  data-comments="${comments[current]}"
-  style="font-size: ${size.value}px; font-weight: ${weight.value}">
+  data-comments="${comments[current]}"`;
+  const style = `font-size: ${size.value}px; font-weight: ${weight.value}`;
+  const format = formats.querySelector(":checked").value;
+  if (format === "block") {
+    snippet.textContent = `${base}
+<pre ${props}
+  style="${style}">
 ${sample[current]}</pre>`;
+    return;
+  }
+  const editor = format === "live";
+  const label = editor ? ` data-language="${code.dataset.language}"` : "";
+  const field = `<textarea ${props}${label}
+  wrap="off" spellcheck="false"
+  aria-label="Source" rows="6"
+  style="${style};
+    line-height: ${panel.style.getPropertyValue("--row")}; width: 100%;
+    box-sizing: border-box">
+${sample[current]}</textarea>`;
+  snippet.textContent = editor
+    ? `${base}
+<link rel="stylesheet" href="tintline-live.css">
+<script src="tintline-live.js" defer></script>
+<div class="tintline-live">
+${field}
+</div>`
+    : `${base}
+${field}`;
 }
 
 function updateGutter() {
@@ -267,6 +293,7 @@ reset.addEventListener("click", () => {
 });
 document.getElementById("copy-code").addEventListener("click", () => copy(code));
 document.getElementById("copy-snippet").addEventListener("click", () => copy(snippet));
+formats.addEventListener("change", updateSnippet);
 code.addEventListener("input", edited);
 code.addEventListener("scroll", scheduleGutter);
 window.addEventListener("resize", scheduleGutter);
