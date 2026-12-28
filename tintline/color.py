@@ -91,6 +91,8 @@ class Rules:
         )
 
     def _extend_anchors(self):
+        if "GPOS" not in self.font:
+            return
         # The variants are appended in glyph-ID order, as required by Coverage.
         classes = self.font["GDEF"].table.GlyphClassDef.classDefs
         for name, base in self.bases.items():

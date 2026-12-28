@@ -5,7 +5,8 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 
 from build import build
-from tintline.base import FAMILY, SOURCE, STYLES
+from tests.shaping import Shape
+from tintline.base import FAMILY, SOURCE, STYLES, WEB_CUTS
 
 
 class FamilyTest(unittest.TestCase):
@@ -47,3 +48,57 @@ class FamilyTest(unittest.TestCase):
                     self.assertNotIn(tuple(points), shapes)
                     self.assertTrue(0 <= glyph.xMin < glyph.xMax <= 600)
                     shapes.add(tuple(points))
+
+    def test_web_builds_preserve_ascii_shaping(self):
+        examples = [
+            'const x = "return"; // hello',
+            "fn main() { let mut i: u32 = 123; }",
+            "def foo(x): return bar(x)",
+            "SELECT id, COUNT(*) FROM users;",
+            "".join(map(chr, range(32, 127))),
+        ]
+        with TTFont(self.root / "TintlineMono-Regular.ttf") as font:
+            reference = Shape(font)
+            full = set(font.getBestCmap())
+        for style in [*STYLES.values(), *WEB_CUTS]:
+            with (
+                self.subTest(style=style),
+                TTFont(self.root / f"TintlineMono-{style}.woff2") as font,
+            ):
+                self.assertEqual(
+                    set(font.getBestCmap()),
+                    full.intersection(WEB_CUTS.get(style, full)),
+                )
+                shape = Shape(font)
+                for text in examples:
+                    self.assertEqual(shape.colors(text), reference.colors(text))
+                    buf = shape.run(text)
+                    self.assertEqual(
+                        [i.cluster for i in buf.glyph_infos], list(range(len(text)))
+                    )
+                    self.assertTrue(
+                        all(p.x_advance == 600 for p in buf.glyph_positions)
+                    )
+
+    def test_color_glyphs_share_outlines_and_have_a_fallback(self):
+        for path in self.root.glob("*.ttf"):
+            with self.subTest(font=path.stem), TTFont(path) as f:
+                self.assertNotIn("Wasm", f)
+                self.assertEqual(f["COLR"].version, 0)
+                for name, layers in f["COLR"].ColorLayers.items():
+                    self.assertEqual(len(layers), 1)
+                    layer = layers[0]
+                    glyph = f["glyf"][name]
+                    self.assertTrue(glyph.isComposite())
+                    self.assertEqual(glyph.getComponentNames(f["glyf"]), [layer.name])
+                    self.assertEqual(f["hmtx"][name], f["hmtx"][layer.name])
+                    self.assertLess(layer.colorID, f["CPAL"].numPaletteEntries)
+
+    def test_size_budgets(self):
+        for path in self.root.iterdir():
+            budget = 300_000 if path.suffix == ".ttf" else 60_000
+            if "ASCII" in path.name:
+                budget = 18_000
+            elif "Latin" in path.name:
+                budget = 28_000
+            self.assertLess(path.stat().st_size, budget, path.name)

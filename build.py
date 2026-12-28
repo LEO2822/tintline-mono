@@ -3,21 +3,29 @@
 from argparse import ArgumentParser
 from pathlib import Path
 
-from tintline.base import ROOT, STYLES, make_base
+from fontTools.ttLib.woff2 import WOFF2FlavorData
+
+from tintline.base import ROOT, STYLES, WEB_CUTS, make_base
 from tintline.drawing import redraw
 from tintline.lexer import highlight
 
 
 def build(output: Path) -> None:
     output.mkdir(exist_ok=True, parents=True)
-    for weight, style in STYLES.items():
-        font = make_base(weight)
+    for style in [*STYLES.values(), *WEB_CUTS]:
+        weight = 700 if style == "Bold" else 400
+        cut = style if style in WEB_CUTS else None
+        font = make_base(weight, cut)
         redraw(font, weight)
         highlight(font)
         font["post"].formatType = 3.0
-        for fmt in ("ttf", "woff2"):
+        for fmt in ("woff2",) if cut else ("ttf", "woff2"):
             file = output / f"TintlineMono-{style}.{fmt}"
-            font.flavor = None if fmt == "ttf" else fmt
+            if fmt == "woff2":
+                font.flavor = fmt
+                font.flavorData = WOFF2FlavorData(
+                    transformedTables={"glyf", "loca", "hmtx"}
+                )
             font.save(file)
             print(f"{file.name}: {file.stat().st_size:,} bytes")
 

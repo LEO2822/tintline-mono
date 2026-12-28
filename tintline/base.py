@@ -12,6 +12,15 @@ SOURCE = ROOT / "source" / "GeistMono.ttf"
 DIGEST = "87c2aff9723544a9adaea19d92e42a33705c9723624801b6e0224c2206a6af0d"
 FAMILY = "Tintline Mono"
 STYLES = {400: "Regular", 700: "Bold"}
+WEB_CUTS = {
+    "ASCII": range(32, 127),
+    "Latin": (
+        *range(32, 256),
+        *range(0x300, 0x370),
+        *range(0x2010, 0x203B),
+        0x20AC,
+    ),
+}
 VERSION = "0.100"
 COPYRIGHT = (
     "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)\n"
@@ -49,7 +58,7 @@ def _rename(font: TTFont, weight: int) -> None:
     font["post"].isFixedPitch = 1
 
 
-def make_base(weight: int) -> TTFont:
+def make_base(weight: int, coverage: str | None = None) -> TTFont:
     if sha256(SOURCE.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Unexpected source font. Check source/README.md.")
     font = TTFont(SOURCE, recalcTimestamp=False)
@@ -64,7 +73,7 @@ def make_base(weight: int) -> TTFont:
         recalc_timestamp=False,
     )
     cut = subset.Subsetter(options)
-    cut.populate(unicodes=font.getBestCmap())
+    cut.populate(unicodes=WEB_CUTS[coverage] if coverage else font.getBestCmap())
     cut.subset(font)
     _rename(font, weight)
     return font

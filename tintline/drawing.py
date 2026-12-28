@@ -25,6 +25,8 @@ def redraw(font: TTFont, weight: int) -> None:
     cut = 38 if bold else 30
 
     def replace(char, *paths, reflect=False):
+        if ord(char) not in cmap:
+            return
         pen = TTGlyphPen(None)
         for path in paths:
             _contour(ReverseContourPen(pen) if reflect else pen, path, reflect)
