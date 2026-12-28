@@ -1,0 +1,111 @@
+"""Shared monochrome outlines, palette indices and OpenType substitutions."""
+
+from enum import IntEnum
+from string import ascii_letters, digits
+
+from fontTools.colorLib.builder import buildCOLR, buildCPAL
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.otlLib.maxContextCalc import maxCtxFont
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont
+
+
+class Role(IntEnum):
+    KEYWORD = 0
+    STRING = 1
+    COMMENT = 2
+    NUMBER = 3
+    CALL = 4
+    TYPE = 5
+    VALUE = 6
+
+
+# The first palette is for apps with no palette picker. Others target a named surface.
+PALETTES = (
+    ("Duplex", 0, "cf4266 17865b 757575 2476c8 9b54d8 aa6106 087f91"),
+    ("Paper", 1, "ac204d 06714f 626976 005aba 7041b7 914900 006b7d"),
+    ("Ink", 2, "ff829e 89e3ac a2abbc 84bdff c6a2ff f4bf7d 69d5e5"),
+    ("Clay", 1, "a03227 436422 70604f 2452a2 894579 814200 18616d"),
+    ("Lagoon", 2, "f7a1db 83decf 9baec9 ffc280 b6b4ff dce77c 78caff"),
+    ("Signal", 2, "ffd477 70ecb8 acc4ce 9dd8ff f6aef5 ffaf91 92ddff"),
+)
+
+IDENT = ascii_letters + digits + "_$"
+
+
+def rgba(rgb):
+    r, g, b = bytes.fromhex(rgb)
+    return (r / 255, g / 255, b / 255, 1.0)
+
+
+class Rules:
+    def __init__(self, font: TTFont):
+        self.font = font
+        self.cmap = {chr(cp): name for cp, name in font.getBestCmap().items()}
+        mapped = set(self.cmap.values())
+        self.alphabet = [
+            g
+            for g in font.getGlyphOrder()
+            if g in mapped and font["hmtx"][g][0] and g not in {"uni2028", "uni2029"}
+        ]
+        self.layers = {}
+        self.definitions = []
+        self.passes = []
+        self.group("raw", self.alphabet)
+        self.group(
+            "word", self.names(ch for ch in self.cmap if ch.isalnum() or ch in "_$")
+        )
+
+    def names(self, chars):
+        return list(dict.fromkeys(self.cmap[c] for c in chars))
+
+    def group(self, label, names):
+        self.definitions.append(f"@{label} = [{' '.join(names)}];")
+
+    def variants(self, tag: str, role: Role | None, chars=None):
+        bases = self.alphabet if chars is None else self.names(chars)
+        glyf = self.font["glyf"]
+        source, target = f"src{tag}", f"v{tag}"
+        copies = []
+        for base in bases:
+            name = f"{base}.{tag}"
+            pen = TTGlyphPen(glyf)
+            if glyf[base].numberOfContours:
+                pen.addComponent(base, (1, 0, 0, 1, 0, 0))
+                if role is not None:
+                    self.layers[name] = [(base, int(role))]
+            glyf[name] = pen.glyph()
+            self.font["hmtx"][name] = self.font["hmtx"][base]
+            copies.append(name)
+        self.group(source, bases)
+        self.group(target, copies)
+        self.definitions.append(
+            f"lookup to{tag} {{ sub @{source} by @{target}; }} to{tag};"
+        )
+
+    def scan(self, name: str, body: str):
+        self.passes.append(
+            f"lookup {name} {{ lookupflag IgnoreMarks; {body} }} {name};"
+        )
+
+    def compile(self):
+        font = self.font
+        source = "\n".join(
+            [
+                "languagesystem DFLT dflt; languagesystem latn dflt; languagesystem cyrl dflt;",
+                *self.definitions,
+                "feature calt {",
+                *self.passes,
+                "} calt;",
+            ]
+        )
+        addOpenTypeFeaturesFromString(font, source, tables=["GSUB"])
+        font["OS/2"].usMaxContext = maxCtxFont(font)
+        font["COLR"] = buildCOLR(self.layers, version=0)
+        font["CPAL"] = buildCPAL(
+            [[rgba(c) for c in row.split()] for _, _, row in PALETTES],
+            paletteTypes=[kind for _, kind, _ in PALETTES],
+            paletteLabels=[name for name, _, _ in PALETTES],
+            paletteEntryLabels=[role.name.title() for role in Role],
+            nameTable=font["name"],
+        )

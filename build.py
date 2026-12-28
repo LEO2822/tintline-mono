@@ -5,6 +5,7 @@ from pathlib import Path
 
 from tintline.base import ROOT, STYLES, make_base
 from tintline.drawing import redraw
+from tintline.lexer import highlight
 
 
 def build(output: Path) -> None:
@@ -12,6 +13,7 @@ def build(output: Path) -> None:
     for weight, style in STYLES.items():
         font = make_base(weight)
         redraw(font, weight)
+        highlight(font)
         font["post"].formatType = 3.0
         for fmt in ("ttf", "woff2"):
             file = output / f"TintlineMono-{style}.{fmt}"
