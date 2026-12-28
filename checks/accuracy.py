@@ -3,8 +3,10 @@
 import re
 from argparse import ArgumentParser
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 
+import fontTools
 from fontTools.ttLib import TTFont
 from pygments.lexers import get_lexer_by_name
 from pygments.token import Comment, Keyword, Name, Number, Operator, String
@@ -54,6 +56,21 @@ def code_samples(extended):
             ("package.json", "json"),
         ]:
             yield file, lang, (ROOT / file).read_text()
+
+
+def library_samples():
+    """Use the installed, version-pinned library without copying its source."""
+    root = Path(fontTools.__file__).parent
+    paths = sorted(root.rglob("*.py"))
+    if not paths:
+        raise ValueError("The installed fontTools package has no Python sources")
+    digest = sha256()
+    for path in paths:
+        data = path.read_bytes()
+        digest.update(data)
+        yield path.relative_to(root).as_posix(), "python", data.decode("utf-8")
+    print(f"fontTools {fontTools.__version__}, {len(paths)} Python files")
+    print(f"Source SHA-256 {digest.hexdigest()}")
 
 
 def category(token, language):
@@ -153,10 +170,16 @@ def main():
         action="store_true",
         help="Use the default font without comment profiles.",
     )
-    parser.add_argument(
+    samples = parser.add_mutually_exclusive_group()
+    samples.add_argument(
         "--project",
         action="store_true",
         help="Include local files with multiline strings and embedded code.",
+    )
+    samples.add_argument(
+        "--library",
+        action="store_true",
+        help="Score the Python files from the installed fontTools package alone.",
     )
     parser.add_argument(
         "--verbose",
@@ -167,7 +190,8 @@ def main():
     with TTFont(args.font) as font:
         shape = Shape(font)
     total = Counter()
-    for _, language, text in code_samples(args.project):
+    corpus = library_samples() if args.library else code_samples(args.project)
+    for _, language, text in corpus:
         total.update(score(shape, language, text, args.auto, args.verbose, args.blocks))
     print(f"{sum(total.values()):,} non-space characters")
     for category, (correct, predicted, reference) in summarize(total).items():

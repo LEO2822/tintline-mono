@@ -13,22 +13,22 @@ $ uv run -m checks.accuracy
   keyword     293 match     303 predicted     313 reference   precision 96.70%  recall 93.61%
 
 $ uv run -m checks.accuracy --project --auto
-43,780 non-space characters
-   string  11,499 match  12,210 predicted  16,106 reference   precision 94.18%  recall 71.40%
-  comment   2,272 match   2,328 predicted   2,272 reference   precision 97.59%  recall 100.00%
+45,024 non-space characters
+   string  11,816 match  12,554 predicted  16,623 reference   precision 94.12%  recall 71.08%
+  comment   2,553 match   2,609 predicted   2,553 reference   precision 97.85%  recall 100.00%
    number   1,115 match   1,168 predicted   1,121 reference   precision 95.46%  recall 99.46%
-  keyword   2,557 match   4,304 predicted   2,587 reference   precision 59.41%  recall 98.84%
+  keyword   2,595 match   4,548 predicted   2,625 reference   precision 57.06%  recall 98.86%
 
 $ uv run -m checks.accuracy --project
-43,780 non-space characters
-   string  11,499 match  12,210 predicted  16,106 reference   precision 94.18%  recall 71.40%
-  comment   2,272 match   2,292 predicted   2,272 reference   precision 99.13%  recall 100.00%
+45,024 non-space characters
+   string  11,816 match  12,554 predicted  16,623 reference   precision 94.12%  recall 71.08%
+  comment   2,553 match   2,573 predicted   2,553 reference   precision 99.22%  recall 100.00%
    number   1,115 match   1,168 predicted   1,121 reference   precision 95.46%  recall 99.46%
-  keyword   2,557 match   3,708 predicted   2,587 reference   precision 68.96%  recall 98.84%
+  keyword   2,600 match   3,258 predicted   2,625 reference   precision 79.80%  recall 99.05%
 
 $ uv run -m checks.accuracy --project --blocks
-43,780 non-space characters
-   string  16,041 match  16,813 predicted  16,106 reference   precision 95.41%  recall 99.60%
-  comment   2,272 match   2,272 predicted   2,272 reference   precision 100.00%  recall 100.00%
+45,024 non-space characters
+   string  16,556 match  17,355 predicted  16,623 reference   precision 95.40%  recall 99.60%
+  comment   2,553 match   2,553 predicted   2,553 reference   precision 100.00%  recall 100.00%
    number   1,115 match   1,119 predicted   1,121 reference   precision 99.64%  recall 99.46%
-  keyword   2,557 match   3,060 predicted   2,587 reference   precision 83.56%  recall 98.84%
+  keyword   2,600 match   2,751 predicted   2,625 reference   precision 94.51%  recall 99.05%
