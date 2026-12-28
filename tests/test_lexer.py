@@ -24,15 +24,26 @@ class ContextTest(ShapingTest):
             "don't panic",
             "users' files",
             "https://a.b",
+            "file:///etc",
+            "C# is fun",
+            "F# too",
             "i-- - x",
             "#fff",
             "#[derive]",
+            "#![allow]",
+            "<'a, 'b>",
+            "&'a x",
         ]:
             self.expect((None, text))
 
     def test_line_comment_introducers(self):
-        for opener in ["//", "# ", "#!", "-- "]:
+        for opener in ["//", "# ", "#!/", "-- "]:
             self.expect((C, opener + "café 'hi' /* a */"))
+
+    def test_prefixed_strings(self):
+        for prefix in ("f", "r", "b", "u", "L", "rf", "Fr", "br", "RB"):
+            self.expect((None, prefix), (S, "'{name} '"), (None, " + y"))
+        self.expect((None, "staff's café, user's choice"))
 
     def test_full_alphabet_preserves_string_state(self):
         self.expect((S, '"L’été, déjà vu! λ • Путь → ₹ ồ"'), (None, " + x"))

@@ -11,6 +11,8 @@ def strings_and_comments(rules: Rules):
     rules.variants("Open", Role.COMMENT, "/*")
     rules.variants("Stop", Role.COMMENT, "/")
     rules.variants("Close", Role.STRING, "\"'`")
+    rules.group("prefix", rules.names("fFrRbBuUL"))
+    rules.group("doublePrefix", rules.names("fFbB"))
     # Most adjacent glyphs in source code cannot open a string or comment.
     openers = set(rules.names("/#-\"'`"))
     rules.group("ordinary", [g for g in rules.alphabet if g not in openers])
@@ -35,12 +37,23 @@ def strings_and_comments(rules: Rules):
     body.extend(
         [
             "ignore sub colon slash' slash;",
+            "ignore sub colon slash slash' slash;",
             "sub slash' lookup toLine slash;",
             "sub slash' lookup toOpen asterisk' lookup toOpen;",
-            "sub numbersign' lookup toLine [space exclam];",
+            "ignore sub @word numbersign';",
+            "sub numbersign' lookup toLine space;",
+            "sub numbersign' lookup toLine exclam [slash space];",
             "ignore sub [@word parenright bracketright] hyphen' hyphen;",
             "sub hyphen' lookup toLine hyphen space;",
             "ignore sub ampersand quotesingle' @word, less quotesingle' @word;",
+            "ignore sub [comma less] space quotesingle' @word [comma greater colon];",
+            "ignore sub quotesingle' s t a t i c [space greater comma plus];",
+            "ignore sub @word [r R] @doublePrefix quotesingle';",
+            "ignore sub @word @doublePrefix [r R] quotesingle';",
+            "sub [r R] @doublePrefix quotesingle' lookup toSq;",
+            "sub @doublePrefix [r R] quotesingle' lookup toSq;",
+            "ignore sub @word @prefix quotesingle';",
+            "sub @prefix quotesingle' lookup toSq;",
             "ignore sub @word quotesingle';",
             "sub quotesingle' lookup toSq;",
             "sub quotedbl' lookup toDq;",
@@ -74,7 +87,7 @@ def numbers(rules: Rules):
         sub period' lookup toNum @digits;
         ignore sub @vNum n' @word;
         sub @vNum n' lookup toNum;
-        ignore sub @word @digits';
+        ignore sub @word period @digits', @word @digits';
         sub @digits' lookup toNum;
     """,
     )

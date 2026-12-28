@@ -88,7 +88,7 @@ class TokenTest(ShapingTest):
             "9_999.95",
         ]:
             self.expect((P, "x = "), (N, n), (P, ";"))
-        self.expect((P, "v1 api2 abc12 f32x x_42 $x2"))
+        self.expect((P, "v1 v1.2.3 api2 abc12 f32x x_42 $x2"))
 
     def test_all_words_and_identifier_boundaries(self):
         for tag, group in LEXICON.items():
