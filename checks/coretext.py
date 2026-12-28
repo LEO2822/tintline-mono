@@ -1,0 +1,100 @@
+"""Compare local macOS Core Text with the HarfBuzz OpenType shaper."""
+
+import json
+import subprocess
+
+from checks.benchmark import MIXED
+from tintline.base import ROOT
+
+CASES = {
+    "": [
+        *MIXED,
+        'return "return"; // return',
+        "let mut i: u32 = 1;",
+        'x = "café";',
+        'x\u0301 = "x\u0301"; // x\u0301',
+        '"Путь" + "данные"',
+        "/* déjà vu */ return True",
+        'print("hello")',
+    ],
+    "ss01": ["return n // size # Python", "if x is None:  # skip"],
+    "ss02": ["foo // 5", "x-- // --", "int x = 0; /* return */"],
+    "ss02,ss05": ["break 'outer; return 1;", "'outer: for n in 1..4 {", "let c = 'a';"],
+    "ss03": ["id--comment", "WHERE s LIKE '%\\' AND k = 'b'"],
+    "ss04": ["return */ let x = 1;"],
+    "calt=0,ss06": ["return 3; // string"],
+    "calt=0,ss07": ['return 3; "comment"'],
+    "calt=0": ["return parseInt('42');"],
+}
+
+
+def shape(engine, font, variation, features, lines):
+    args = [
+        "hb-shape",
+        f"--shapers={engine}",
+        "--no-glyph-names",
+        "--output-format=json",
+    ]
+    if features:
+        args.append(f"--features={features}")
+    if variation:
+        args.append(f"--variations=wght={variation}")
+    result = subprocess.run(
+        [*args, font],
+        input="\n".join(lines) + "\n",
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    output = [json.loads(line) for line in result.stdout.splitlines()]
+    if len(output) != len(lines):
+        raise RuntimeError(f"Incomplete shaping output: {result.stderr[:160]}")
+    return [positions(run) for run in output]
+
+
+def positions(run):
+    # Core Text can move the pen to a mark and back. HarfBuzz uses an offset
+    # from the next cell. Compare the drawn origins and final pen position.
+    x = y = 0
+    result = []
+    for glyph in run:
+        result.append((glyph["g"], glyph["cl"], x + glyph["dx"], y + glyph["dy"]))
+        x += glyph["ax"]
+        y += glyph["ay"]
+    result.append((x, y))
+    return result
+
+
+def main():
+    count = 0
+    failures = []
+    for style, weight in [
+        ("Regular", None),
+        ("Bold", None),
+        ("Variable", 100),
+        ("Variable", 545),
+        ("Variable", 900),
+    ]:
+        path = ROOT / f"fonts/TintlineMono-{style}.ttf"
+        for features, lines in CASES.items():
+            first = shape("coretext", path, weight, features, lines)
+            second = shape("ot", path, weight, features, lines)
+            for line, a, b in zip(lines, first, second, strict=True):
+                count += 1
+                if a != b:
+                    failures.append((style, weight, features, line))
+                    if len(failures) <= 6:
+                        print(
+                            failures[-1],
+                            next(
+                                ((x, y) for x, y in zip(a, b) if x != y),
+                                (len(a), len(b)),
+                            ),
+                        )
+    if failures:
+        raise SystemExit(f"{len(failures)} of {count} cases differ")
+    print(f"Core Text and HarfBuzz agree on all {count} runs.")
+
+
+if __name__ == "__main__":
+    main()
