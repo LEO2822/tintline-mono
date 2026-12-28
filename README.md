@@ -14,6 +14,7 @@ The full Regular web font is 47.6 KB. The variable web font is 80 KB. See the [p
 | Starred documentation comments | The font recognizes common lines like ` * Read this`. Add `data-comments="doc"` for short lines or other indentation. |
 | Published multiline code | [Generate HTML once](INSTALL.md#keep-multiline-examples-in-color) in JavaScript or Python. No browser script. |
 | Editable multiline code | [Add the local editor helper](INSTALL.md#edit-across-lines) for desktop text boxes. |
+| Large pastes | Open the [offline editor](downloads/TintlineMono-live.html). It checks edits in small pieces and can [speed up pastes](INSTALL.md#opt-in-to-faster-pastes) in desktop Chromium. |
 | Touch screens | Edit normally, then choose [Preview](INSTALL.md#preview-on-touch-screens) to read multiline colors. |
 
 ## Use it
@@ -45,7 +46,8 @@ uv run codeblock.py --standalone --language python --palette auto example.py -o 
 | ASCII and Latin | Small Regular web files for known character sets |
 | Stylesheet | Six palettes, automatic light and dark mode, language hints and a plain-text switch |
 | Optional HTML exporters | Build-time hints for multiline examples in nine languages |
-| Optional live helper | Repaint the visible rows of a native text area when a token crosses lines |
+| `tintline-live.js` and `tintline-live.css` | Multiline colors in a native text box, under 5 KB with gzip |
+| `tintline-editor.js` and `tintline-live.css` | Incremental editing for larger files, under 7 KB with gzip. Use only one helper. |
 
 The full faces cover 889 Unicode characters. They include Latin, Cyrillic, combining marks, box drawing and symbols. The advance is 600 units per 1,000-unit em, with zero-width marks. A slashed zero, a flagged one and distinct `I`, `l`, `i` and `j` help separate similar forms.
 
@@ -66,15 +68,23 @@ Use [`data-language`](INSTALL.md#select-language-keywords) to choose the vocabul
 
 ## Build from source
 
-Use Python 3.12 or later, uv and Bun. The source font and dependency locks are included. No font download is needed.
+Use Python 3.12 or later, uv and Bun. The source font and dependency locks are included. For fonts alone, run `uv run --locked build.py`.
+
+For a complete local release, install the test browsers in a dedicated folder. The browser tests use an isolated clipboard.
 
 ```sh
 uv sync --locked
 bun install --frozen-lockfile --ignore-scripts
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.work/browsers"
+uv run --locked -m playwright install --only-shell chromium firefox webkit
 bun run release
 ```
 
-The release command rebuilds the fonts, checks formatting and lint, runs the tests and packs the local package. It also verifies the archives and tests an offline installation using Bun 1.5. For a font-only build, run `uv run --locked build.py`.
+The release command checks the source and builds a temporary copy under `.work/`. It tests all eight fonts, three browser engines, both editors and an offline package installation. A failed check leaves the previous downloads in place. Changes to the source during the checks cancel the release.
+
+```text
+source -> temporary build -> fonts and browser tests -> offline install -> local downloads
+```
 
 | Output | Purpose |
 | --- | --- |
@@ -91,14 +101,16 @@ To host the site, extract only the site ZIP into a static hosting directory. Ser
 ## Verify changes
 
 ```sh
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.work/browsers"
 bun run check
 bun run test
-export PLAYWRIGHT_BROWSERS_PATH="$PWD/.work/browsers"
-uv run --locked playwright install --only-shell chromium firefox webkit
 bun run test:web
 uv run --locked -m checks.benchmark
 uv run --locked -m checks.layout
-uv run --locked -m checks.live_benchmark
+uv run --locked -m checks.live_benchmark --division
+uv run --locked -m checks.live_benchmark --large
+uv run --locked -m checks.paste
+bun checks/incremental.js
 uv run --locked -m checks.accuracy --project --blocks
 uv run --locked -m checks.accuracy --library
 ```
