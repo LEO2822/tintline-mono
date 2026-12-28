@@ -1,15 +1,15 @@
 # Tintline Mono 0.1.0 test report
 
-The full Regular web font is 51,228 bytes. The variable web font is 84,076 bytes. A controlled ASCII example can use 17,216 bytes. For arbitrary editable text, choose Regular or Variable.
+The full Regular web font is 52,080 bytes. The variable web font is 84,976 bytes. A controlled ASCII example can use 17,656 bytes. For arbitrary editable text, choose Regular or Variable.
 
-These local measurements cover the fonts in revision `ffedf1b` on 28 December 2026. The machine used an Apple M4 Max with macOS 27.3 on arm64. Timing depends on the device, browser, text and settings.
+These local measurements cover the fonts in revision `4044443` on 28 December 2026. The machine used an Apple M4 Max with macOS 27.3 on arm64. Timing depends on the device, browser, text and settings.
 
 ## Download and layout
 
 | Font | WOFF2 bytes | TTF bytes | Mapped characters | Glyphs | Substitution lookups |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Tintline Mono Regular | 51,228 | 270,760 | 889 | 5,743 | 46 |
-| Tintline Mono Variable | 84,076 | 373,556 | 889 | 5,743 | 46 |
+| Tintline Mono Regular | 52,080 | 272,896 | 889 | 5,743 | 50 |
+| Tintline Mono Variable | 84,976 | 375,692 | 889 | 5,743 | 50 |
 | Geist Mono Highlight | 857,216 | 6,601,704 | 892 | 49,563 | 3,603 |
 
 The [reference demo](https://geist-mono-highlight.vercel.app/) supplied the comparison files. [Raw shaping measurements](reports/shaping.json) include their checksums. No reference font is distributed here.
@@ -20,12 +20,12 @@ The code sample contains 42 lines and 1,374 characters across eight languages. E
 
 | Font | Mixed sample | Long code | Quoted string | Identifier |
 | --- | ---: | ---: | ---: | ---: |
-| Tintline Regular, colors off | 0.037 | 0.024 | 0.022 | 0.023 |
-| Tintline Regular | 0.244 | 0.315 | 0.251 | 0.283 |
-| Tintline Variable | 0.241 | 0.321 | 0.256 | 0.283 |
-| Geist Mono Highlight | 34.546 | 49.969 | 9.768 | 9.403 |
+| Tintline Regular, colors off | 0.037 | 0.024 | 0.023 | 0.023 |
+| Tintline Regular | 0.245 | 0.318 | 0.249 | 0.283 |
+| Tintline Variable | 0.240 | 0.323 | 0.251 | 0.284 |
+| Geist Mono Highlight | 35.403 | 50.663 | 9.995 | 9.541 |
 
-The three stress inputs each contain 2,000 characters on one line. The mixed sample had 95th percentile times of 0.255 ms for Regular and 0.245 ms for Variable. The reference measured 36.418 ms.
+The three stress inputs each contain 2,000 characters on one line. The mixed sample had 95th percentile times of 0.255 ms for Regular and 0.242 ms for Variable. The reference measured 37.878 ms.
 
 The test used Python 3.15.3, uharfbuzz 0.57.0 and HarfBuzz 15.0.0. It loaded the TTF once, ran four warm-ups, then measured 41 batches. Each pass creates text buffers, guesses text properties and shapes glyphs. It excludes loading, rendering pixels and editor input.
 
@@ -35,9 +35,9 @@ This second test replaced the full text of a preformatted block and forced a lay
 
 | Browser engine | Regular | Variable | Reference |
 | --- | ---: | ---: | ---: |
-| Chromium 161 | 0.306 ms | 0.308 ms | 39.900 ms |
-| Firefox 162 | 0.312 ms | 0.469 ms | 35.000 ms |
-| WebKit 27.2 | 0.078 ms | 0.094 ms | 2.500 ms |
+| Chromium 161 | 0.308 ms | 0.309 ms | 40.700 ms |
+| Firefox 162 | 0.312 ms | 0.484 ms | 36.000 ms |
+| WebKit 27.2 | 0.080 ms | 0.094 ms | 3.000 ms |
 
 These are medians of 41 batch averages. [Raw layout measurements](reports/layout.json) include exact versions, batch sizes and 95th percentiles. Caches and timer precision differ across engines. The results exclude downloads, painting and keystroke latency. A large paste can take longer even with system fonts.
 
@@ -45,16 +45,16 @@ These are medians of 41 batch averages. [Raw layout measurements](reports/layout
 
 The [small sample](checks/corpus.txt) includes JavaScript, TypeScript, Python, Rust, SQL, C, Go and JSON. With language settings, all 97 string characters and 70 comment characters matched the independent lexers. Keyword precision was 96.70% and recall was 93.61%.
 
-The larger check adds the font generator, exporter, release code, playground script and package manifest. It includes 43,780 non-space characters, with many multiline strings containing code. This is a development sample. It cannot establish accuracy on arbitrary projects.
+The larger check adds the font generator, exporter, release code, playground script and package manifest. It includes 45,024 non-space characters, with many multiline strings containing code. This is a development sample. It cannot establish accuracy on arbitrary projects.
 
 Each cell shows **precision / recall**. Precision is the share of assigned colors that matched the lexer. Recall is the share of the lexer's characters the font found.
 
 | Group | Font alone | Language setting | Setting and HTML exporter |
 | --- | ---: | ---: | ---: |
-| Strings | 94.18% / 71.40% | 94.18% / 71.40% | 95.41% / 99.60% |
-| Comments | 97.59% / 100% | 99.13% / 100% | 100% / 100% |
+| Strings | 94.12% / 71.08% | 94.12% / 71.08% | 95.40% / 99.60% |
+| Comments | 97.85% / 100% | 99.22% / 100% | 100% / 100% |
 | Numbers | 95.46% / 99.46% | 95.46% / 99.46% | 99.64% / 99.46% |
-| Keywords, types and values | 59.41% / 98.84% | 68.96% / 98.84% | 83.56% / 98.84% |
+| Keywords, types and values | 57.06% / 98.86% | 79.80% / 99.05% | 94.51% / 99.05% |
 
 The [accuracy check](checks/accuracy.py) reads the shaped glyphs and compares them with Pygments 2.21.0. It splits at tabs and line breaks. It measures character agreement and does not score calls separately. It groups types and literal values with keywords. Pygments can classify those names differently. See the [counts and commands](reports/accuracy.txt).
 
@@ -62,10 +62,23 @@ Line resets explain much of the difference for strings. A font cannot inspect te
 
 Two of the [38 prose checks](checks/prose.txt) still trigger keyword or value colors. Parentheses can suggest code, and `true` can mean a literal. Keep the font scoped to code and use `data-highlight="off"` for prose.
 
+## Independent Python sample
+
+After the keyword rules were fixed, a second check used all 360 Python files from fontTools 4.69.1. They contain 3,346,824 non-space characters. This measures one large Python library. The [full counts](reports/library.txt) include a checksum of the source bytes in sorted path order.
+
+| Group | Automatic | Python setting | Python and HTML exporter |
+| --- | ---: | ---: | ---: |
+| Strings | 97.96% / 51.71% | 98.05% / 51.54% | 99.13% / 99.87% |
+| Comments | 96.44% / 98.44% | 95.82% / 98.89% | 100% / 99.999% |
+| Numbers | 68.19% / 99.93% | 68.89% / 99.94% | 100% / 99.94% |
+| Keywords, types and values | 60.15% / 98.55% | 83.81% / 99.93% | 92.39% / 99.93% |
+
+The previous Python setting in `ffedf1b` gave 60.43% keyword precision and 98.54% recall on the same files. Filtering words by language prevents names such as `end` from taking a keyword color in Python. The exporter helps most with multiline strings, where numbers and words can otherwise look like active code.
+
 ## Compatibility and release checks
 
 * The unit suite covers all eight fonts, the word list, more than 10,000 delimiter combinations, long input, character positions, palette contrast and packaging.
-* Core Text and HarfBuzz agreed on glyphs and drawn positions in 330 runs across both static styles and three variable weights.
+* Core Text and HarfBuzz agreed on glyphs and drawn positions in 350 runs across both static styles and three variable weights.
 * All three browser engines rendered the exported colors with page scripts disabled. The tests also cover plain print output, forced colors, theme changes, the offline demo and both subsets.
 * The playground passed at 320, 390, 768 and 1,440 CSS pixels. Tests include 10,001 rows, clipboard denial, draft recovery and the HTTP download.
 * The three desktop files passed OpenType Sanitizer. FontBakery's offline universal checks had 240 passes, 108 skips, 12 warnings and zero errors or failures. No network checks were run.
@@ -82,6 +95,9 @@ uv run --locked -m checks.layout --samples 41
 uv run --locked -m checks.accuracy --project --auto
 uv run --locked -m checks.accuracy --project
 uv run --locked -m checks.accuracy --project --blocks
+uv run --locked -m checks.accuracy --library --auto
+uv run --locked -m checks.accuracy --library
+uv run --locked -m checks.accuracy --library --blocks
 uv run --locked -m checks.coretext
 uv run --no-project --with fontbakery==1.1.0 fontbakery check-universal --skip-network fonts/TintlineMono-Regular.ttf fonts/TintlineMono-Bold.ttf
 uv run --no-project --with fontbakery==1.1.0 fontbakery check-universal --skip-network fonts/TintlineMono-Variable.ttf

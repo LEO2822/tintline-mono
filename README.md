@@ -6,7 +6,7 @@ Tintline Mono colors code as you type. It works in a plain text box or a code bl
 
 This is a public preview, version 0.1.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
-The full Regular web font is 51.2 KB. The variable web font is 84.1 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
+The full Regular web font is 52.1 KB. The variable web font is 85.0 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
 
 ## Use it
 
@@ -53,7 +53,7 @@ Each color glyph points to the original outline and a palette entry. A monochrom
 
 The rules see only the text that an app sends to the font at once. Line breaks, tabs, script changes and fallback fonts can interrupt a string or comment. Regular expressions, interpolation, plain English and ambiguous names can receive the wrong colors. Some apps disable font features or override the colors.
 
-Prefer a language hint when you know the language. For static pages, [the optional exporter](INSTALL.md#keep-multiline-examples-in-color) handles more of these boundaries. Use a language parser for exact syntax.
+Use `data-comments="python"` or `data-comments="sql"` to limit the keyword list to that language. For static pages, [the optional exporter](INSTALL.md#keep-multiline-examples-in-color) handles more of these boundaries. Use a language parser for exact syntax.
 
 ## Build from source
 
@@ -89,6 +89,7 @@ bun run test:web
 uv run --locked -m checks.benchmark
 uv run --locked -m checks.layout
 uv run --locked -m checks.accuracy --project --blocks
+uv run --locked -m checks.accuracy --library
 ```
 
 On macOS, run `uv run --locked -m checks.coretext` with a Core Text enabled `hb-shape` on the path. Browser tests use local files and a temporary loopback server, which closes when the tests finish.
