@@ -7,16 +7,16 @@
   "corpus_sha256": "786a3e2139778b51819f4e49fce6d46d43f509cb831ddf1a86b5afc331451527",
   "plain": {
     "family": "Tintline Mono",
-    "glyphs": 5743,
+    "glyphs": 5669,
     "codepoints": 889,
-    "lookups": 50,
+    "lookups": 71,
     "ttf": {
-      "bytes": 272896,
-      "sha256": "fb123298d873982cd846ffe424b29007669cfde133429c1c723c88fb81cf39e7"
+      "bytes": 270696,
+      "sha256": "4cd659ab4ebb0ac21fd8c6fa3cd40fded37479e70032e5bb0637debb90f7f1da"
     },
     "woff2": {
-      "bytes": 52080,
-      "sha256": "424ccd250790b159e831ebd7a5a5cbc81cd6307eccfc7e714074cdff5d486d78"
+      "bytes": 51944,
+      "sha256": "1f36687d55d0deb0f136050fc67069e15ce9f72bf19ca47d3018d0cf160fd7f7"
     },
     "features": {
       "calt": false
@@ -25,132 +25,132 @@
       "mixed": {
         "characters": 1374,
         "lines": 42,
-        "repeats_per_sample": 216,
-        "median_us": 36.51,
-        "p95_us": 37.1,
-        "median_ns_per_character": 26.58
+        "repeats_per_sample": 209,
+        "median_us": 36.9,
+        "p95_us": 37.49,
+        "median_ns_per_character": 26.85
       },
       "long_code": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 325,
-        "median_us": 24.07,
-        "p95_us": 24.78,
-        "median_ns_per_character": 12.04
+        "repeats_per_sample": 301,
+        "median_us": 24.65,
+        "p95_us": 25.09,
+        "median_ns_per_character": 12.33
       },
       "long_string": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 347,
-        "median_us": 22.71,
-        "p95_us": 23.16,
-        "median_ns_per_character": 11.36
+        "repeats_per_sample": 327,
+        "median_us": 23.01,
+        "p95_us": 23.65,
+        "median_ns_per_character": 11.51
       },
       "plain_identifier": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 389,
-        "median_us": 22.78,
-        "p95_us": 23.33,
-        "median_ns_per_character": 11.39
+        "repeats_per_sample": 349,
+        "median_us": 23.35,
+        "p95_us": 23.62,
+        "median_ns_per_character": 11.67
       }
     }
   },
   "tintline": {
     "family": "Tintline Mono",
-    "glyphs": 5743,
+    "glyphs": 5669,
     "codepoints": 889,
-    "lookups": 50,
+    "lookups": 71,
     "ttf": {
-      "bytes": 272896,
-      "sha256": "fb123298d873982cd846ffe424b29007669cfde133429c1c723c88fb81cf39e7"
+      "bytes": 270696,
+      "sha256": "4cd659ab4ebb0ac21fd8c6fa3cd40fded37479e70032e5bb0637debb90f7f1da"
     },
     "woff2": {
-      "bytes": 52080,
-      "sha256": "424ccd250790b159e831ebd7a5a5cbc81cd6307eccfc7e714074cdff5d486d78"
+      "bytes": 51944,
+      "sha256": "1f36687d55d0deb0f136050fc67069e15ce9f72bf19ca47d3018d0cf160fd7f7"
     },
     "features": {},
     "timing": {
       "mixed": {
         "characters": 1374,
         "lines": 42,
-        "repeats_per_sample": 32,
-        "median_us": 244.97,
-        "p95_us": 254.63,
-        "median_ns_per_character": 178.29
-      },
-      "long_code": {
-        "characters": 2000,
-        "lines": 1,
-        "repeats_per_sample": 21,
-        "median_us": 318.47,
-        "p95_us": 322.9,
-        "median_ns_per_character": 159.23
-      },
-      "long_string": {
-        "characters": 2000,
-        "lines": 1,
-        "repeats_per_sample": 31,
-        "median_us": 249.13,
-        "p95_us": 256.62,
-        "median_ns_per_character": 124.57
-      },
-      "plain_identifier": {
-        "characters": 2000,
-        "lines": 1,
-        "repeats_per_sample": 28,
-        "median_us": 283.32,
-        "p95_us": 292.45,
-        "median_ns_per_character": 141.66
-      }
-    }
-  },
-  "variable": {
-    "family": "Tintline Mono VF",
-    "glyphs": 5743,
-    "codepoints": 889,
-    "lookups": 50,
-    "ttf": {
-      "bytes": 375692,
-      "sha256": "6a4e56eaf7cffbfbb9d255d97aa2b5f3727e54facd814902ec542abcaf6ebfac"
-    },
-    "woff2": {
-      "bytes": 84976,
-      "sha256": "a643062d05e930ba5ca1d82b2214e48f8f5caa371c5fb86c174745ff51e43a7f"
-    },
-    "features": {},
-    "timing": {
-      "mixed": {
-        "characters": 1374,
-        "lines": 42,
-        "repeats_per_sample": 32,
-        "median_us": 239.68,
-        "p95_us": 242.37,
-        "median_ns_per_character": 174.44
+        "repeats_per_sample": 26,
+        "median_us": 299.21,
+        "p95_us": 310.44,
+        "median_ns_per_character": 217.77
       },
       "long_code": {
         "characters": 2000,
         "lines": 1,
         "repeats_per_sample": 24,
-        "median_us": 322.99,
-        "p95_us": 327.76,
-        "median_ns_per_character": 161.5
+        "median_us": 342.41,
+        "p95_us": 354.01,
+        "median_ns_per_character": 171.2
       },
       "long_string": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 32,
-        "median_us": 250.84,
-        "p95_us": 255.4,
-        "median_ns_per_character": 125.42
+        "repeats_per_sample": 38,
+        "median_us": 215.08,
+        "p95_us": 221.57,
+        "median_ns_per_character": 107.54
       },
       "plain_identifier": {
         "characters": 2000,
         "lines": 1,
+        "repeats_per_sample": 21,
+        "median_us": 344.95,
+        "p95_us": 359.2,
+        "median_ns_per_character": 172.48
+      }
+    }
+  },
+  "variable": {
+    "family": "Tintline Mono VF",
+    "glyphs": 5669,
+    "codepoints": 889,
+    "lookups": 71,
+    "ttf": {
+      "bytes": 373344,
+      "sha256": "237b4aadd10cdf7605de4e1009443535ec8e9d6128a5a03e6db2ecf6959a6862"
+    },
+    "woff2": {
+      "bytes": 83808,
+      "sha256": "50c495d0d859e8f76055b5ec0010a4a8210e0f436eb09faae18571dd66fc4118"
+    },
+    "features": {},
+    "timing": {
+      "mixed": {
+        "characters": 1374,
+        "lines": 42,
         "repeats_per_sample": 27,
-        "median_us": 283.68,
-        "p95_us": 293.17,
-        "median_ns_per_character": 141.84
+        "median_us": 298.75,
+        "p95_us": 307.98,
+        "median_ns_per_character": 217.43
+      },
+      "long_code": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 24,
+        "median_us": 341.16,
+        "p95_us": 346.41,
+        "median_ns_per_character": 170.58
+      },
+      "long_string": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 36,
+        "median_us": 210.21,
+        "p95_us": 217.45,
+        "median_ns_per_character": 105.1
+      },
+      "plain_identifier": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 23,
+        "median_us": 322.09,
+        "p95_us": 338.72,
+        "median_ns_per_character": 161.04
       }
     }
   },
@@ -173,33 +173,33 @@
         "characters": 1374,
         "lines": 42,
         "repeats_per_sample": 1,
-        "median_us": 35403.38,
-        "p95_us": 37877.67,
-        "median_ns_per_character": 25766.65
+        "median_us": 36691.79,
+        "p95_us": 37833.79,
+        "median_ns_per_character": 26704.36
       },
       "long_code": {
         "characters": 2000,
         "lines": 1,
         "repeats_per_sample": 1,
-        "median_us": 50662.79,
-        "p95_us": 51321.96,
-        "median_ns_per_character": 25331.4
+        "median_us": 51546.5,
+        "p95_us": 52699.71,
+        "median_ns_per_character": 25773.25
       },
       "long_string": {
         "characters": 2000,
         "lines": 1,
         "repeats_per_sample": 1,
-        "median_us": 9995.42,
-        "p95_us": 10310.67,
-        "median_ns_per_character": 4997.71
+        "median_us": 10207.33,
+        "p95_us": 10505.0,
+        "median_ns_per_character": 5103.67
       },
       "plain_identifier": {
         "characters": 2000,
         "lines": 1,
         "repeats_per_sample": 1,
-        "median_us": 9541.04,
-        "p95_us": 9863.5,
-        "median_ns_per_character": 4770.52
+        "median_us": 9763.58,
+        "p95_us": 9917.71,
+        "median_ns_per_character": 4881.79
       }
     }
   }

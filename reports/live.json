@@ -1,0 +1,306 @@
+{
+  "inputs": [
+    "a",
+    "Backspace",
+    "Enter",
+    "Backspace"
+  ],
+  "samples_per_case": 32,
+  "live_script": {
+    "bytes": 9444,
+    "sha256": "63fc1e9a914a2e0cba49d2dc61f288198d287cd1249dc65e30be1b9d5800c42b"
+  },
+  "live_style": {
+    "bytes": 1388,
+    "sha256": "6372ae0c7ce893f859f5e3668dc03c3d8bfb71b33711556df90585bdf97022e9"
+  },
+  "base_style": {
+    "bytes": 4707,
+    "sha256": "ca4c571217fee2550c412c4090da1dc5925a3843373706ada3717b74706a92c8"
+  },
+  "regular_font": {
+    "bytes": 51944,
+    "sha256": "1f36687d55d0deb0f136050fc67069e15ce9f72bf19ca47d3018d0cf160fd7f7"
+  },
+  "browsers": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "measurements": [
+        {
+          "lines": 1000,
+          "characters": 29914,
+          "mode": "font_only",
+          "initial_layout_ms": 10.7,
+          "beforeinput_to_input": {
+            "p50_ms": 0.6,
+            "p95_ms": 1.2
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 15.9,
+            "p95_ms": 16.7
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 15.95,
+            "p95_ms": 16.8
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 32.4,
+            "p95_ms": 33.6
+          }
+        },
+        {
+          "lines": 1000,
+          "characters": 29914,
+          "mode": "multiline",
+          "initial_layout_ms": 12.1,
+          "beforeinput_to_input": {
+            "p50_ms": 0.9,
+            "p95_ms": 2.8
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 15.75,
+            "p95_ms": 17.2
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 15.85,
+            "p95_ms": 17.3
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 31.7,
+            "p95_ms": 32.8
+          }
+        },
+        {
+          "lines": 10000,
+          "characters": 299914,
+          "mode": "font_only",
+          "initial_layout_ms": 386.1,
+          "beforeinput_to_input": {
+            "p50_ms": 3.3,
+            "p95_ms": 7.3
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 15.8,
+            "p95_ms": 16.6
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 15.9,
+            "p95_ms": 16.6
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 32.55,
+            "p95_ms": 33
+          }
+        },
+        {
+          "lines": 10000,
+          "characters": 299914,
+          "mode": "multiline",
+          "initial_layout_ms": 387,
+          "beforeinput_to_input": {
+            "p50_ms": 3.65,
+            "p95_ms": 8.3
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 16.65,
+            "p95_ms": 18
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 16.85,
+            "p95_ms": 18
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 32.5,
+            "p95_ms": 33.4
+          }
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "measurements": [
+        {
+          "lines": 1000,
+          "characters": 29914,
+          "mode": "font_only",
+          "initial_layout_ms": 6,
+          "beforeinput_to_input": {
+            "p50_ms": 0.0,
+            "p95_ms": 0
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 2.0,
+            "p95_ms": 2
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 2.0,
+            "p95_ms": 2
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 7.5,
+            "p95_ms": 8
+          }
+        },
+        {
+          "lines": 1000,
+          "characters": 29914,
+          "mode": "multiline",
+          "initial_layout_ms": 4,
+          "beforeinput_to_input": {
+            "p50_ms": 0.0,
+            "p95_ms": 1
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 1.0,
+            "p95_ms": 2
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 1.0,
+            "p95_ms": 2
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 8.0,
+            "p95_ms": 8
+          }
+        },
+        {
+          "lines": 10000,
+          "characters": 299914,
+          "mode": "font_only",
+          "initial_layout_ms": 66,
+          "beforeinput_to_input": {
+            "p50_ms": 0.0,
+            "p95_ms": 1
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 2.0,
+            "p95_ms": 3
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 2.0,
+            "p95_ms": 3
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 8.0,
+            "p95_ms": 8
+          }
+        },
+        {
+          "lines": 10000,
+          "characters": 299914,
+          "mode": "multiline",
+          "initial_layout_ms": 28,
+          "beforeinput_to_input": {
+            "p50_ms": 0.0,
+            "p95_ms": 1
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 3.0,
+            "p95_ms": 3
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 3.0,
+            "p95_ms": 3
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 8.0,
+            "p95_ms": 8
+          }
+        }
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "measurements": [
+        {
+          "lines": 1000,
+          "characters": 29914,
+          "mode": "font_only",
+          "initial_layout_ms": 2,
+          "beforeinput_to_input": {
+            "p50_ms": 1.0,
+            "p95_ms": 2
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 15.0,
+            "p95_ms": 16
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 15.0,
+            "p95_ms": 16
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 32.0,
+            "p95_ms": 33
+          }
+        },
+        {
+          "lines": 1000,
+          "characters": 29914,
+          "mode": "multiline",
+          "initial_layout_ms": 2,
+          "beforeinput_to_input": {
+            "p50_ms": 1.0,
+            "p95_ms": 2
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 16.0,
+            "p95_ms": 17
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 16.0,
+            "p95_ms": 17
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 32.0,
+            "p95_ms": 33
+          }
+        },
+        {
+          "lines": 10000,
+          "characters": 299914,
+          "mode": "font_only",
+          "initial_layout_ms": 12,
+          "beforeinput_to_input": {
+            "p50_ms": 7.5,
+            "p95_ms": 10
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 20.5,
+            "p95_ms": 23
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 22.0,
+            "p95_ms": 26
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 35.0,
+            "p95_ms": 38
+          }
+        },
+        {
+          "lines": 10000,
+          "characters": 299914,
+          "mode": "multiline",
+          "initial_layout_ms": 14,
+          "beforeinput_to_input": {
+            "p50_ms": 8.0,
+            "p95_ms": 10
+          },
+          "beforeinput_to_frame_layout": {
+            "p50_ms": 22.5,
+            "p95_ms": 25
+          },
+          "keydown_to_frame_layout": {
+            "p50_ms": 24.0,
+            "p95_ms": 29
+          },
+          "keydown_to_following_frame": {
+            "p50_ms": 35.5,
+            "p95_ms": 40
+          }
+        }
+      ]
+    }
+  }
+}
