@@ -1,0 +1,43 @@
+Geist Mono Highlight c615ddc52e1d5af6b2e8cb4e6f984ab309ddbe6cd4e98615c227da8a53e84ab8
+Tintline Mono Regular 4cd659ab4ebb0ac21fd8c6fa3cd40fded37479e70032e5bb0637debb90f7f1da
+Pygments 2.21.0 sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c
+
+Geist Mono Highlight
+
+Mode default font settings
+language      characters    strings      comments      numbers      keywords
+Each pair is precision and recall (%). A dash means no predicted or reference characters.
+c               82,729   69.9/ 98.8   97.3/ 54.1   62.8/ 70.2   49.8/ 86.0
+cpp             57,880   45.5/ 98.8   97.4/ 81.7   69.3/ 86.3   58.9/ 92.8
+go                 474  100.0/100.0      -/    -  100.0/ 10.8   85.8/ 54.2
+javascript       2,163   79.1/ 21.1   98.4/ 79.3   87.8/ 78.3   57.5/ 82.5
+json            97,570   99.3/100.0    0.0/    -   86.2/ 74.1  100.0/ 97.8
+sql              1,943   87.9/ 61.1  100.0/ 82.1   50.0/ 50.0   83.8/ 56.3
+rust            13,964   53.7/ 97.3   97.9/ 99.9  100.0/ 70.5   50.5/ 69.4
+typescript         525  100.0/100.0      -/    -  100.0/ 20.0   81.4/ 63.8
+total          257,248   97.2/ 99.6   97.5/ 69.4   77.8/ 72.5   59.0/ 87.4
+Group      match  predicted  reference
+string    91,467     94,132     91,846
+comment   29,511     30,271     42,548
+number     1,660      2,135      2,291
+keyword   13,773     23,343     15,754
+
+Tintline Mono Regular
+
+Mode default font settings
+language      characters    strings      comments      numbers      keywords
+Each pair is precision and recall (%). A dash means no predicted or reference characters.
+c               82,729   86.5/100.0  100.0/ 67.2   80.5/ 94.1   80.5/ 98.4
+cpp             57,880   68.3/ 94.3  100.0/ 80.5   69.1/ 92.5   66.8/ 97.9
+go                 474  100.0/100.0      -/    -  100.0/ 66.2   96.2/ 75.0
+javascript       2,163   47.9/ 10.3   98.5/100.0   97.8/ 97.8   59.1/ 89.0
+json            97,570  100.0/100.0      -/    -  100.0/ 88.0  100.0/100.0
+sql              1,943  100.0/ 55.7  100.0/ 82.8   80.0/ 50.0   94.5/ 47.9
+rust            13,964  100.0/100.0  100.0/100.0  100.0/ 80.3   57.9/ 98.0
+typescript         525  100.0/100.0      -/    -  100.0/100.0   86.4/ 58.5
+total          257,248   99.2/ 99.5  100.0/ 75.7   90.4/ 89.3   75.8/ 96.6
+Group      match  predicted  reference
+string    91,427     92,162     91,846
+comment   32,214     32,220     42,548
+number     2,046      2,263      2,291
+keyword   15,219     20,072     15,754

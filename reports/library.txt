@@ -1,25 +1,5 @@
-Previous build from ffedf1b
-$ uv run -m checks.accuracy --library --font previous.ttf
-fontTools 4.69.1, 360 Python files
-Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
-3,346,824 non-space characters
-   string  465,181 match  474,416 predicted  902,610 reference   precision 98.05%  recall 51.54%
-  comment  394,136 match  411,333 predicted  398,572 reference   precision 95.82%  recall 98.89%
-   number  47,932 match  69,575 predicted  47,960 reference   precision 68.89%  recall 99.94%
-  keyword  194,739 match  322,234 predicted  197,625 reference   precision 60.43%  recall 98.54%
-
-Release candidate from 4044443
-
-$ uv run -m checks.accuracy --library --auto
-fontTools 4.69.1, 360 Python files
-Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
-3,346,824 non-space characters
-   string  466,715 match  476,447 predicted  902,610 reference   precision 97.96%  recall 51.71%
-  comment  392,340 match  406,816 predicted  398,572 reference   precision 96.44%  recall 98.44%
-   number  47,926 match  70,285 predicted  47,960 reference   precision 68.19%  recall 99.93%
-  keyword  194,751 match  323,772 predicted  197,625 reference   precision 60.15%  recall 98.55%
-
-$ uv run -m checks.accuracy --library
+Tintline Mono 0.1.0 (501d157) with Python settings
+$ uv run --locked -m checks.accuracy --library --font .work/Tintline-v0.1.0.ttf
 fontTools 4.69.1, 360 Python files
 Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
 3,346,824 non-space characters
@@ -28,7 +8,28 @@ Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
    number  47,932 match  69,575 predicted  47,960 reference   precision 68.89%  recall 99.94%
   keyword  197,484 match  235,630 predicted  197,625 reference   precision 83.81%  recall 99.93%
 
-$ uv run -m checks.accuracy --library --blocks
+Tintline Mono 0.2.0 (ab38c81)
+$ uv run --locked -m checks.accuracy --library --auto
+fontTools 4.69.1, 360 Python files
+Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
+3,346,824 non-space characters
+   string  466,715 match  476,447 predicted  902,610 reference   precision 97.96%  recall 51.71%
+  comment  392,340 match  406,816 predicted  398,572 reference   precision 96.44%  recall 98.44%
+   number  47,926 match  70,285 predicted  47,960 reference   precision 68.19%  recall 99.93%
+  keyword  194,751 match  323,829 predicted  197,625 reference   precision 60.14%  recall 98.55%
+
+Tintline Mono 0.2.0 (ab38c81)
+$ uv run --locked -m checks.accuracy --library
+fontTools 4.69.1, 360 Python files
+Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
+3,346,824 non-space characters
+   string  465,181 match  474,416 predicted  902,610 reference   precision 98.05%  recall 51.54%
+  comment  394,136 match  411,333 predicted  398,572 reference   precision 95.82%  recall 98.89%
+   number  47,932 match  69,575 predicted  47,960 reference   precision 68.89%  recall 99.94%
+  keyword  197,484 match  235,630 predicted  197,625 reference   precision 83.81%  recall 99.93%
+
+Tintline Mono 0.2.0 (ab38c81)
+$ uv run --locked -m checks.accuracy --library --blocks
 fontTools 4.69.1, 360 Python files
 Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
 3,346,824 non-space characters

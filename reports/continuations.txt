@@ -1,0 +1,15 @@
+6,107 distinct files {'c': 37, 'cpp': 5286, 'javascript': 778, 'typescript': 6}
+SHA-256 of sorted file digests 83296310306538c2f7a6e0769016be884c630bbe9e2c8272632067578518d327
+185,979 leading stars, 16,063 distinct row and label pairs
+Tintline Mono Regular 4cd659ab4ebb0ac21fd8c6fa3cd40fded37479e70032e5bb0637debb90f7f1da
+Detected 131,417 of 185,173 comment stars.
+Miscolored 2 of 806 other stars.
+Miscolored 2 of 52 non-comment controls.
+Tintline Mono Regular with documentation settings (ss02 and ss08)
+Detected 185,169 of 185,173 comment stars.
+Miscolored 22 of 806 other stars.
+Miscolored 48 of 52 non-comment controls.
+Geist Mono Highlight c615ddc52e1d5af6b2e8cb4e6f984ab309ddbe6cd4e98615c227da8a53e84ab8
+Detected 165,392 of 185,173 comment stars.
+Miscolored 18 of 806 other stars.
+Miscolored 42 of 52 non-comment controls.
