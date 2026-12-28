@@ -19,6 +19,7 @@ const digits = /(?<![\p{L}\p{N}_])(?:0[xX][\da-fA-F']+|\d[\d']*)/uy;
 const escapeSQL = /(?<![\p{L}\p{N}_$])[Ee]'/uy;
 const lifetime = /'[\p{L}\p{N}_](?!')/uy;
 const word = /[\p{L}\p{N}_$]+/uy;
+const closingTag = /(?<=<)\/[\p{L}\p{N}_$.:-]*\s*>/uy;
 const operandWord =
   /^(return|throw|case|yield|await|void|typeof|delete|new|in|of|instanceof|else|do|default)$/;
 const controlWord = /^(if|while|for|with|switch|catch)$/;
@@ -148,7 +149,7 @@ export function regions(text, language) {
       }
       force = operand || ch === "}";
       statement = member = control = false;
-    } else if (script && operand && ch === "/" && text[i - 1] !== "<") {
+    } else if (script && operand && ch === "/" && !at(closingTag, text, i)) {
       i = regexEnd(text, i);
       force = true;
       statement = member = control = operand = false;

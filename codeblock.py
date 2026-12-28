@@ -26,6 +26,7 @@ RAW = {
 }
 CPP_NUMBER = re.compile(r"(?:0[xX][0-9a-fA-F']+|[0-9][0-9']*)")
 JS_WORD = re.compile(r"[\w$]+")
+JSX_CLOSE = re.compile(r"(?<=<)/[\w$.:-]*\s*>")
 OPERAND = frozenset(
     [
         "return",
@@ -175,7 +176,7 @@ def _script_tokens(text):
             if operand:
                 templates.append(0)
             yield start, i, "string", operand or ch == "}"
-        elif ch == "/" and operand and (not i or text[i - 1] != "<"):
+        elif ch == "/" and operand and not JSX_CLOSE.match(text, i):
             i = _regex_end(text, i)
             yield start, i, "string", True
             operand = False
