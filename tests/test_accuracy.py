@@ -10,13 +10,33 @@ from checks.accuracy import (
     FONT,
     code_samples,
     library_samples,
+    reference,
     score,
     summarize,
 )
+from checks.examples import samples
 from tests.shaping import Shape
+from tintline.color import Role
 
 
 class AccuracyTest(unittest.TestCase):
+    def test_nested_lexer_offsets_do_not_replace_outer_tokens(self):
+        source = (
+            "-- keep\nCREATE FUNCTION f() RETURNS int AS $$SELECT 1;$$ LANGUAGE sql;"
+        )
+        expected = reference(source, "sql", "postgresql")
+        self.assertEqual(len(expected), len(source))
+        self.assertEqual(expected[:7], [Role.COMMENT] * 7)
+        self.assertEqual(expected[source.index("1")], Role.NUMBER)
+
+    def test_doc_comments_and_docstrings_are_distinct(self):
+        self.assertEqual(reference("/// test\n", "rust")[0], Role.COMMENT)
+        self.assertEqual(reference('"""test"""\n', "python")[0], Role.STRING)
+
+    def test_only_score_the_locked_examples(self):
+        with self.assertRaisesRegex(ValueError, "locked source"):
+            list(samples(Path(__file__)))
+
     def test_library_uses_all_python_files_in_sorted_order(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

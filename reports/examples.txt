@@ -1,0 +1,39 @@
+Pygments 2.21.0 sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c
+24 files, both scanners agree on all ranges
+c 5, cpp 6, go 3, javascript 5, json 2, sql 1, rust 1, typescript 1
+
+Mode font with language profile
+language      characters    strings      comments      numbers      keywords
+Each pair is precision and recall (%). A dash means no predicted or reference characters.
+c               82,729   69.5/100.0  100.0/ 23.8   66.0/ 94.1   73.0/ 95.0
+cpp             57,880   61.6/ 94.3  100.0/ 43.4   62.9/ 92.5   63.3/ 96.5
+go                 474  100.0/100.0      -/    -  100.0/ 66.2   96.2/ 75.0
+javascript       2,163   47.9/ 10.3   98.5/100.0   97.8/ 97.8   59.7/ 89.0
+json            97,570  100.0/100.0      -/    -  100.0/ 88.0  100.0/100.0
+sql              1,943   93.0/ 55.7  100.0/  8.8   22.2/ 50.0   61.8/ 44.6
+rust            13,964  100.0/100.0  100.0/100.0  100.0/ 80.3   57.9/ 98.0
+typescript         525  100.0/100.0      -/    -  100.0/100.0   86.4/ 58.5
+total          257,248   98.2/ 99.5  100.0/ 38.0   83.8/ 89.3   71.4/ 94.8
+Group      match  predicted  reference
+string    91,427     93,056     91,846
+comment   16,174     16,180     42,548
+number     2,046      2,441      2,291
+keyword   14,933     20,925     15,754
+
+Mode multiline hints
+language      characters    strings      comments      numbers      keywords
+Each pair is precision and recall (%). A dash means no predicted or reference characters.
+c               82,729   88.6/100.0  100.0/100.0   91.2/ 94.1   83.4/ 95.0
+cpp             57,880   75.8/ 99.1  100.0/100.0  100.0/ 92.5   68.2/ 96.5
+go                 474  100.0/100.0      -/    -  100.0/ 66.2   96.2/ 75.0
+javascript       2,163  100.0/ 99.7  100.0/100.0  100.0/100.0   60.8/ 89.0
+json            97,570  100.0/100.0      -/    -  100.0/ 88.0  100.0/100.0
+sql              1,943   32.0/ 97.6  100.0/100.0      -/  0.0   63.8/ 20.6
+rust            13,964  100.0/100.0  100.0/100.0  100.0/ 80.3   57.9/ 98.0
+typescript         525  100.0/100.0      -/    -  100.0/100.0   86.4/ 58.5
+total          257,248   99.0/100.0  100.0/100.0   97.7/ 89.2   77.1/ 94.2
+Group      match  predicted  reference
+string    91,836     92,730     91,846
+comment   42,548     42,548     42,548
+number     2,044      2,092      2,291
+keyword   14,847     19,247     15,754

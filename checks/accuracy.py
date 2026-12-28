@@ -22,7 +22,8 @@ PROFILES = {
     "rust": {"ss02": True, "ss05": True},
     "sql": {"ss03": True},
     **{
-        lang: {"ss02": True} for lang in ("javascript", "typescript", "go", "c", "json")
+        lang: {"ss02": True}
+        for lang in ("javascript", "typescript", "go", "c", "cpp", "json")
     },
 }
 SECTIONS = (
@@ -76,7 +77,8 @@ def library_samples():
 def category(token, language):
     if token in Comment.Preproc or token in Comment.PreprocFile:
         return None
-    if token in Comment:
+    # Rust's /// and //! are comments. The lexer labels them as docstrings.
+    if token in Comment or (language == "rust" and token in String.Doc):
         return Role.COMMENT
     if token in Number:
         return Role.NUMBER
@@ -116,11 +118,22 @@ def predictions(shape, language, source, auto, blocks):
     return predicted
 
 
-def score(shape, language, source, auto, verbose, blocks):
-    lexer = get_lexer_by_name(language)
-    expected = [None] * len(source)
-    for offset, kind, text in lexer.get_tokens_unprocessed(source):
-        expected[offset : offset + len(text)] = [category(kind, language)] * len(text)
+def reference(source, language, lexer_name=None):
+    # Embedded PostgreSQL lexers restart their offsets inside a dollar quote.
+    # Use token order and reject any stream that changes the original text.
+    lexer = get_lexer_by_name(lexer_name or language)
+    expected = []
+    for _, kind, part in lexer.get_tokens_unprocessed(source):
+        if not source.startswith(part, len(expected)):
+            raise ValueError(f"{lexer.name} changed text at {len(expected)}")
+        expected.extend([category(kind, language)] * len(part))
+    if len(expected) != len(source):
+        raise ValueError(f"{lexer.name} skipped input")
+    return expected
+
+
+def score(shape, language, source, auto, verbose, blocks, lexer_name=None):
+    expected = reference(source, language, lexer_name)
     predicted = predictions(shape, language, source, auto, blocks)
     counts = Counter()
     pos = 0
