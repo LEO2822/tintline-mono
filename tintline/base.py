@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source" / "GeistMono.ttf"
 DIGEST = "87c2aff9723544a9adaea19d92e42a33705c9723624801b6e0224c2206a6af0d"
 FAMILY = "Tintline Mono"
+VARIABLE_FAMILY = f"{FAMILY} Variable"
 STYLES = {400: "Regular", 700: "Bold"}
 WEB_CUTS = {
     "ASCII": range(32, 127),
@@ -29,17 +30,17 @@ COPYRIGHT = (
 )
 
 
-def _rename(font: TTFont, weight: int) -> None:
+def _rename(font: TTFont, weight: int, family: str = FAMILY) -> None:
     style = STYLES[weight]
-    ps_name = f"TintlineMono-{style}"
+    ps_name = f"{family.replace(' ', '')}-{style}"
     names = font["name"]
     names.names.clear()
     for key, value in {
         0: COPYRIGHT,
-        1: FAMILY,
+        1: family,
         2: style,
         3: f"{VERSION};NONE;{ps_name}",
-        4: f"{FAMILY} {style}",
+        4: f"{family} {style}",
         5: f"Version {VERSION}",
         6: ps_name,
         8: "The Tintline Mono Project Authors",
@@ -58,11 +59,12 @@ def _rename(font: TTFont, weight: int) -> None:
     font["post"].isFixedPitch = 1
 
 
-def make_base(weight: int, coverage: str | None = None) -> TTFont:
+def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     if sha256(SOURCE.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Unexpected source font. Check source/README.md.")
     font = TTFont(SOURCE, recalcTimestamp=False)
-    instantiateVariableFont(font, {"wght": weight}, inplace=True)
+    if weight is not None:
+        instantiateVariableFont(font, {"wght": weight}, inplace=True)
     for table in ("GSUB", "STAT", "meta"):
         if table in font:
             del font[table]
@@ -75,5 +77,12 @@ def make_base(weight: int, coverage: str | None = None) -> TTFont:
     cut = subset.Subsetter(options)
     cut.populate(unicodes=WEB_CUTS[coverage] if coverage else font.getBestCmap())
     cut.subset(font)
-    _rename(font, weight)
+    missing = font["glyf"][".notdef"]
+    missing.coordinates.translate((50, 0))
+    missing.recalcBounds(font["glyf"])
+    font["hmtx"][".notdef"] = (600, missing.xMin)
+    if weight is None:
+        _rename(font, 400, VARIABLE_FAMILY)
+    else:
+        _rename(font, weight)
     return font

@@ -7,8 +7,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from tintline.base import ROOT, STYLES, WEB_CUTS
 
 FONTS = [
-    *(f"fonts/TintlineMono-{s}.ttf" for s in STYLES.values()),
-    *(f"fonts/TintlineMono-{s}.woff2" for s in [*STYLES.values(), *WEB_CUTS]),
+    *(f"fonts/TintlineMono-{s}.ttf" for s in [*STYLES.values(), "Variable"]),
+    *(
+        f"fonts/TintlineMono-{s}.woff2"
+        for s in [*STYLES.values(), "Variable", *WEB_CUTS]
+    ),
 ]
 BUNDLE = [*FONTS, "tintline.css", "INSTALL.md", "OFL.txt", "example.html"]
 

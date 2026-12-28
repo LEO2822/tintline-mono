@@ -1,13 +1,16 @@
+import io
 import tempfile
 import unittest
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 
 from build import build
 from tests.shaping import Shape
-from tintline.base import FAMILY, SOURCE, STYLES, WEB_CUTS
+from tintline.base import FAMILY, SOURCE, STYLES, VARIABLE_FAMILY, WEB_CUTS
 from tintline.color import FOREGROUND
+from tintline.variable import NAMES
 
 
 class FamilyTest(unittest.TestCase):
@@ -34,8 +37,63 @@ class FamilyTest(unittest.TestCase):
                     self.assertEqual(font["post"].isFixedPitch, 1)
                     self.assertIn("Open Font License", font["name"].getDebugName(13))
                     self.assertIn("GPOS", font)
-                    for glyph in font.getBestCmap().values():
+                    for glyph in font.getGlyphOrder():
                         self.assertIn(font["hmtx"][glyph][0], (0, 600))
+
+    def test_variable_names_and_instances(self):
+        with TTFont(self.root / "TintlineMono-Variable.ttf") as font:
+            self.assertEqual(font["name"].getDebugName(1), VARIABLE_FAMILY)
+            self.assertTrue("STAT" in font and "gvar" in font)
+            (axis,) = font["fvar"].axes
+            self.assertEqual(
+                (axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue),
+                ("wght", 100, 400, 900),
+            )
+            labels = {
+                i.coordinates["wght"]: font["name"].getDebugName(i.subfamilyNameID)
+                for i in font["fvar"].instances
+            }
+            self.assertEqual(labels, NAMES)
+            shape = Shape(font)
+            sample = "const bold = weight(900); // display"
+            colors = shape.colors(sample)
+            for w in [*NAMES, 545, 792]:
+                shape.font.set_variations({"wght": w})
+                self.assertEqual(shape.colors(sample), colors)
+                run = shape.run(sample)
+                self.assertTrue(all(p.x_advance == 600 for p in run.glyph_positions))
+
+    def test_static_and_variable_outlines_agree(self):
+        def outline(f, ch):
+            table = f["glyf"]
+            coordinates, ends, flags = table[f.getBestCmap()[ord(ch)]].getCoordinates(
+                table
+            )
+            # Static instancing may add the OVERLAP_SIMPLE flag. Only the
+            # on-curve bit changes how a point contributes to the path.
+            return coordinates, ends, [flag & 1 for flag in flags]
+
+        with TTFont(self.root / "TintlineMono-Variable.woff2") as font:
+            for weight, style in STYLES.items():
+                instance = instantiateVariableFont(font, {"wght": weight})
+                grid = io.BytesIO()
+                instance.flavor = None
+                instance.save(grid)
+                with (
+                    TTFont(self.root / f"TintlineMono-{style}.ttf") as static,
+                    TTFont(grid) as compiled,
+                ):
+                    for ch in map(chr, static.getBestCmap()):
+                        self.assertEqual(
+                            outline(compiled, ch), outline(static, ch), (weight, ch)
+                        )
+                    self.assertEqual(instance["hmtx"][".notdef"][0], 600)
+            widths = []
+            for weight in (100, 400, 700, 900):
+                inst = instantiateVariableFont(font, {"wght": weight})
+                cap_i = inst["glyf"][inst.getBestCmap()[ord("I")]]
+                widths.append(cap_i.coordinates[8][0] - cap_i.coordinates[2][0])
+            self.assertEqual(widths, [32, 86, 140, 180])
 
     def test_distinct_ambiguous_forms(self):
         for style in STYLES.values():
@@ -61,7 +119,7 @@ class FamilyTest(unittest.TestCase):
         with TTFont(self.root / "TintlineMono-Regular.ttf") as font:
             reference = Shape(font)
             full = set(font.getBestCmap())
-        for style in [*STYLES.values(), *WEB_CUTS]:
+        for style in [*STYLES.values(), *WEB_CUTS, "Variable"]:
             with (
                 self.subTest(style=style),
                 TTFont(self.root / f"TintlineMono-{style}.woff2") as font,
@@ -104,6 +162,8 @@ class FamilyTest(unittest.TestCase):
                 budget = 18_000
             elif "Latin" in path.name:
                 budget = 28_000
+            elif "Variable" in path.name:
+                budget = 350_000 if path.suffix == ".ttf" else 85_000
             self.assertLess(path.stat().st_size, budget, path.name)
 
     def test_palette_contrast(self):

@@ -22,9 +22,11 @@ For a bundled site, import `tintline-mono/tintline.css` from the installed packa
 | --- | --- |
 | TintlineMono-Regular.woff2 | Default web font with the full character set |
 | TintlineMono-Bold.woff2 | Bold text at weight 700 |
+| TintlineMono-Variable.woff2 | One file for every weight from 100 to 900 |
 | TintlineMono-Latin.woff2 | Smaller Regular with Latin-1, selected marks and punctuation |
 | TintlineMono-ASCII.woff2 | Printable ASCII only, for tightly controlled samples |
 | TintlineMono-Regular.ttf and TintlineMono-Bold.ttf | Desktop installation |
+| TintlineMono-Variable.ttf | Desktop apps with variable weight controls |
 
 The stylesheet requests a weight only when used. To use a smaller cut, replace the Regular URL in the stylesheet. Choose a single cut per block. Mixing fonts can interrupt a string or comment. Avoid tools that remove layout or color tables.
 
@@ -65,8 +67,8 @@ For the last setting, mark each continuation line separately in preformatted tex
 
 ## On the desktop
 
-1. Open the two TTF files and use your system font installer.
-2. Select **Tintline Mono** in your app.
+1. Install the Regular and Bold TTF files, or install the Variable TTF for continuous weight control.
+2. Select **Tintline Mono** or **Tintline Mono Variable** in your app.
 3. Enable contextual alternates (`calt`) if your app offers that setting.
 
 Apps need OpenType color layers and contextual alternates to show the colors. Other apps can display the same outlines in one color. Editors often apply their own syntax colors or split the text. Test a plain text field first.

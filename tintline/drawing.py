@@ -18,11 +18,15 @@ def _contour(pen, path, reflect=False):
     pen.closePath()
 
 
-def redraw(font: TTFont, weight: int) -> None:
+def redraw(font: TTFont, weight: int) -> list[str]:
     cmap, glyf = font.getBestCmap(), font["glyf"]
-    bold = weight == 700
-    stem, bar = (140, 118) if bold else (86, 78)
-    cut = 38 if bold else 30
+    names = []
+    stem, bar, cut, d, height = {
+        100: (32, 30, 18, 40, 524),
+        400: (86, 78, 30, 62, 530),
+        700: (140, 118, 38, 77, 536),
+        900: (180, 158, 46, 90, 540),
+    }[weight]
 
     def replace(char, *paths, reflect=False):
         if ord(char) not in cmap:
@@ -31,6 +35,7 @@ def redraw(font: TTFont, weight: int) -> None:
         for path in paths:
             _contour(ReverseContourPen(pen) if reflect else pen, path, reflect)
         name = cmap[ord(char)]
+        names.append(name)
         glyph = glyf[name] = pen.glyph()
         glyph.recalcBounds(glyf)
         font["hmtx"][name] = (600, glyph.xMin)
@@ -39,12 +44,12 @@ def redraw(font: TTFont, weight: int) -> None:
         a, b, h = x - half, x + half, y + 2 * half
         return [(a + cut, y), (a, y + cut), (a, h), (b - cut, h), (b, h - cut), (b, y)]
 
-    d = 77 if bold else 62
     replace(".", dot(300, 0, d))
+    tail = {100: 38, 400: 72, 700: 72, 900: 86}[weight]
     replace(
         ",",
         [
-            (216, -152),
+            (288 - tail, -152),
             (288, 0),
             (300 - d, 0),
             (300 - d, 2 * d),
@@ -54,20 +59,21 @@ def redraw(font: TTFont, weight: int) -> None:
             (288, -152),
         ],
     )
+    tip = {100: 12, 400: 35, 700: 41, 900: 58}[weight]
     replace(
         "!",
         [
             (300 - stem // 2, 710),
             (300 + stem // 2, 710),
-            (322 + bar // 6, 224),
-            (278 - bar // 6, 224),
+            (300 + tip, 224),
+            (300 - tip, 224),
         ],
         dot(300, 0, d),
     )
     replace("_", [(20, -90), (20, bar - 90), (580, bar - 90), (580, -90)])
 
     # A vertical capsule and a short inset slash leave the counter open at small sizes.
-    x = 44 if bold else 52
+    x = {100: 66, 400: 52, 700: 44, 900: 34}[weight]
     z, top, low = x + stem, 724 - bar, bar - 14
     outer = [
         (300, -14),
@@ -87,16 +93,17 @@ def redraw(font: TTFont, weight: int) -> None:
         (z, 282),
         (z, low, 300, low),
     ]
-    h = 54 if bold else 41
+    h = {100: 18, 400: 41, 700: 54, 900: 48}[weight]
+    lean = 20 if weight == 900 else 32
     replace(
         "0",
         outer,
         inner,
         [
-            (300 - h - 32, 285),
-            (300 - h + 32, 425),
-            (300 + h + 32, 425),
-            (300 + h - 32, 285),
+            (300 - h - lean, 285),
+            (300 - h + lean, 425),
+            (300 + h + lean, 425),
+            (300 + h - lean, 285),
         ],
     )
 
@@ -153,7 +160,6 @@ def redraw(font: TTFont, weight: int) -> None:
         ],
     )
     a, b = 326 - stem // 2, 326 + stem // 2
-    height = 536 if bold else 530
     shoulder = [
         (94, 0),
         (94, bar),
@@ -186,7 +192,7 @@ def redraw(font: TTFont, weight: int) -> None:
     replace("ȷ", hook)
     replace("j", hook, dot(387, 602, d - 5))
 
-    x = 112 if bold else 132
+    x = {100: 158, 400: 132, 700: 112, 900: 96}[weight]
     y = x + stem
     bracket = [
         (466, -110),
@@ -203,9 +209,10 @@ def redraw(font: TTFont, weight: int) -> None:
     for char in "[]":
         replace(char, bracket, reflect=char == "]")
     # Symmetric waist with a short, flat tip for punctuation-heavy expressions.
-    x = 212 if bold else 238
+    x = {100: 264, 400: 238, 700: 212, 900: 198}[weight]
     y = x + stem
     half = bar // 2
+    bevel = {100: 76, 400: 46, 700: 46, 900: 32}[weight]
     brace = [
         (507, -112),
         (x + 94, -112),
@@ -218,13 +225,13 @@ def redraw(font: TTFont, weight: int) -> None:
         (x + 94, 750),
         (507, 750),
         (507, 750 - bar),
-        (y + 46, 750 - bar),
-        (y, 704 - bar),
+        (y + bevel, 750 - bar),
+        (y, 750 - bar - bevel),
         (y, 477),
         (y, 351, y - 103, 319),
         (y, 287, y, 161),
-        (y, bar - 66),
-        (y + 46, bar - 112),
+        (y, bar - 112 + bevel),
+        (y + bevel, bar - 112),
         (507, bar - 112),
     ]
     for char in "{}":
@@ -235,3 +242,4 @@ def redraw(font: TTFont, weight: int) -> None:
         if glyph.isComposite():
             glyph.recalcBounds(glyf)
             font["hmtx"][name] = (font["hmtx"][name][0], glyph.xMin)
+    return names

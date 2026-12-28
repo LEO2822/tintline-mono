@@ -8,15 +8,19 @@ from fontTools.ttLib.woff2 import WOFF2FlavorData
 from tintline.base import ROOT, STYLES, WEB_CUTS, make_base
 from tintline.drawing import redraw
 from tintline.lexer import highlight
+from tintline.variable import make_variable
 
 
 def build(output: Path) -> None:
     output.mkdir(exist_ok=True, parents=True)
-    for style in [*STYLES.values(), *WEB_CUTS]:
-        weight = 700 if style == "Bold" else 400
+    for style in [*STYLES.values(), *WEB_CUTS, "Variable"]:
         cut = style if style in WEB_CUTS else None
-        font = make_base(weight, cut)
-        redraw(font, weight)
+        if style == "Variable":
+            font = make_variable()
+        else:
+            weight = 700 if style == "Bold" else 400
+            font = make_base(weight, cut)
+            redraw(font, weight)
         highlight(font)
         font["post"].formatType = 3.0
         for fmt in ("woff2",) if cut else ("ttf", "woff2"):
