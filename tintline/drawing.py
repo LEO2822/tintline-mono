@@ -4,6 +4,13 @@ from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
+DIMENSIONS = {
+    100: (32, 30, 18, 40, 524),
+    400: (86, 78, 30, 62, 530),
+    700: (140, 118, 38, 77, 536),
+    900: (180, 158, 46, 90, 540),
+}
+
 
 def _contour(pen, path, reflect=False):
     def point(x, y):
@@ -18,15 +25,54 @@ def _contour(pen, path, reflect=False):
     pen.closePath()
 
 
+def extra_drawings(weight):
+    stem, bar, _, _, height = DIMENSIONS[weight]
+    left, right = 300 - stem // 2, 300 + stem // 2
+    long_s = [
+        (left, 0),
+        (left, height - bar),
+        (93, height - bar),
+        (93, height),
+        (left, height),
+        (left, 545),
+        (left, 710, 426, 710),
+        (528, 710),
+        (528, 710 - bar),
+        (432, 710 - bar),
+        (right, 710 - bar, right, 515 - bar // 2),
+        (right, 0),
+    ]
+
+    def ezh(top):
+        return [
+            (68, top),
+            (524, top),
+            (524, top - bar),
+            (272 + stem * 5 // 9, top - 260),
+            (549, top - 265, 549, top - 483),
+            (549, top - 724, 290, top - 724),
+            (62, top - 724, 44, top - 517),
+            (44 + stem, top - 517),
+            (60 + stem, top - 724 + bar, 290, top - 724 + bar),
+            (549 - stem, top - 724 + bar, 549 - stem, top - 482),
+            (549 - stem, top - 260 - bar, 272, top - 260 - bar),
+            (165, top - 260 - bar),
+            (165, top - 260),
+            (272 - stem * 5 // 9, top - 260),
+            (524 - stem * 3 // 2, top - bar),
+            (68, top - bar),
+        ]
+
+    for char, path in [("ſ", long_s), ("Ʒ", ezh(710)), ("ʒ", ezh(height))]:
+        pen = TTGlyphPen(None)
+        _contour(pen, path)
+        yield char, pen.glyph()
+
+
 def redraw(font: TTFont, weight: int) -> list[str]:
     cmap, glyf = font.getBestCmap(), font["glyf"]
     names = []
-    stem, bar, cut, d, height = {
-        100: (32, 30, 18, 40, 524),
-        400: (86, 78, 30, 62, 530),
-        700: (140, 118, 38, 77, 536),
-        900: (180, 158, 46, 90, 540),
-    }[weight]
+    stem, bar, cut, d, height = DIMENSIONS[weight]
 
     def replace(char, *paths, reflect=False):
         if ord(char) not in cmap:

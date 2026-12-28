@@ -47,7 +47,7 @@ class ContextTest(ShapingTest):
 
     def test_full_alphabet_preserves_string_state(self):
         self.expect((S, '"L’été, déjà vu! λ • Путь → ₹ ồ"'), (None, " + x"))
-        letters = "ĔĕĬĭĸŎŏǓǔǾǿȞȟʻ"
+        letters = "ĔĕĬĭĲĳĸĿŀŉŎŏſƷǓǔǮǯǾǿȞȟʒʻ"
         self.expect((S, f'"{letters}"'), (None, " "), (C, f"// {letters}"))
 
     def test_decomposed_accents_do_not_shift_when_colored(self):

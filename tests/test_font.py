@@ -23,6 +23,8 @@ from tintline.base import (
 from tintline.color import FOREGROUND
 from tintline.variable import NAMES
 
+EXTENDED = "ĔĕĬĭĲĳĸĿŀŉŎŏſƷǓǔǮǯǾǿȞȟʒʻ"
+
 
 class FamilyTest(unittest.TestCase):
     @classmethod
@@ -60,8 +62,11 @@ class FamilyTest(unittest.TestCase):
                     self.subTest(style=style, format=suffix),
                     TTFont(self.root / f"TintlineMono-{style}.{suffix}") as font,
                 ):
-                    extras = set(map(ord, "ĔĕĬĭĸŎŏǓǔǾǿȞȟʻ"))
+                    extras = set(map(ord, EXTENDED))
                     self.assertEqual(font.getBestCmap().keys(), cmap.keys() | extras)
+                    self.assertTrue(
+                        set(range(0x100, 0x180)) <= font.getBestCmap().keys()
+                    )
                     self.assertEqual(font["name"].getDebugName(1), FAMILY)
                     self.assertEqual(font["name"].getDebugName(2), style)
                     self.assertEqual(font["OS/2"].usWeightClass, weight)
@@ -75,7 +80,7 @@ class FamilyTest(unittest.TestCase):
         for style in ["Regular", "Bold", "Variable"]:
             with TTFont(self.root / f"TintlineMono-{style}.ttf") as font:
                 shape = Shape(font)
-                for char in "ĔĕĬĭŎŏǓǔǾǿȞȟĸʻ":
+                for char in EXTENDED:
                     target = font.getGlyphID(font.getBestCmap()[ord(char)])
                     for text in [char, normalize("NFD", char)]:
                         run = shape.run(text)
@@ -212,6 +217,14 @@ class FamilyTest(unittest.TestCase):
                 inst = instantiateVariableFont(font, {"wght": weight})
                 cap_i = inst["glyf"][inst.getBestCmap()[ord("I")]]
                 widths.append(cap_i.coordinates[8][0] - cap_i.coordinates[2][0])
+                for char in EXTENDED:
+                    letter = inst["glyf"][inst.getBestCmap()[ord(char)]]
+                    self.assertTrue(
+                        0 <= letter.xMin < letter.xMax <= 600, (weight, char)
+                    )
+                    self.assertTrue(
+                        -295 <= letter.yMin < letter.yMax <= 1005, (weight, char)
+                    )
             self.assertEqual(widths, [32, 86, 140, 180])
 
     def test_distinct_ambiguous_forms(self):

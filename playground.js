@@ -421,7 +421,7 @@ const proofWeight = document.getElementById("proof-weight");
 const sets = document.querySelectorAll("[data-set]");
 const samples = {
   latin: "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 &@#$%/?!*+-_=()<>",
-  accents: "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÜ\nàáâãäåæçèéêëìíîïñòóôõöøùúü\nŁł Ïï İı Ğğ Œœ Šš Ÿÿ Žž ß",
+  accents: "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÜ\nàáâãäåæçèéêëìíîïñòóôõöøùúü\nŁł Ĳĳ Ŀŀ Ĕĕ Ŏŏ Ǯǯ Ǿǿ Ȟȟ ß",
   cyrillic: "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧ\nабвгдеёжзийклмнопрстуфхцч\nШш Щщ Ъъ Ыы Ьь Ээ Юю Яя Її",
   symbols: "←↑→↓↔↕↖↗↘↙↩↪↰↱↳↴↵⇤⇥⇧\n∂∆∏∑−√∞∫≈≠≤≥ ⅓⅔⅕⅛⅜⅝⅞\n₹€$£¥₽₱₪₴ ©®™ № ⌦⌧⌫⏎",
   boxes: "┌─────┬─────┬─────┬─────┐\n│ ░░░ │ ▒▒▒ │ ▓▓▓ │ ███ │\n└─────┴─────┴─────┴─────┘",

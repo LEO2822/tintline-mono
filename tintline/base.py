@@ -96,7 +96,7 @@ def _top_anchors(font: TTFont) -> None:
             continue
         if name in anchors or not chr(cp).isalpha():
             continue
-        if not (0x400 <= cp <= 0x52F or chr(cp) == "ĸ"):
+        if not (0x400 <= cp <= 0x52F or chr(cp) in "ĸĲĳĿŀŉſƷʒ"):
             continue
         # Reuse a centered anchor that follows the weight axis. The
         # upturn of Ґ rises beyond the ordinary capital height.
@@ -131,7 +131,7 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     cut.populate(unicodes=WEB_CUTS[coverage] if coverage else font.getBestCmap())
     cut.subset(font)
     if not coverage:
-        extend(font)
+        extend(font, weight or 400)
     if coverage != "ASCII":
         _top_anchors(font)
     # Windows 10 color fonts require a blank GID 1. Group the zero-width

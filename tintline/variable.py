@@ -6,7 +6,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 from tintline.base import VARIABLE_FAMILY, make_base
-from tintline.drawing import redraw
+from tintline.drawing import extra_drawings, redraw
 
 NAMES = {
     100: "Thin",
@@ -50,9 +50,13 @@ def make_variable() -> TTFont:
     del font["HVAR"]
 
     masters = {}
+    cmap = font.getBestCmap()
     for weight in [*SUPPORTS, 400]:
         names = redraw(font, weight)
         masters[weight] = {name: font["glyf"][name] for name in names}
+        masters[weight].update(
+            (cmap[ord(char)], glyph) for char, glyph in extra_drawings(weight)
+        )
     for name, regular in masters[400].items():
         changes = []
         for weight, support in SUPPORTS.items():
