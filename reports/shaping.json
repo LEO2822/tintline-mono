@@ -1,0 +1,206 @@
+{
+  "system": "Darwin",
+  "architecture": "arm64",
+  "harfbuzz": "15.0.0",
+  "python": "3.15.3",
+  "samples": 41,
+  "corpus_sha256": "786a3e2139778b51819f4e49fce6d46d43f509cb831ddf1a86b5afc331451527",
+  "plain": {
+    "family": "Tintline Mono",
+    "glyphs": 5743,
+    "codepoints": 889,
+    "lookups": 46,
+    "ttf": {
+      "bytes": 270760,
+      "sha256": "ecba257ac6e5d95ffd831bafbe7966b604f4c72c7484f8cb1f49bb21b26ac10d"
+    },
+    "woff2": {
+      "bytes": 51228,
+      "sha256": "14f21f43f3210d37e6af33d03ac98e22697bed8287c89e936c4a1769e389645d"
+    },
+    "features": {
+      "calt": false
+    },
+    "timing": {
+      "mixed": {
+        "characters": 1374,
+        "lines": 42,
+        "repeats_per_sample": 230,
+        "median_us": 37.06,
+        "p95_us": 37.88,
+        "median_ns_per_character": 26.97
+      },
+      "long_code": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 356,
+        "median_us": 24.05,
+        "p95_us": 24.74,
+        "median_ns_per_character": 12.03
+      },
+      "long_string": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 337,
+        "median_us": 22.48,
+        "p95_us": 23.57,
+        "median_ns_per_character": 11.24
+      },
+      "plain_identifier": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 285,
+        "median_us": 22.55,
+        "p95_us": 23.45,
+        "median_ns_per_character": 11.27
+      }
+    }
+  },
+  "tintline": {
+    "family": "Tintline Mono",
+    "glyphs": 5743,
+    "codepoints": 889,
+    "lookups": 46,
+    "ttf": {
+      "bytes": 270760,
+      "sha256": "ecba257ac6e5d95ffd831bafbe7966b604f4c72c7484f8cb1f49bb21b26ac10d"
+    },
+    "woff2": {
+      "bytes": 51228,
+      "sha256": "14f21f43f3210d37e6af33d03ac98e22697bed8287c89e936c4a1769e389645d"
+    },
+    "features": {},
+    "timing": {
+      "mixed": {
+        "characters": 1374,
+        "lines": 42,
+        "repeats_per_sample": 34,
+        "median_us": 243.91,
+        "p95_us": 255.01,
+        "median_ns_per_character": 177.52
+      },
+      "long_code": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 24,
+        "median_us": 314.68,
+        "p95_us": 345.39,
+        "median_ns_per_character": 157.34
+      },
+      "long_string": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 34,
+        "median_us": 251.25,
+        "p95_us": 254.81,
+        "median_ns_per_character": 125.63
+      },
+      "plain_identifier": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 29,
+        "median_us": 283.35,
+        "p95_us": 295.99,
+        "median_ns_per_character": 141.67
+      }
+    }
+  },
+  "variable": {
+    "family": "Tintline Mono VF",
+    "glyphs": 5743,
+    "codepoints": 889,
+    "lookups": 46,
+    "ttf": {
+      "bytes": 373556,
+      "sha256": "56974e73b1b65665bd204d4ba933db2ecbb79bab5cd0f965cfe10112c6cc689b"
+    },
+    "woff2": {
+      "bytes": 84076,
+      "sha256": "382118ffe318988f0f174e5f58ba0298a0713c31c9534127e008a03ea636c56a"
+    },
+    "features": {},
+    "timing": {
+      "mixed": {
+        "characters": 1374,
+        "lines": 42,
+        "repeats_per_sample": 31,
+        "median_us": 240.57,
+        "p95_us": 245.41,
+        "median_ns_per_character": 175.09
+      },
+      "long_code": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 25,
+        "median_us": 321.02,
+        "p95_us": 324.64,
+        "median_ns_per_character": 160.51
+      },
+      "long_string": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 32,
+        "median_us": 256.36,
+        "p95_us": 264.04,
+        "median_ns_per_character": 128.18
+      },
+      "plain_identifier": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 28,
+        "median_us": 283.48,
+        "p95_us": 293.79,
+        "median_ns_per_character": 141.74
+      }
+    }
+  },
+  "reference": {
+    "family": "Geist Mono Highlight",
+    "glyphs": 49563,
+    "codepoints": 892,
+    "lookups": 3603,
+    "ttf": {
+      "bytes": 6601704,
+      "sha256": "c615ddc52e1d5af6b2e8cb4e6f984ab309ddbe6cd4e98615c227da8a53e84ab8"
+    },
+    "woff2": {
+      "bytes": 857216,
+      "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4"
+    },
+    "features": {},
+    "timing": {
+      "mixed": {
+        "characters": 1374,
+        "lines": 42,
+        "repeats_per_sample": 1,
+        "median_us": 34546.42,
+        "p95_us": 36418.21,
+        "median_ns_per_character": 25142.95
+      },
+      "long_code": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 1,
+        "median_us": 49969.0,
+        "p95_us": 50983.0,
+        "median_ns_per_character": 24984.5
+      },
+      "long_string": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 1,
+        "median_us": 9768.21,
+        "p95_us": 9929.46,
+        "median_ns_per_character": 4884.1
+      },
+      "plain_identifier": {
+        "characters": 2000,
+        "lines": 1,
+        "repeats_per_sample": 1,
+        "median_us": 9403.42,
+        "p95_us": 10904.96,
+        "median_ns_per_character": 4701.71
+      }
+    }
+  }
+}
