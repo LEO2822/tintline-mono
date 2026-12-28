@@ -47,7 +47,10 @@ export function background(repaint, signal, queue = idle, now = () => performanc
       if (current !== scan) return;
       cancel = null;
       const until = now() + 4;
-      scan.advance(text.length, () => now() >= until || deadline?.timeRemaining() < 1);
+      scan.advance(
+        text.length,
+        () => now() >= until || (!deadline?.didTimeout && deadline?.timeRemaining() < 1),
+      );
       if (scan.count > 25000) {
         doc.disabled = true;
         repaint();

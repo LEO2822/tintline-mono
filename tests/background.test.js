@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { background } from "../web/background.js";
 import { model, visible } from "../web/view.js";
 
-function field() {
+function field(tick = 5) {
   const events = new AbortController();
   const queue = new Set();
   let draws = 0;
@@ -15,17 +15,17 @@ function field() {
       return () => queue.delete(step);
     },
     () => {
-      now += 5;
+      now += tick;
       return now;
     },
   );
-  const drain = () => {
+  const drain = (didTimeout = false) => {
     let steps = 0;
     while (queue.size) {
       expect(queue.size).toBe(1);
       const step = queue.values().next().value;
       queue.delete(step);
-      step({ timeRemaining: () => 0 });
+      step({ didTimeout, timeRemaining: () => 0 });
       if (++steps > 400) throw new Error("No progress");
     }
     return steps;
@@ -34,6 +34,15 @@ function field() {
 }
 
 const text = `${"x = 3 / 2;\n".repeat(9000)}/*\nline\n*/\n`;
+
+test("a busy page still gives a timed-out callback its bounded time slice", () => {
+  const busy = field(0.5);
+  const idle = field(0.5);
+  for (const control of [busy, idle]) control.build(text, "javascript");
+  const steps = busy.drain(true);
+  expect(steps).toBeGreaterThan(1);
+  expect(steps).toBeLessThan(idle.drain() / 4);
+});
 
 test("show native text until the requested rows are ready", () => {
   const control = field();
