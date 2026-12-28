@@ -76,6 +76,9 @@ KEY FOREIGN REFERENCES UNIQUE DEFAULT CHECK CONSTRAINT RETURNING OVER PARTITION 
 BEGIN COMMIT ROLLBACK EXPLAIN ANALYZE WITHIN FETCH FIRST ONLY DO CONFLICT CASCADE
 INTEGER VARCHAR TEXT NUMERIC TIMESTAMP BOOLEAN CAST
 """
+SQL_ONLY = """
+INT BIGINT DATE RETURNS FUNCTION LANGUAGE INTERVAL NULLS SMALLINT DECIMAL FLOAT CHAR TIME LAST
+"""
 LEXICON = {
     "Key": STRONG + SQL,
     "Maybe": CONDITIONAL,
@@ -128,6 +131,10 @@ def boundaries(rules: Rules):
 
 
 def keywords(rules: Rules):
+    # Repeated dots introduce a range or spread. Only a single dot should
+    # block a match as property access. The reverse scan handles any length.
+    rules.variants("Range", None, ".")
+    rules.stage("rsub period period' by period.Range;")
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
     rules.variants("Call", Role.CALL, IDENT)
     rules.variants("Hint", None, ascii_letters + digits + "_$ .,:!+-*/%&|~?")
@@ -145,7 +152,7 @@ def keywords(rules: Rules):
             tag, role, sorted(set("".join(text.split()))), word_ends=tag != "Type"
         )
     go = dict.fromkeys(("range", "map"), "Key")
-    sql = dict.fromkeys(SQL.split(), "Key")
+    sql = dict.fromkeys((SQL + SQL_ONLY).split(), "Key")
     sql.update(dict.fromkeys(("NULL", "TRUE", "FALSE"), "Value"))
     rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
     rules.scan("PythonWords", allow_words(rules, words, PYTHON.split()), "ss01")
@@ -171,7 +178,7 @@ def keywords(rules: Rules):
     rules.stage("sub @vCall by @srcCall;", "ss03")
     rules.scan("Words", word_rules(rules, words))
     rules.scan("GoWords", word_rules(rules, go), "ss13")
-    rules.stage("sub @vCall by @srcCall;")
+    rules.stage("sub @vCall by @srcCall; sub period.Range by period;")
     # A known language can recognize short statements without a punctuation hint.
     for tag in ("ss01", *DICTIONARIES):
         rules.stage("sub @vHint by @srcHint;", tag)
@@ -210,7 +217,9 @@ def word_rules(rules, words, fold=False):
     initials = "letters" if fold else "initials"
     guard = "@word period @vJoin" if fold else "@word period @vJoin @vHint"
     body = [f"ignore sub [{guard}] @{initials}';", "subtable;"]
-    for word in sorted(words, key=lambda w: (len(w), w)):
+    # The end marker makes the rules disjoint. Group matching substitutions
+    # together so the web font compressor can reuse them.
+    for word in sorted(words, key=lambda w: ("" if fold else words[w], len(w), w)):
         seq = []
         for i, c in enumerate(word):
             end = ".Call" if i == len(word) - 1 else ""

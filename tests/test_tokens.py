@@ -3,7 +3,7 @@ from pathlib import Path
 from tests.shaping import ShapingTest
 from tintline.color import Role
 from tintline.vocabulary import DICTIONARIES
-from tintline.words import LEXICON, PYTHON, SQL
+from tintline.words import LEXICON, PYTHON, SQL, SQL_ONLY
 
 K, S, C, N, F, T, V = Role
 P = None
@@ -45,6 +45,15 @@ class TokenTest(ShapingTest):
             (V, "true"),
             (P, ");"),
         )
+
+    def test_ranges_and_spread_do_not_hide_keywords(self):
+        js = {"ss02": True, "ss09": True}
+        self.expect((P, "[..."), (K, "new"), (P, " "), (T, "Set"), (P, "(a)]"), **js)
+        self.expect((P, "..."), (K, "await"), (P, " "), (F, "load"), (P, "()"), **js)
+        self.expect((P, "obj.new obj.await obj.Set obj?.return"), **js)
+        self.expect((P, "...struct"), **js)
+        self.expect((N, "0"), (P, ".."), (K, "match"), ss02=True, ss05=True)
+        self.expect((N, "1"), (P, ".."), (N, "10"), (P, " ..."), (N, "42"))
 
     def test_rust(self):
         self.expect(
@@ -101,7 +110,7 @@ class TokenTest(ShapingTest):
         )
 
     def test_sql_mode_preserves_case_and_token_boundaries(self):
-        for word in SQL.split():
+        for word in (SQL + SQL_ONLY).split():
             for form in (word.lower(), word.title()):
                 with self.subTest(token=form):
                     self.expect((K, form), ss03=True)
