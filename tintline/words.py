@@ -10,13 +10,39 @@ interface let return static switch throw typeof var void declare keyof namespace
 struct typedef extern goto sizeof unsigned constexpr noexcept typename alignas alignof
 consteval co_await co_return co_yield static_cast dynamic_cast reinterpret_cast const_cast
 synchronized transient strictfp def elif lambda nonlocal del fn mut impl pub mod dyn
-macro_rules defer func chan fallthrough select typealias val lateinit elsif attr_reader
+macro_rules defer func chan fallthrough select typealias val lateinit elsif attr_reader from package
 attr_accessor esac foreach
 """
+LEADING = frozenset(
+    [
+        "async",
+        "await",
+        "catch",
+        "enum",
+        "export",
+        "extends",
+        "from",
+        "function",
+        "implements",
+        "import",
+        "let",
+        "namespace",
+        "package",
+        "return",
+        "select",
+        "static",
+        "struct",
+        "switch",
+        "throw",
+        "unsigned",
+        "void",
+        "defer",
+    ]
+)
 CONDITIONAL = """
-as and or not is in of out from into by on with when if for while type class
+as and or not is in of out into by on with when if for while type class
 distinct join having insert union
-break case continue default delete do else finally new package private protected public
+break case continue default delete do else finally new private protected public
 super this try yield abstract infer satisfies inline volatile signed explicit virtual
 friend override template using operator throws final native except exec pass raise assert
 global crate match trait unsafe ref self use loop move where go protocol extension
@@ -129,6 +155,11 @@ def word_rules(rules, words, fold=False):
         paint = " ".join(f"{g}' lookup to{words[word]}" for g in seq)
         # A label or object key may have the same spelling as a reserved word.
         body.append(f"ignore sub {guard} [@word colon @vJoin];")
+        # After another plain word, defer common verbs to the evidence pass.
+        # A statement can still start with "return name" or "from x import y".
+        if word in LEADING:
+            tentative = " ".join(f"{g}' lookup toMaybe" for g in seq)
+            body.append(f"sub [@word @vMaybe @vPossibleType] space {tentative};")
         body.append(f"sub {paint};")
     return "\n".join(body)
 

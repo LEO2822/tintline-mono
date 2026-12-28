@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from tests.shaping import ShapingTest
 from tintline.color import Role
 from tintline.words import LEXICON, SQL
@@ -173,6 +175,23 @@ class TokenTest(ShapingTest):
             "The bus will stop here if you ask for it.",
         ]:
             self.expect((P, sentence))
+
+    def test_ambiguous_statements_keep_code_evidence(self):
+        self.expect((K, "return"), (P, " users"))
+        self.expect((K, "package"), (P, " main"))
+        self.expect((K, "from"), (P, " x.y "), (K, "import"), (P, " name"))
+        self.expect((K, "export default function"), (P, " "), (F, "main"), (P, "() {}"))
+        self.expect((P, "Please return the package by Friday."))
+        self.expect((P, "Both import and export are affected."))
+
+    def test_prose_false_positive_budget(self):
+        path = Path(__file__).resolve().parents[1] / "checks" / "prose.txt"
+        matches = [
+            line
+            for line in path.read_text().splitlines()
+            if any(role in (K, T, V) for role in self.shape.colors(line))
+        ]
+        self.assertLessEqual(len(matches), 2, matches)
 
     def test_prose_numbers_do_not_promote_words(self):
         self.expect((P, "There are "), (N, "3"), (P, " ways to do this in order."))
