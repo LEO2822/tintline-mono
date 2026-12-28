@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-from codeblock import render
+from codeblock import render, standalone
 from tintline.base import ROOT
 from tintline.color import PALETTES, Role
 
@@ -167,9 +167,26 @@ def check_subset(browser, url, cut):
     page.close()
 
 
+def check_portable(browser, url):
+    page = browser.new_page(
+        java_script_enabled=False, offline=True, device_scale_factor=2
+    )
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.goto(url, wait_until="networkidle")
+    assert page.locator("code").text_content() == SAMPLE
+    picture = Image.open(BytesIO(page.locator("code").screenshot())).convert("RGB")
+    for color in PALETTES[2][2].split():
+        assert contains(picture, color), color
+    assert all(address == url or address.startswith("data:") for address in requests)
+    page.close()
+
+
 def main():
     with TemporaryDirectory(dir=ROOT) as temp, sync_playwright() as pw:
         url = fixture(Path(temp))
+        single = Path(temp) / "portable.html"
+        single.write_text(standalone(SAMPLE, "typescript"))
         for cut in ("ASCII", "Latin"):
             Path(temp, f"{cut}.html").write_text(
                 '<!doctype html><meta charset=utf-8><link rel="stylesheet" href="tintline.css">'
@@ -179,6 +196,7 @@ def main():
             browser = engine.launch()
             try:
                 check(browser, url)
+                check_portable(browser, single.as_uri())
                 for cut in ("ASCII", "Latin"):
                     check_subset(browser, Path(temp, f"{cut}.html").as_uri(), cut)
                 print(engine.name, browser.version, "passed")

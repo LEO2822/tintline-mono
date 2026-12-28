@@ -1,7 +1,10 @@
+import base64
+import re
 import unittest
 from html.parser import HTMLParser
+from pathlib import Path
 
-from codeblock import regions, render
+from codeblock import regions, render, standalone
 
 
 class Inspect(HTMLParser):
@@ -20,6 +23,25 @@ class Inspect(HTMLParser):
 
 
 class BlockTest(unittest.TestCase):
+    def test_portable_pages_embed_one_matching_font_and_its_license(self):
+        root = Path(__file__).resolve().parents[1]
+        for value, face in [("hello", "ASCII"), ("café", "Latin"), ("мир", "Regular")]:
+            text = f'return "{value}</style><script>bad()</script>";'
+            page = standalone(text, "javascript", "auto")
+            (payload,) = re.findall(r'data:font/woff2;base64,([^"]+)', page)
+            self.assertEqual(
+                base64.b64decode(payload, validate=True),
+                (root / "fonts" / f"TintlineMono-{face}.woff2").read_bytes(),
+            )
+            result = Inspect(page)
+            self.assertIn((root / "OFL.txt").read_text(), result.text)
+            self.assertIn(text, result.text)
+            self.assertNotIn("script", result.tags)
+            self.assertNotIn("link", result.tags)
+            self.assertEqual(page.count("url("), 1)
+            if face == "ASCII":
+                self.assertLess(len(page.encode()), 34_000)
+
     def test_custom_delimiters_and_mixed_scripts(self):
         for language, token in [
             ("rust", 'r##"say "hello"# // here\n</span>"##'),

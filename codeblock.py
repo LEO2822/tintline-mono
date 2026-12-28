@@ -1,6 +1,7 @@
 """Render plain HTML with hints for tokens that can cross shaping boundaries."""
 
 import argparse
+import base64
 import re
 import sys
 from html import escape
@@ -134,6 +135,48 @@ def render(source, language, palette="ink"):
     return "".join(output)
 
 
+def embedded_css(text):
+    root = Path(__file__).resolve().parent
+    if text.isascii():
+        face = "ASCII"
+    elif all(ord(ch) <= 255 for ch in text):
+        face = "Latin"
+    else:
+        face = "Regular"
+    binary = (root / "fonts" / f"TintlineMono-{face}.woff2").read_bytes()
+    data = base64.b64encode(binary).decode("ascii")
+    css = (root / "tintline.css").read_text(encoding="utf-8")
+    common = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", css)
+    return (
+        '@font-face{font-family:"Tintline Mono";'
+        f'src:url("data:font/woff2;base64,{data}") format("woff2")}}\n{common}'
+    )
+
+
+def standalone(source, language, palette="ink"):
+    block = render(source, language, palette)
+    license_text = Path(__file__).with_name("OFL.txt").read_text(encoding="utf-8")
+    return f"""<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code sample · Tintline Mono</title>
+<style>
+{embedded_css(source)}
+:root {{ color-scheme: light dark; font: 100%/1.6 system-ui, sans-serif; }}
+body {{ max-width: 58rem; margin: 5vw auto; padding: 0 4vw; }}
+pre.tintline {{ font-size: 1rem; overflow: auto; padding: 1.3em; border-radius: .55em; tab-size: 4; }}
+details {{ font-size: .8rem; }}
+summary {{ cursor: pointer; }}
+details pre {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
+</style>
+<main>
+{block}
+<details><summary>Tintline Mono · Font license</summary><pre>{escape(license_text)}</pre></details>
+</main>
+</html>"""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -144,11 +187,17 @@ def main():
     )
     parser.add_argument("--language", "-l", choices=PROFILES, required=True)
     parser.add_argument("--palette", choices=PALETTES, default="ink")
+    parser.add_argument(
+        "--standalone",
+        action="store_true",
+        help="Include the stylesheet, one embedded web font and its license.",
+    )
     args = parser.parse_args()
     source = (
         args.source.read_text(encoding="utf-8") if args.source else sys.stdin.read()
     )
-    print(render(source, args.language, args.palette))
+    export = standalone if args.standalone else render
+    print(export(source, args.language, args.palette))
 
 
 if __name__ == "__main__":

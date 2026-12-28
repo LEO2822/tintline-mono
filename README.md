@@ -20,6 +20,12 @@ For a bundled website, import `tintline-mono/tintline.css` from the installed pa
 
 On the desktop, install the Regular and Bold TTF files or the Variable TTF. Select **Tintline Mono** or **Tintline Mono VF**. Enable contextual alternates if the app provides that option.
 
+To share a portable code example, run the following from the font folder. The resulting HTML includes one embedded font, the stylesheet and the license.
+
+```sh
+uv run codeblock.py --standalone --language python --palette auto example.py > sample.html
+```
+
 ## What ships
 
 | Files | Use |

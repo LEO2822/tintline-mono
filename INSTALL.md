@@ -111,6 +111,14 @@ uv run codeblock.py --language python --palette ink example.py > example-fragmen
 
 Include the fragment in a page with `tintline.css`. The tool escapes HTML and marks strings and comments that contain tabs, line breaks or non-ASCII characters. The font handles the remaining text. There is no client script.
 
+To share a single file, run this from the extracted font folder.
+
+```sh
+uv run codeblock.py --standalone --language python --palette auto example.py > example-offline.html
+```
+
+The resulting page needs no installation or network. It includes the stylesheet, the license and one font. ASCII text gets the ASCII cut. Latin-1 text gets the Latin cut. Other input gets Regular. Characters outside the family still need a local fallback font.
+
 Use `--language` with `python`, `javascript`, `typescript`, `rust`, `go`, `sql`, `c`, `cpp` or `json`. The scanner handles common comments, Python triple quotes, JavaScript template strings, Rust and C++ raw strings, and PostgreSQL dollar quotes. It also marks nested Rust and SQL comments. Complex interpolation, custom delimiters and regular expressions can confuse it. Use a parser if you need exact results.
 
 You can also add the spans directly inside a `tintline` element.
