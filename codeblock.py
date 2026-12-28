@@ -24,9 +24,10 @@ RAW = {
     "cpp": (re.compile(r'(?<!\w)(?:u8|[uUL])?R"([^\s()\\]{0,16})\('), '){}"'),
     "sql": (re.compile(r"(?<![\w$])(\$(?:[^\W\d]\w*)?\$)"), "{}"),
 }
+CPP_NUMBER = re.compile(r"(?:0[xX][\da-fA-F']+|\d[\d']*)")
 
 
-def _end_string(text, start, quote, language):
+def _end_string(text, start, quote, language, escapes=False):
     multiple = len(quote) == 3 or quote == "`" or language in {"sql", "rust"}
     i = start + len(quote)
     while i < len(text):
@@ -39,12 +40,20 @@ def _end_string(text, start, quote, language):
             break
         if (
             text[i] == "\\"
-            and language != "sql"
+            and (language != "sql" or escapes)
             and not (quote == "`" and language == "go")
         ):
             i += 1
         i += 1
     return min(i, len(text))
+
+
+def _end_line(text, start, splice):
+    end = text.find("\n", start)
+    while splice and end >= 0 and text[start:end].rstrip(" \t").endswith("\\"):
+        start = end + 1
+        end = text.find("\n", start)
+    return len(text) if end < 0 else end
 
 
 def _end_comment(text, start, nested):
@@ -68,6 +77,8 @@ def regions(text, language):
     """Yield the half-open ranges that need explicit string or comment color."""
     line_comment = {"python": "#", "sql": "--", "json": None}.get(language, "//")
     raw, closing = RAW.get(language, (None, None))
+    c_family = language in {"cpp", "c"}
+    script = language in {"javascript", "typescript"}
     quotes = '"' if language == "json" else "\"'"
     if language in {"javascript", "typescript", "go"}:
         quotes += "`"
@@ -75,16 +86,34 @@ def regions(text, language):
     while i < len(text):
         start = i
         force = False
+        # A separator in 1'000 or 0xF'F must not start a character literal.
+        if (
+            c_family
+            and text[i].isdigit()
+            and (not i or not (text[i - 1].isalnum() or text[i - 1] == "_"))
+            and (number := CPP_NUMBER.match(text, i))
+        ):
+            i = number.end()
+            continue
         if raw and (opening := raw.match(text, i)):
             delimiter = closing.format(opening.group(1))
             end = text.find(delimiter, opening.end())
             i = len(text) if end < 0 else end + len(delimiter)
             kind, force = "string", True
         elif line_comment and text.startswith(line_comment, i):
-            i = text.find("\n", i)
-            if i < 0:
-                i = len(text)
+            i = _end_line(text, i, c_family)
             kind = "comment"
+        elif script and i == 0 and text.startswith("#!"):
+            i = _end_line(text, i, False)
+            kind, force = "comment", True
+        elif (
+            language == "sql"
+            and text[i] in "Ee"
+            and text.startswith("'", i + 1)
+            and (not i or not (text[i - 1].isalnum() or text[i - 1] in "_$"))
+        ):
+            i = _end_string(text, i + 1, "'", language, escapes=True)
+            kind, force = "string", True
         elif language not in {"python", "json"} and text.startswith("/*", i):
             nested = language in {"rust", "sql"}
             i = _end_comment(text, i, nested)

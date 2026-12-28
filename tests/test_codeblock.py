@@ -1,4 +1,5 @@
 import base64
+import json
 import re
 import unittest
 from html.parser import HTMLParser
@@ -23,6 +24,23 @@ class Inspect(HTMLParser):
 
 
 class BlockTest(unittest.TestCase):
+    def test_shared_regions(self):
+        fixtures = Path(__file__).with_name("regions.jsonl")
+        for row in fixtures.read_text(encoding="utf-8").splitlines():
+            lang, *parts = json.loads(row)
+            with self.subTest(row=row):
+                text = ""
+                expected = []
+                for part in parts:
+                    if isinstance(part, str):
+                        text += part
+                    else:
+                        ((role, body),) = part.items()
+                        expected.append((len(text), len(text) + len(body), role))
+                        text += body
+                self.assertEqual(list(regions(text, lang)), expected)
+                self.assertEqual(Inspect(render(text, lang)).text, text)
+
     def test_portable_pages_embed_one_matching_font_and_its_license(self):
         root = Path(__file__).resolve().parents[1]
         for value, face in [("hello", "ASCII"), ("café", "Latin"), ("мир", "Regular")]:
