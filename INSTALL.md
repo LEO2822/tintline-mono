@@ -1,6 +1,6 @@
 # Tintline Mono
 
-Tintline Mono is a monospaced font that colors code as you type. Open `example.html` to try it offline.
+Tintline Mono is a monospaced font that colors code as you type. Open `example.html` for the font alone. Open `live.html` for editable multiline examples. Both work offline.
 
 To check the download, save `SHA256SUMS` next to the ZIP. Run `shasum -a 256 -c SHA256SUMS` in that folder. After extraction, run `shasum -a 256 -c FILES.sha256` inside the extracted folder.
 

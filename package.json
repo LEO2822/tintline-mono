@@ -19,7 +19,8 @@
     "OFL.txt",
     "INSTALL.md",
     "codeblock.py",
-    "example.html"
+    "example.html",
+    "live.html"
   ],
   "exports": {
     ".": "./tintline.css",

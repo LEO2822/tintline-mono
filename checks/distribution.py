@@ -128,6 +128,10 @@ def verify() -> None:
     verify_zip(website, read_sources(SITE))
     if (bundle.parent / "TintlineMono-demo.html").read_text() != portable_demo():
         raise ValueError("Stale portable demo")
+    if (bundle.parent / "TintlineMono-live.html").read_text() != portable_demo(
+        live=True
+    ):
+        raise ValueError("Stale portable editor")
     verify_consumer(package, files)
     (dist / "SHA256SUMS").write_bytes(
         checksums({path.name: path.read_bytes() for path in [website, package]})

@@ -78,6 +78,14 @@ class ReleaseTest(unittest.TestCase):
             self.assertNotIn("<link", demo)
             self.assertEqual(demo.count("data:font/woff2;base64,"), 1)
             self.assertLess(len(demo.encode()), 85_000)
+            editor = (output / "TintlineMono-live.html").read_text()
+            self.assertIn("Font license", editor)
+            self.assertIn("<textarea", editor)
+            self.assertNotIn("<link", editor)
+            self.assertNotIn("<script src", editor)
+            self.assertEqual(editor.count("data:font/woff2;base64,"), 1)
+            self.assertEqual(editor.count("<script>"), 2)
+            self.assertLess(len(editor.encode()), 100_000)
             original = bundle.read_bytes()
             release(output)
             self.assertEqual(original, bundle.read_bytes())
@@ -109,7 +117,7 @@ class ReleaseTest(unittest.TestCase):
                         for name in zf.namelist()
                     )
                 )
-                for file in ("index.html", "example.html"):
+                for file in ("index.html", "example.html", "live.html"):
                     text = zf.read(file).decode()
                     for link in re.findall(r'(?:href|src)="([^"]*)"', text):
                         if not link.startswith(("https://", "#")):

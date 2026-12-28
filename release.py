@@ -23,6 +23,7 @@ BUNDLE = [
     "INSTALL.md",
     "OFL.txt",
     "example.html",
+    "live.html",
     "codeblock.py",
 ]
 SITE = [
@@ -34,11 +35,13 @@ SITE = [
     "tintline-live.js",
     "tintline-live.css",
     "example.html",
+    "live.html",
     "tintline.css",
     "OFL.txt",
     "INSTALL.md",
     "downloads/TintlineMono.zip",
     "downloads/TintlineMono-demo.html",
+    "downloads/TintlineMono-live.html",
     "downloads/SHA256SUMS",
 ]
 
@@ -69,14 +72,28 @@ def archive(path: Path, files: dict[str, bytes]):
     print(f"{path.name}: {path.stat().st_size:,} bytes")
 
 
-def portable_demo() -> str:
-    sample = (ROOT / "example.html").read_text()
-    link = '<link rel="stylesheet" href="tintline.css">'
-    if sample.count(link) != 1 or sample.count("</main>") != 1:
-        raise ValueError("Unexpected demo template")
-    # Users can type any supported character into the editable field.
-    html = sample.replace(link, f"<style>{embedded_css('Regular')}</style>")
-    return html.replace("</main>", f"{license_details()}</main>")
+def portable_demo(*, live=False) -> str:
+    html = (ROOT / ("live.html" if live else "example.html")).read_text()
+    replacements = {
+        '<link rel="stylesheet" href="tintline.css">': f"<style>{embedded_css('Regular')}</style>",
+        "</main>": f"{license_details()}</main>",
+    }
+    if live:
+        css = (ROOT / "tintline-live.css").read_text()
+        js = (ROOT / "tintline-live.js").read_text()
+        if "</script" in js.lower() or "</style" in css.lower():
+            raise ValueError("Cannot safely inline editor files")
+        replacements['<link rel="stylesheet" href="tintline-live.css">'] = (
+            f"<style>{css}</style>"
+        )
+        replacements['<script src="tintline-live.js"></script>'] = (
+            f"<script>{js}</script>"
+        )
+    for marker, content in replacements.items():
+        if html.count(marker) != 1:
+            raise ValueError(f"Expected one {marker} in demo")
+        html = html.replace(marker, content)
+    return html
 
 
 def release(output: Path):
@@ -86,6 +103,9 @@ def release(output: Path):
     archive(bundle, contents)
     (output / "SHA256SUMS").write_bytes(checksums({bundle.name: bundle.read_bytes()}))
     (output / "TintlineMono-demo.html").write_text(portable_demo(), encoding="utf-8")
+    (output / "TintlineMono-live.html").write_text(
+        portable_demo(live=True), encoding="utf-8"
+    )
 
 
 def website(output: Path):

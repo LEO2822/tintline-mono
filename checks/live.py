@@ -124,6 +124,7 @@ def main():
             browser = engine.launch()
             try:
                 check_offline(browser, ROOT / "live.html")
+                check_offline(browser, ROOT / "downloads/TintlineMono-live.html")
                 page = browser.new_page(offline=True)
                 errors = []
                 page.on("pageerror", errors.append)
