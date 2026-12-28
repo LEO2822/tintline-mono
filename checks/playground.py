@@ -130,11 +130,20 @@ def check(browser, width, url):
     page.locator("#highlight").uncheck()
     assert code.get_attribute("data-highlight") == "off"
     assert code.input_value() == changed
-    code.fill(("const row = 1;\n" * 2000) + "last")
-    code.evaluate("el=>el.scrollTop=el.scrollHeight")
+    code.evaluate("""el => {
+        el.value = 'row\\n'.repeat(10000) + 'last'
+        el.dispatchEvent(new Event('input'))
+        el.scrollTop = el.scrollHeight
+    }""")
     page.wait_for_function(
-        "document.querySelector('#lines').textContent.includes('2001')"
+        "document.querySelector('#lines').textContent.includes('10001')"
     )
+    assert code.evaluate("""el => {
+        const lines = document.querySelector('#lines')
+        return lines.scrollWidth <= lines.clientWidth + 1 &&
+          lines.textContent.split('\\n').length < 30 &&
+          Math.abs(lines.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) < 2
+    }"""), (browser.version, width)
     for key in ["accents", "cyrillic", "symbols", "boxes", "latin"]:
         button = page.locator(f"#sets [data-set={key}]")
         button.click()

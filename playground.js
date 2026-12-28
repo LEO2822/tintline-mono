@@ -76,7 +76,14 @@ function status(text) {
 
 function updateGutter() {
   frame = 0;
-  const step = Number.parseFloat(getComputedStyle(code).lineHeight);
+  // The browser rounds each line to a fraction of a pixel. Measure the
+  // full unwrapped text so those rounding errors cannot accumulate.
+  const style = getComputedStyle(code);
+  const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
+  const step =
+    code.scrollHeight > code.clientHeight
+      ? (code.scrollHeight - padding) / count
+      : Number.parseFloat(style.lineHeight);
   const first = Math.max(0, Math.floor(code.scrollTop / step) - 1);
   const last = Math.min(count, first + Math.ceil(code.clientHeight / step) + 3);
   const visible = [];
@@ -93,6 +100,7 @@ function edited() {
   const text = code.value;
   count = 1;
   for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) count++;
+  lines.parentElement.style.minWidth = `${String(count).length + 1}ch`;
   scheduleGutter();
   undo = null;
   reset.title = "Reset sample";
