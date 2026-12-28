@@ -15,11 +15,12 @@ const raw = {
   cpp: /(?<![\p{L}\p{N}_])(?:u8|[uUL])?R"([^\s()\\]{0,16})\(/uy,
   sql: /(?<![\p{L}\p{N}_$])(\$(?:[\p{L}_][\p{L}\p{N}_]*)?\$)/uy,
 };
-const digits = /(?<![\p{L}\p{N}_])(?:0[xX][\da-fA-F']+|\d[\d']*)/uy;
+const digits = /(?<![\p{L}\p{N}_])(?:0[xX][\da-fA-F']+|0[bB][01']+|\d[\d']*)/uy;
 const escapeSQL = /(?<![\p{L}\p{N}_$])[Ee]'/uy;
 const lifetime = /'[\p{L}\p{N}_](?!')/uy;
 const word = /[\p{L}\p{N}_$]+/uy;
-const closingTag = /(?<=<)\/[\p{L}\p{N}_$.:-]*\s*>/uy;
+const jsxSlash = /(?<=<)\/[\p{L}\p{N}_$.:-]*\s*>|(?<=>)\/(?=<\/)/uy;
+const contraction = /(?<=\p{L})'(?=\p{L})/uy;
 const operandWord =
   /^(return|throw|case|yield|await|void|typeof|delete|new|in|of|instanceof|else|do|default)$/;
 const controlWord = /^(if|while|for|with|switch|catch)$/;
@@ -151,9 +152,9 @@ export function regions(text, language, limit = Infinity, full = false) {
       }
       force = operand || ch === "}";
       statement = member = control = false;
-    } else if (script && next && ch === "/") {
+    } else if (script && next && (ch === "/" || (ch === "'" && at(contraction, text, i)))) {
       return regions(text, language, limit, true);
-    } else if (script && operand && ch === "/" && !at(closingTag, text, i)) {
+    } else if (script && operand && ch === "/" && !at(jsxSlash, text, i)) {
       i = regexEnd(text, i);
       force = true;
       statement = member = control = operand = false;
@@ -169,14 +170,21 @@ export function regions(text, language, limit = Infinity, full = false) {
         if (escaped) i++;
         const triple = python && text.startsWith(ch.repeat(3), i);
         const quote = triple ? ch.repeat(3) : text[i];
+        const character = rust && ch === "'";
         i += quote.length;
         force = triple || !!escaped;
         while (i < text.length) {
           if (text.startsWith(quote, i)) {
             i += quote.length;
             if (!sql || text[i] !== quote) break;
-          } else if (text[i] === "\n" && !triple && !rust && !sql && ch !== "`") break;
-          else if (text[i] === "\\" && (!sql || escaped) && ch !== "`") {
+          } else if (text[i] === "\n" && !triple && (!rust || character) && !sql && ch !== "`")
+            break;
+          else if (
+            text[i] === "\\" &&
+            (!sql || escaped) &&
+            ch !== "`" &&
+            !(character && text[i + 1] === "\n")
+          ) {
             i = Math.min(i + 2, text.length);
             continue;
           }
@@ -191,6 +199,15 @@ export function regions(text, language, limit = Infinity, full = false) {
           control = !member && controlWord.test(token[0]);
           member = false;
           i = word.lastIndex;
+          // A JSX contraction can look like a quote. Keep adjacent literals
+          // after keywords such as return or import.
+          if (
+            text[i] === "'" &&
+            !operand &&
+            !/^(from|import|extends|as)$/.test(token[0]) &&
+            at(contraction, text, i)
+          )
+            i++;
         } else {
           if (ch === "(") parens.push(control);
           // A closing statement block can be followed by a regex. An object
@@ -203,7 +220,7 @@ export function regions(text, language, limit = Infinity, full = false) {
           control = false;
           member = ch === ".";
           if ((ch === "+" || ch === "-") && ch === text[i + 1]) i++;
-          else
+          else if (ch !== "!" || language !== "typescript")
             operand =
               afterBlock ||
               (ch === ")" && parens.length ? parens.pop() : "([{:;,=!?&|~+-*/%<>^".includes(ch));

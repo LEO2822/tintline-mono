@@ -24,9 +24,9 @@ RAW = {
     "cpp": (re.compile(r'(?<!\w)(?:u8|[uUL])?R"([^\s()\\]{0,16})\('), '){}"'),
     "sql": (re.compile(r"(?<![\w$])(\$(?:[^\W\d]\w*)?\$)"), "{}"),
 }
-CPP_NUMBER = re.compile(r"(?:0[xX][0-9a-fA-F']+|[0-9][0-9']*)")
+CPP_NUMBER = re.compile(r"(?:0[xX][0-9a-fA-F']+|0[bB][01']+|[0-9][0-9']*)")
 JS_WORD = re.compile(r"[\w$]+")
-JSX_CLOSE = re.compile(r"(?<=<)/[\w$.:-]*\s*>")
+JSX_SLASH = re.compile(r"(?<=<)/[\w$.:-]*\s*>|(?<=>)/(?=</)")
 OPERAND = frozenset(
     [
         "return",
@@ -51,7 +51,12 @@ BLOCK = frozenset(["else", "do", "try", "finally"])
 
 
 def _end_string(text, start, quote, language, escapes=False):
-    multiple = len(quote) == 3 or quote == "`" or language in {"sql", "rust"}
+    character = language == "rust" and quote == "'"
+    multiple = (
+        len(quote) == 3
+        or quote == "`"
+        or (language in {"sql", "rust"} and not character)
+    )
     i = start + len(quote)
     while i < len(text):
         if text.startswith(quote, i):
@@ -65,6 +70,7 @@ def _end_string(text, start, quote, language, escapes=False):
             text[i] == "\\"
             and (language != "sql" or escapes)
             and not (quote == "`" and language == "go")
+            and not (character and text.startswith("\n", i + 1))
         ):
             i += 1
         i += 1
@@ -131,7 +137,7 @@ def _template_end(text, start):
     return len(text), False
 
 
-def _script_tokens(text):
+def _script_tokens(text, language):
     # Numeric depths, rather than recursion, handle nested template expressions.
     templates, parentheses, blocks = [], [], []
     statement = True
@@ -157,6 +163,14 @@ def _script_tokens(text):
             operand = not member and word[0] in OPERAND
             control = not member and word[0] in CONTROL
             member = False
+            if (
+                text.startswith("'", i)
+                and not operand
+                and word[0] not in {"from", "import", "extends", "as"}
+                and text[i - 1].isalpha()
+                and text[i + 1 : i + 2].isalpha()
+            ):
+                i += 1
             continue
         was_control, after_block = control, False
         if ch == "{":
@@ -176,12 +190,14 @@ def _script_tokens(text):
             if operand:
                 templates.append(0)
             yield start, i, "string", operand or ch == "}"
-        elif ch == "/" and operand and not JSX_CLOSE.match(text, i):
+        elif ch == "/" and operand and not JSX_SLASH.match(text, i):
             i = _regex_end(text, i)
             yield start, i, "string", True
             operand = False
         elif ch in "+-" and text.startswith(ch * 2, i):
             i += 2
+        elif ch == "!" and language == "typescript":
+            i += 1
         else:
             if templates and ch in "{}":
                 templates[-1] += 1 if ch == "{" else -1
@@ -197,7 +213,7 @@ def _script_tokens(text):
 
 def _tokens(text, language):
     if language in {"javascript", "typescript"}:
-        yield from _script_tokens(text)
+        yield from _script_tokens(text, language)
         return
     line_comment = {"python": "#", "sql": "--", "json": None}.get(language, "//")
     raw, closing = RAW.get(language, (None, None))
