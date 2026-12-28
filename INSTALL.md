@@ -161,9 +161,9 @@ editor.destroy();
 
 Typing, pasting, undo, scrolling, form resets, `field.value = ...` and `field.setRangeText()` update on the next frame. The helper watches these two APIs on the attached field only. `destroy()` restores the previous behavior.
 
-Use `editor.refresh()` for an immediate redraw, after a layout change or when a framework bypasses the field's setter. Destroy and attach again if you change wrappers.
+Use `editor.refresh()` for an immediate redraw, after a layout change or when a framework bypasses the field's setter. Call it inside the same animation frame if you update the value there. Otherwise the previous text can remain visible for one frame. Destroy and attach again if you change wrappers.
 
-With a bundler, import both stylesheets and `{ attach }` from `tintline-mono/live`. Call `attach(field)` yourself. Omit the classic script in that setup.
+With a bundler, import both stylesheets and `{ attach }` from `tintline-mono/live`. If a framework manages the field, call `attach(field)` after it mounts and `destroy()` when it unmounts. Omit the classic script in that setup.
 
 `editor.active` reports whether the extra layer is visible. Set `data-multiline="off"` to use only the font. Set `data-highlight="off"` for plain text.
 

@@ -53,15 +53,16 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
         )
         (folder / "page.css").write_text('@import "tintline-mono/tintline.css";')
         (folder / "consumer.js").write_text("""
-            import { attach } from "tintline-mono/live";
+            import { attach, preview } from "tintline-mono/live";
             import { renderCode } from "tintline-mono/render";
             const markup = renderCode("/*\\nreturn <a>\\n*/", "javascript");
-            if (typeof attach !== "function" || !markup.includes('data-tintline="comment"')
+            if (typeof attach !== "function" || typeof preview !== "function"
+                || !markup.includes('data-tintline="comment"')
                 || !markup.includes('&lt;a&gt;')) throw Error("Invalid package imports");
         """)
         (folder / "editor.js").write_text("""
             import "tintline-mono/tintline-live.css";
-            export { attach } from "tintline-mono/live";
+            export { attach, preview } from "tintline-mono/live";
         """)
         commands = [
             ["add", "--offline", "--ignore-scripts", str(package)],
