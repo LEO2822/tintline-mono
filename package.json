@@ -24,7 +24,7 @@
     "build": "uv run --locked build.py && uv run --locked release.py",
     "release": "bun run build && bun run check && bun run test && bun pm pack --ignore-scripts --destination dist && uv run --locked -m checks.distribution",
     "check": "biome check . && uv run --locked ruff check . && uv run --locked ruff format --check .",
-    "test": "uv run --locked -m unittest",
+    "test": "uv run --locked -m unittest && bun test ./tests",
     "test:web": "uv run --locked -m checks.web_fonts && uv run --locked -m checks.playground"
   },
   "devDependencies": {

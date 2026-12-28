@@ -1,0 +1,56 @@
+import { expect, test } from "bun:test";
+import { profiles, regions } from "../web/scan.js";
+
+const cases = (await Bun.file(new URL("regions.jsonl", import.meta.url)).text())
+  .trim()
+  .split("\n")
+  .map((line) => JSON.parse(line));
+for (const [index, [language, ...parts]] of cases.entries()) {
+  test(`case ${index + 1} | ${language}`, () => {
+    let text = "";
+    const expected = [];
+    for (const part of parts) {
+      if (typeof part === "string") text += part;
+      else {
+        const [[role, body]] = Object.entries(part);
+        expected.push([text.length, text.length + body.length, role]);
+        text += body;
+      }
+    }
+    expect(regions(text, language)).toEqual(expected);
+  });
+}
+
+test("only named languages can select a grammar", () => {
+  for (const name of ["", "constructor", "__proto__", "unknown"])
+    expect(() => regions("text", name)).toThrow(RangeError);
+});
+
+test("large nesting does not require recursion", () => {
+  const source = `${"/*".repeat(5000)}return${"*/".repeat(5000)}`;
+  expect(regions(source, "rust")).toEqual([[0, source.length, "comment"]]);
+  const nested = `${"`${".repeat(10000)}value${"}`".repeat(10000)}`;
+  const tokens = regions(nested, "javascript");
+  expect(tokens.length).toBe(20000);
+  expect(tokens.at(-1)[1]).toBe(nested.length);
+});
+
+test("incomplete text always makes progress and produces disjoint intervals", () => {
+  const alphabet = Array.from("a ₹ 🦀 b¹ 123\\'/`*{}$\n\t#-");
+  let seed = 73;
+  for (const language of Object.keys(profiles)) {
+    for (let j = 0; j < 200; j++) {
+      let text = "";
+      for (let i = 0; i < 100; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        text += alphabet[seed % alphabet.length];
+      }
+      let last = 0;
+      for (const [start, end] of regions(text, language)) {
+        if (start < last || end <= start || end > text.length)
+          throw new Error(`Bad range for ${text}`);
+        last = end;
+      }
+    }
+  }
+});
