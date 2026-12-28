@@ -23,13 +23,18 @@ def check_palettes(page):
             """name => {
           field.dataset.palette=name
           field.blur()
-          field.setSelectionRange(0,0)
+          if (field.isContentEditable) getSelection().removeAllRanges()
+          else field.setSelectionRange(0,0)
           return ctrl.refresh()
         }""",
             palette.lower(),
         ), palette
         original = frame(page)
-        page.evaluate("field.focus(); field.select()")
+        page.evaluate("""()=>{
+          field.focus()
+          if (field.isContentEditable) getSelection().selectAllChildren(field)
+          else field.select()
+        }""")
         selection = frame(page)
         for row, role in [(1, Role.COMMENT), (2, Role.KEYWORD), (4, Role.STRING)]:
             for image in [original, selection]:
