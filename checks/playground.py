@@ -10,7 +10,7 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
-from release import BUNDLE
+from release import SITE
 from tintline.base import ROOT
 
 
@@ -22,14 +22,7 @@ class StaticFiles(SimpleHTTPRequestHandler):
 @contextmanager
 def website():
     with TemporaryDirectory(dir=ROOT) as folder:
-        for source in [
-            *BUNDLE,
-            "index.html",
-            "site.css",
-            "mark.svg",
-            "playground.js",
-            "downloads/TintlineMono.zip",
-        ]:
+        for source in SITE:
             destination = Path(folder) / source
             destination.parent.mkdir(parents=True, exist_ok=True)
             copyfile(ROOT / source, destination)
