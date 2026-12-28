@@ -5,73 +5,73 @@
   "chromium": {
     "version": "161.0.8219.4",
     "regular": {
-      "bytes": 51228,
-      "sha256": "14f21f43f3210d37e6af33d03ac98e22697bed8287c89e936c4a1769e389645d",
-      "repeats_per_sample": 53,
-      "median_ms": 0.306,
-      "p95_ms": 0.323
+      "bytes": 52080,
+      "sha256": "424ccd250790b159e831ebd7a5a5cbc81cd6307eccfc7e714074cdff5d486d78",
+      "repeats_per_sample": 49,
+      "median_ms": 0.308,
+      "p95_ms": 0.32
     },
     "variable": {
-      "bytes": 84076,
-      "sha256": "382118ffe318988f0f174e5f58ba0298a0713c31c9534127e008a03ea636c56a",
+      "bytes": 84976,
+      "sha256": "a643062d05e930ba5ca1d82b2214e48f8f5caa371c5fb86c174745ff51e43a7f",
       "repeats_per_sample": 53,
-      "median_ms": 0.308,
-      "p95_ms": 0.325
+      "median_ms": 0.309,
+      "p95_ms": 0.319
     },
     "reference": {
       "bytes": 857216,
       "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4",
       "repeats_per_sample": 1,
-      "median_ms": 39.9,
-      "p95_ms": 40.4
+      "median_ms": 40.7,
+      "p95_ms": 41.4
     }
   },
   "firefox": {
     "version": "162.0.1",
     "regular": {
-      "bytes": 51228,
-      "sha256": "14f21f43f3210d37e6af33d03ac98e22697bed8287c89e936c4a1769e389645d",
-      "repeats_per_sample": 64,
+      "bytes": 52080,
+      "sha256": "424ccd250790b159e831ebd7a5a5cbc81cd6307eccfc7e714074cdff5d486d78",
+      "repeats_per_sample": 32,
       "median_ms": 0.312,
       "p95_ms": 0.344
     },
     "variable": {
-      "bytes": 84076,
-      "sha256": "382118ffe318988f0f174e5f58ba0298a0713c31c9534127e008a03ea636c56a",
-      "repeats_per_sample": 32,
-      "median_ms": 0.469,
+      "bytes": 84976,
+      "sha256": "a643062d05e930ba5ca1d82b2214e48f8f5caa371c5fb86c174745ff51e43a7f",
+      "repeats_per_sample": 64,
+      "median_ms": 0.484,
       "p95_ms": 0.5
     },
     "reference": {
       "bytes": 857216,
       "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4",
       "repeats_per_sample": 1,
-      "median_ms": 35,
+      "median_ms": 36,
       "p95_ms": 37
     }
   },
   "webkit": {
     "version": "27.2",
     "regular": {
-      "bytes": 51228,
-      "sha256": "14f21f43f3210d37e6af33d03ac98e22697bed8287c89e936c4a1769e389645d",
-      "repeats_per_sample": 64,
-      "median_ms": 0.078,
-      "p95_ms": 0.094
+      "bytes": 52080,
+      "sha256": "424ccd250790b159e831ebd7a5a5cbc81cd6307eccfc7e714074cdff5d486d78",
+      "repeats_per_sample": 100,
+      "median_ms": 0.08,
+      "p95_ms": 0.09
     },
     "variable": {
-      "bytes": 84076,
-      "sha256": "382118ffe318988f0f174e5f58ba0298a0713c31c9534127e008a03ea636c56a",
+      "bytes": 84976,
+      "sha256": "a643062d05e930ba5ca1d82b2214e48f8f5caa371c5fb86c174745ff51e43a7f",
       "repeats_per_sample": 64,
       "median_ms": 0.094,
-      "p95_ms": 0.109
+      "p95_ms": 0.125
     },
     "reference": {
       "bytes": 857216,
       "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4",
-      "repeats_per_sample": 4,
-      "median_ms": 2.5,
-      "p95_ms": 2.75
+      "repeats_per_sample": 3,
+      "median_ms": 3,
+      "p95_ms": 3.667
     }
   }
 }

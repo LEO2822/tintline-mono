@@ -9,14 +9,14 @@
     "family": "Tintline Mono",
     "glyphs": 5743,
     "codepoints": 889,
-    "lookups": 46,
+    "lookups": 50,
     "ttf": {
-      "bytes": 270760,
-      "sha256": "ecba257ac6e5d95ffd831bafbe7966b604f4c72c7484f8cb1f49bb21b26ac10d"
+      "bytes": 272896,
+      "sha256": "fb123298d873982cd846ffe424b29007669cfde133429c1c723c88fb81cf39e7"
     },
     "woff2": {
-      "bytes": 51228,
-      "sha256": "14f21f43f3210d37e6af33d03ac98e22697bed8287c89e936c4a1769e389645d"
+      "bytes": 52080,
+      "sha256": "424ccd250790b159e831ebd7a5a5cbc81cd6307eccfc7e714074cdff5d486d78"
     },
     "features": {
       "calt": false
@@ -25,34 +25,34 @@
       "mixed": {
         "characters": 1374,
         "lines": 42,
-        "repeats_per_sample": 230,
-        "median_us": 37.06,
-        "p95_us": 37.88,
-        "median_ns_per_character": 26.97
+        "repeats_per_sample": 216,
+        "median_us": 36.51,
+        "p95_us": 37.1,
+        "median_ns_per_character": 26.58
       },
       "long_code": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 356,
-        "median_us": 24.05,
-        "p95_us": 24.74,
-        "median_ns_per_character": 12.03
+        "repeats_per_sample": 325,
+        "median_us": 24.07,
+        "p95_us": 24.78,
+        "median_ns_per_character": 12.04
       },
       "long_string": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 337,
-        "median_us": 22.48,
-        "p95_us": 23.57,
-        "median_ns_per_character": 11.24
+        "repeats_per_sample": 347,
+        "median_us": 22.71,
+        "p95_us": 23.16,
+        "median_ns_per_character": 11.36
       },
       "plain_identifier": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 285,
-        "median_us": 22.55,
-        "p95_us": 23.45,
-        "median_ns_per_character": 11.27
+        "repeats_per_sample": 389,
+        "median_us": 22.78,
+        "p95_us": 23.33,
+        "median_ns_per_character": 11.39
       }
     }
   },
@@ -60,48 +60,48 @@
     "family": "Tintline Mono",
     "glyphs": 5743,
     "codepoints": 889,
-    "lookups": 46,
+    "lookups": 50,
     "ttf": {
-      "bytes": 270760,
-      "sha256": "ecba257ac6e5d95ffd831bafbe7966b604f4c72c7484f8cb1f49bb21b26ac10d"
+      "bytes": 272896,
+      "sha256": "fb123298d873982cd846ffe424b29007669cfde133429c1c723c88fb81cf39e7"
     },
     "woff2": {
-      "bytes": 51228,
-      "sha256": "14f21f43f3210d37e6af33d03ac98e22697bed8287c89e936c4a1769e389645d"
+      "bytes": 52080,
+      "sha256": "424ccd250790b159e831ebd7a5a5cbc81cd6307eccfc7e714074cdff5d486d78"
     },
     "features": {},
     "timing": {
       "mixed": {
         "characters": 1374,
         "lines": 42,
-        "repeats_per_sample": 34,
-        "median_us": 243.91,
-        "p95_us": 255.01,
-        "median_ns_per_character": 177.52
+        "repeats_per_sample": 32,
+        "median_us": 244.97,
+        "p95_us": 254.63,
+        "median_ns_per_character": 178.29
       },
       "long_code": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 24,
-        "median_us": 314.68,
-        "p95_us": 345.39,
-        "median_ns_per_character": 157.34
+        "repeats_per_sample": 21,
+        "median_us": 318.47,
+        "p95_us": 322.9,
+        "median_ns_per_character": 159.23
       },
       "long_string": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 34,
-        "median_us": 251.25,
-        "p95_us": 254.81,
-        "median_ns_per_character": 125.63
+        "repeats_per_sample": 31,
+        "median_us": 249.13,
+        "p95_us": 256.62,
+        "median_ns_per_character": 124.57
       },
       "plain_identifier": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 29,
-        "median_us": 283.35,
-        "p95_us": 295.99,
-        "median_ns_per_character": 141.67
+        "repeats_per_sample": 28,
+        "median_us": 283.32,
+        "p95_us": 292.45,
+        "median_ns_per_character": 141.66
       }
     }
   },
@@ -109,48 +109,48 @@
     "family": "Tintline Mono VF",
     "glyphs": 5743,
     "codepoints": 889,
-    "lookups": 46,
+    "lookups": 50,
     "ttf": {
-      "bytes": 373556,
-      "sha256": "56974e73b1b65665bd204d4ba933db2ecbb79bab5cd0f965cfe10112c6cc689b"
+      "bytes": 375692,
+      "sha256": "6a4e56eaf7cffbfbb9d255d97aa2b5f3727e54facd814902ec542abcaf6ebfac"
     },
     "woff2": {
-      "bytes": 84076,
-      "sha256": "382118ffe318988f0f174e5f58ba0298a0713c31c9534127e008a03ea636c56a"
+      "bytes": 84976,
+      "sha256": "a643062d05e930ba5ca1d82b2214e48f8f5caa371c5fb86c174745ff51e43a7f"
     },
     "features": {},
     "timing": {
       "mixed": {
         "characters": 1374,
         "lines": 42,
-        "repeats_per_sample": 31,
-        "median_us": 240.57,
-        "p95_us": 245.41,
-        "median_ns_per_character": 175.09
+        "repeats_per_sample": 32,
+        "median_us": 239.68,
+        "p95_us": 242.37,
+        "median_ns_per_character": 174.44
       },
       "long_code": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 25,
-        "median_us": 321.02,
-        "p95_us": 324.64,
-        "median_ns_per_character": 160.51
+        "repeats_per_sample": 24,
+        "median_us": 322.99,
+        "p95_us": 327.76,
+        "median_ns_per_character": 161.5
       },
       "long_string": {
         "characters": 2000,
         "lines": 1,
         "repeats_per_sample": 32,
-        "median_us": 256.36,
-        "p95_us": 264.04,
-        "median_ns_per_character": 128.18
+        "median_us": 250.84,
+        "p95_us": 255.4,
+        "median_ns_per_character": 125.42
       },
       "plain_identifier": {
         "characters": 2000,
         "lines": 1,
-        "repeats_per_sample": 28,
-        "median_us": 283.48,
-        "p95_us": 293.79,
-        "median_ns_per_character": 141.74
+        "repeats_per_sample": 27,
+        "median_us": 283.68,
+        "p95_us": 293.17,
+        "median_ns_per_character": 141.84
       }
     }
   },
@@ -173,33 +173,33 @@
         "characters": 1374,
         "lines": 42,
         "repeats_per_sample": 1,
-        "median_us": 34546.42,
-        "p95_us": 36418.21,
-        "median_ns_per_character": 25142.95
+        "median_us": 35403.38,
+        "p95_us": 37877.67,
+        "median_ns_per_character": 25766.65
       },
       "long_code": {
         "characters": 2000,
         "lines": 1,
         "repeats_per_sample": 1,
-        "median_us": 49969.0,
-        "p95_us": 50983.0,
-        "median_ns_per_character": 24984.5
+        "median_us": 50662.79,
+        "p95_us": 51321.96,
+        "median_ns_per_character": 25331.4
       },
       "long_string": {
         "characters": 2000,
         "lines": 1,
         "repeats_per_sample": 1,
-        "median_us": 9768.21,
-        "p95_us": 9929.46,
-        "median_ns_per_character": 4884.1
+        "median_us": 9995.42,
+        "p95_us": 10310.67,
+        "median_ns_per_character": 4997.71
       },
       "plain_identifier": {
         "characters": 2000,
         "lines": 1,
         "repeats_per_sample": 1,
-        "median_us": 9403.42,
-        "p95_us": 10904.96,
-        "median_ns_per_character": 4701.71
+        "median_us": 9541.04,
+        "p95_us": 9863.5,
+        "median_ns_per_character": 4770.52
       }
     }
   }
