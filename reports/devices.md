@@ -22,15 +22,16 @@ Touch keyboards keep a native text box and a separate preview.
 
 `bun run release` builds inside a temporary folder, runs the checks and installs the results locally. It never publishes.
 
-- 101 Python tests and 70 JavaScript tests passed. The text scanners also agreed on 9,000 generated inputs.
+- 103 Python tests and 70 JavaScript tests passed. The text scanners also agreed on 9,000 generated inputs.
 - [27,000 completed random edits](../checks/edits.js) matched fresh scans, including cases with interrupted work and non-ASCII text.
 - The [playground](../checks/playground.py) passed at widths of 320, 390, 768 and 1,440 CSS pixels in all three engines.
 - The [font checks](../checks/web_fonts.py) cover scripts disabled, missing fonts, print, forced colors, palettes and subsets.
 - [Live checks](../checks/live.py) cover selection, scrolling, form reset, composition events, teardown and failed drawing.
 - [Large editor checks](../checks/large.py) include isolated clipboard, drag, cut, undo, composition and oversized input cases. Faster paste tests use Chromium only.
 - The [distribution checks](../checks/distribution.py) compare archive contents and install the package offline in a temporary consumer project.
+- All eight local links in the packaged README resolved. The formatter also passed during a live release build.
 
-A clean source archive of `9f4607a` built offline with Python 3.12.16, local dependency caches and installed test browsers.
+A clean source archive of `ea81948` built offline with Python 3.12.16, local dependency caches and installed test browsers.
 All 18 outputs matched the Python 3.15.3 build byte for byte. The 17 files listed in the download manifest also passed their checksum checks.
 
 ## Font review
