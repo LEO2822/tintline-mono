@@ -173,7 +173,56 @@ The helper draws only visible lines and a few nearby rows. The original field ha
 
 It uses the native field for ordinary text, touch-first devices, input composition, right-to-left text, wrapping and unsupported layouts. Print and forced colors use plain text. Avoid transitions, transforms, text shadows, custom selection rules and color overrides on the field.
 
-For large inputs the live layer stops at 524,288 UTF-16 units, 25,000 rows or 8,192 units per line. A dense viewport also uses the native field. Use a full editor for very large files.
+The live layer accepts up to 524,288 UTF-16 units, 25,000 rows and 8,192 units per line. It tracks at most 25,000 marked strings or comments. The visible rows can contain up to 65,536 units and 1,000 marked ranges. Above those limits the original field stays editable with font-only colors.
+
+### Work with large files
+
+Open `live.html` for the ready-made editor. It works offline. Copy your text before closing the page.
+
+For large text boxes, replace `tintline-live.js` with `tintline-editor.js` in the example above. Keep both stylesheets. Load only one script per page. With a bundler, import `attach` from `tintline-mono/editor`.
+
+The larger helper checks changed text first and reuses the rest when the syntax still matches. It finishes longer scans between frames. During a scan the original text stays visible. Large pastes can still take time in the browser's text box.
+
+### Opt in to faster pastes
+
+Use this option for a standalone editor. Keep the normal text box for forms, framework controls, placeholders, or code that reads `.value`.
+
+```html
+<link rel="stylesheet" href="tintline.css">
+<link rel="stylesheet" href="tintline-live.css">
+<script src="tintline-editor.js" defer></script>
+<style>
+  #source {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 360px;
+    overflow: auto;
+    white-space: pre;
+    overflow-wrap: normal;
+    font-size: 16px;
+    line-height: 24px;
+    padding: 12px;
+    margin: 0;
+  }
+</style>
+<div class="tintline-live">
+  <textarea id="source" class="tintline" data-fast-paste data-palette="ink"
+    data-language="javascript" wrap="off" spellcheck="false"
+    aria-label="Source">/* Paste code here */</textarea>
+</div>
+```
+
+Use a fixed height. The faster field ignores `rows`. The automatic script can replace this text box with an editable plain-text `pre` before editing starts. It requires a fine pointer and a browser that identifies itself as Chromium through user agent client hints. Other browsers keep the original text box.
+
+Read the field after the script loads. `sourceText` supports both kinds of field. It returns `null` for unsupported markup. Leave that markup intact.
+
+```js
+const field = document.getElementById("source");
+const text = Tintline.sourceText(field);
+```
+
+For a manually created `pre`, set `contenteditable="plaintext-only"`, `role="textbox"` and `aria-multiline="true"`. Give it an accessible name. Call `sourceText(field)` before attaching. If it returns `null`, use a text box instead.
 
 ### Preview on touch screens
 

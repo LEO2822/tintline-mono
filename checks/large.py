@@ -19,6 +19,7 @@ def check_controls(browser, root, chromium):
         (
             "disabled",
             "readonly",
+            "placeholder=sample",
             "name=code",
             "form=future",
             "required",
@@ -64,8 +65,9 @@ def check_controls(browser, root, chromium):
           el.textContent = 'text'
           try {
             const instance = Tintline.attach(el)
+            const protectedText = !el.translate && el.getAttribute("writingsuggestions")==="false"
             instance.destroy()
-            return Tintline.sourceText(el) === 'text'
+            return protectedText && Tintline.sourceText(el) === 'text'
           } catch (e) {
             if (!(e instanceof TypeError) || Tintline.sourceText(el) !== null) throw e
             return false
@@ -78,6 +80,47 @@ def check_controls(browser, root, chromium):
         page.close()
 
 
+def check_page_copy_and_drag(page):
+    page.evaluate("""()=>{
+      document.body.prepend(document.createTextNode('intro'))
+      document.body.append(document.createTextNode('outro'))
+      getSelection().selectAllChildren(document.body)
+    }""")
+    page.keyboard.press("ControlOrMeta+c")
+    color = page.evaluate("""async()=>{
+        const [item] = await navigator.clipboard.read()
+        const html = await (await item.getType("text/html")).text()
+        const doc = new DOMParser().parseFromString(html,"text/html")
+        return doc.querySelector("pre#source").style.color
+    }""")
+    assert color and color not in ("rgba(0, 0, 0, 0)", "transparent"), color
+    page.wait_for_function("ctrl.active")
+    x, y, selected = page.evaluate("""()=>{
+      field.focus()
+      const range = document.createRange()
+      range.setStart(field.firstChild, 0)
+      range.setEnd(field.firstChild, 7)
+      const s = getSelection()
+      s.removeAllRanges()
+      s.addRange(range)
+      field.addEventListener("dragstart", e=>{
+        window.dragged = [e.isTrusted, e.dataTransfer.types, e.dataTransfer.getData("text/plain")]
+        e.preventDefault()
+      }, {once: true})
+      const {x,y,width,height} = range.getBoundingClientRect()
+      return [x+width/2, y+height/2, s.toString()]
+    }""")
+    page.mouse.move(x, y)
+    page.mouse.down()
+    try:
+        # Hold the selection before moving. On macOS a quick move selects new text.
+        page.wait_for_timeout(300)
+        page.mouse.move(x + 100, y + 80, steps=5)
+    finally:
+        page.mouse.up()
+    assert page.evaluate("window.dragged") == [True, ["text/plain"], selected]
+
+
 def check_clipboard(browser, file):
     page = browser.new_page(permissions=["clipboard-write", "clipboard-read"])
     errors = []
@@ -87,6 +130,7 @@ def check_clipboard(browser, file):
         page.wait_for_function("ctrl.active")
         assert page.evaluate("field.nodeName === 'PRE' && field.isContentEditable")
         assert page.get_by_role("textbox", name="Source").count() == 1
+        check_page_copy_and_drag(page)
         page.evaluate("field.focus()")
         for source in [
             "/*\nif (true) 42\n*/",

@@ -6,7 +6,7 @@ function surface(field) {
   if (
     !field.matches('textarea[data-fast-paste][wrap="off"]') ||
     field.matches(
-      ":disabled,[readonly],[form],[autofocus],[minlength],[maxlength],[required],[contenteditable]",
+      ":disabled,[readonly],[form],[autofocus],[minlength],[maxlength],[required],[contenteditable],[placeholder]",
     ) ||
     field.form ||
     field.name ||
@@ -22,8 +22,6 @@ function surface(field) {
   for (const { name, value } of field.attributes) editor.setAttribute(name, value);
   editor.setAttribute("role", "textbox");
   editor.setAttribute("aria-multiline", "true");
-  editor.setAttribute("writingsuggestions", "false");
-  editor.translate = false;
   editor.textContent = field.value;
   if (field.value.endsWith("\n")) editor.append(document.createElement("br"));
   field.replaceWith(editor);

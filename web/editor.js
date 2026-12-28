@@ -26,6 +26,8 @@ function configure(field, schedule, signal) {
   const build = background(schedule, signal);
   if (field instanceof HTMLTextAreaElement) return { build };
   if (sourceText(field) === null) throw new TypeError("Expected a plain-text editor");
+  field.setAttribute("writingsuggestions", "false");
+  field.translate = false;
   const changes = new MutationObserver(schedule);
   changes.observe(field, { subtree: true, characterData: true });
   signal.addEventListener("abort", () => changes.disconnect());
@@ -35,13 +37,16 @@ function configure(field, schedule, signal) {
     if (!event.isTrusted || event.defaultPrevented) return;
     const selected = getSelection();
     const data = event.clipboardData ?? event.dataTransfer;
-    if (
-      !data ||
-      selected.isCollapsed ||
-      !field.contains(selected.anchorNode) ||
-      !field.contains(selected.focusNode)
-    )
+    if (!data || selected.isCollapsed) return;
+    if (!field.contains(selected.anchorNode) || !field.contains(selected.focusNode)) {
+      // Let the browser serialize a page selection with the real text color.
+      const layer = field.previousElementSibling;
+      if (layer?.matches(".tintline-layer") && selected.containsNode(field, true)) {
+        layer.hidden = true;
+        schedule();
+      }
       return;
+    }
     data.clearData("text/html");
     data.setData("text/plain", selected.toString());
     if (event.clipboardData) {
@@ -50,7 +55,8 @@ function configure(field, schedule, signal) {
       if (event.type === "cut") document.execCommand("delete");
     }
   }
-  for (const type of ["copy", "cut", "dragstart"]) field.addEventListener(type, copy, { signal });
+  for (const type of ["copy", "cut", "dragstart"])
+    (type === "copy" ? document : field).addEventListener(type, copy, { signal });
   function read() {
     const text = sourceText(field) ?? "";
     // A literal final newline without a placeholder has no painted row.
