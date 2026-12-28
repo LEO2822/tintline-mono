@@ -17,6 +17,7 @@ from checks.accuracy import (
 from checks.comparison import DemoFont
 from checks.continuations import rows
 from checks.examples import samples
+from checks.holdout import select, sources
 from tests.shaping import Shape
 from tintline.color import Role
 
@@ -38,6 +39,31 @@ class AccuracyTest(unittest.TestCase):
     def test_only_score_the_locked_examples(self):
         with self.assertRaisesRegex(ValueError, "locked source"):
             list(samples(Path(__file__)))
+
+    def test_validation_sample_does_not_depend_on_order_or_line_endings(self):
+        files = [
+            ("b.js", "javascript", b"one\r\n"),
+            ("c.js", "javascript", b"two\r"),
+            ("a.js", "javascript", b"one\n"),
+            ("test.c", "c", b"one\n"),
+            ("binary.c", "c", b"\x00"),
+            ("unicode.c", "c", "café".encode()),
+        ]
+
+        def texts(inputs, limit=48):
+            return [(lang, text) for _, lang, text in select(inputs, limit)]
+
+        self.assertEqual(texts(files), texts(reversed(files)))
+        self.assertCountEqual(
+            texts(files),
+            [("c", "one\n"), ("javascript", "one\n"), ("javascript", "two\n")],
+        )
+        self.assertEqual(len(texts(files, 1)), 2)
+        with (
+            TemporaryDirectory() as directory,
+            self.assertRaisesRegex(ValueError, "Supply the source archive"),
+        ):
+            list(sources(Path(directory)))
 
     def test_reference_palette_is_specific_to_one_build(self):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
