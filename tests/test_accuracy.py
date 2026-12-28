@@ -15,6 +15,7 @@ from checks.accuracy import (
     summarize,
 )
 from checks.comparison import DemoFont
+from checks.continuations import rows
 from checks.examples import samples
 from tests.shaping import Shape
 from tintline.color import Role
@@ -41,6 +42,19 @@ class AccuracyTest(unittest.TestCase):
     def test_reference_palette_is_specific_to_one_build(self):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             DemoFont(FONT)
+
+    def test_leading_stars_use_file_context_and_unique_sources(self):
+        with TemporaryDirectory() as temp, patch("builtins.print"):
+            root = Path(temp)
+            source = "/* Read this\r\n * rate\r\n */\r\nconst x = cost\t * rate;"
+            for filename in ("first.c", "duplicate.c"):
+                (root / filename).write_text(source)
+            self.assertEqual(
+                rows([root]),
+                Counter(
+                    {(" * rate", True): 1, (" */", True): 1, (" * rate;", False): 1}
+                ),
+            )
 
     def test_library_uses_all_python_files_in_sorted_order(self):
         with TemporaryDirectory() as temp:
