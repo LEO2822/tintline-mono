@@ -1,4 +1,4 @@
-"""Score unseen source files selected by content hash from locked source archives."""
+"""Score reproducible code samples selected by content hash from locked archives."""
 
 import re
 import tarfile
@@ -41,7 +41,7 @@ EXTRA = {
 }
 
 
-def additional(directory):
+def additional(directory, *, reserve=False):
     """Read raw source bytes only, without installing or running the packages."""
     for name, (url, digest) in EXTRA.items():
         path = directory / name
@@ -50,24 +50,33 @@ def additional(directory):
         with path.open("rb") as source:
             if file_digest(source, "sha256").hexdigest() != digest:
                 raise ValueError(f"Wrong archive checksum for {name}")
-        print(name, "sha256:" + digest)
+        if not reserve:
+            print(name, "sha256:" + digest)
 
     with ZipFile(directory / "sqlc-1.29.0.zip") as archive:
         for info in archive.infolist():
             name = info.filename
             if not 128 <= info.file_size <= 65_536:
                 continue
-            if name.endswith(".go"):
+            if reserve:
+                if name.endswith(".sql") and "/mysql/" in name:
+                    yield name, "sql", archive.read(info)
+                elif name.endswith(".json"):
+                    yield name, "json", archive.read(info)
+            elif name.endswith(".go"):
                 yield name, "go", archive.read(info)
             elif name.endswith(".sql") and "/postgresql/" in name:
                 yield name, "sql", archive.read(info)
     with tarfile.open(directory / "zod-4.1.12.tgz", "r:gz") as archive:
         for item in archive:
-            if (
-                item.isfile()
+            if not item.isfile() or not 128 <= item.size <= 65_536:
+                continue
+            if reserve and item.name.endswith(".js"):
+                yield item.name, "javascript", archive.extractfile(item).read()
+            elif (
+                not reserve
                 and item.name.startswith("package/src/")
                 and item.name.endswith(".ts")
-                and 128 <= item.size <= 65_536
             ):
                 yield item.name, "typescript", archive.extractfile(item).read()
 
@@ -92,7 +101,7 @@ def sources(directory):
                         yield item.name, language, archive.extractfile(item).read()
 
 
-def select(files, limit=48):
+def select(files, limit=48, *, exclude=frozenset()):
     """Keep byte order and language counts independent of either font's scores."""
     by_language = defaultdict(dict)
     for name, language, data in files:
@@ -100,29 +109,59 @@ def select(files, limit=48):
             continue
         data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
         key = sha256(data).digest()
+        if key in exclude:
+            continue
         by_language[language].setdefault(key, (name, language, data.decode("ascii")))
     for language in sorted(by_language):
         for key, sample in sorted(by_language[language].items())[:limit]:
             yield sample
 
 
+def reserve_sample(files, extra, limit=48):
+    pool = list(files)
+    first = list(select(pool, limit))
+    exclude = {sha256(text.encode()).digest() for _, _, text in first}
+    second = list(select(pool, limit, exclude=exclude))
+    # Skip compiled copies of TypeScript files in either sample.
+    compiled = {
+        name.replace("package/src/", "package/").removesuffix(".ts") + ".js"
+        for name, language, _ in first + second
+        if language == "typescript"
+    }
+    more = (item for item in extra if item[0] not in compiled)
+    return select(chain(pool, more), limit, exclude=exclude)
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--reference", type=Path)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--all",
         action="store_true",
         help="Add Go, PostgreSQL and TypeScript to the original six-language sample",
+    )
+    mode.add_argument(
+        "--reserve",
+        action="store_true",
+        help="Exclude the nine-language sample and include separate JS, JSON and MySQL examples",
     )
     parser.add_argument("--font", type=Path, default=FONT)
     options = parser.parse_args()
     corpus = sources(options.directory)
     languages = set(LANGUAGES.values())
-    if options.all:
+    if options.all or options.reserve:
         corpus = chain(corpus, additional(options.directory))
         languages.update(("go", "sql", "typescript"))
-    files = list(select(corpus))
+    if options.reserve:
+        files = list(
+            reserve_sample(corpus, additional(options.directory, reserve=True))
+        )
+        print("Reserve sample, MySQL lexer, no shared source hashes with --all")
+    else:
+        files = list(select(corpus))
+    sql = "mysql" if options.reserve else "postgresql"
     counts = Counter(lang for _, lang, _ in files)
     if set(counts) != languages:
         raise ValueError("Missing samples for a language")
@@ -138,13 +177,15 @@ def main():
     )
     if options.reference:
         print("\nGeist Mono Highlight", identity(options.reference)["sha256"])
-        report(DemoFont(options.reference), files, hints=False, auto=True)
+        report(
+            DemoFont(options.reference), files, hints=False, auto=True, sql_lexer=sql
+        )
     print("\nTintline Mono Regular", identity(options.font)["sha256"])
     with TTFont(options.font) as font:
         shape = Shape(font)
-    report(shape, files, hints=False, auto=True)
-    report(shape, files, hints=False)
-    report(shape, files, hints=True)
+    report(shape, files, hints=False, auto=True, sql_lexer=sql)
+    report(shape, files, hints=False, sql_lexer=sql)
+    report(shape, files, hints=True, sql_lexer=sql)
 
 
 if __name__ == "__main__":
