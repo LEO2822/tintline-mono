@@ -37,6 +37,17 @@ class ContextTest(ShapingTest):
     def test_full_alphabet_preserves_string_state(self):
         self.expect((S, '"L’été, déjà vu! λ • Путь → ₹ ồ"'), (None, " + x"))
 
+    def test_decomposed_accents_do_not_shift_when_colored(self):
+        def positions(text, enabled):
+            buf = self.shape.run(text, calt=enabled)
+            return [(p.x_advance, p.x_offset, p.y_offset) for p in buf.glyph_positions]
+
+        for prefix in ['"', "'", "`", "/*", "//", "x = ", "if ", "fn "]:
+            line = prefix + "x\u0301z\u0323"
+            reference = positions(line, False)
+            self.assertLess(reference[len(prefix) + 1][1], 0)
+            self.assertEqual(reference, positions(line, True), line)
+
     def test_contextual_alternates_can_be_disabled(self):
         text = 'x = "a"; // b'
         self.assertEqual(self.shape.colors(text, calt=False), [None] * len(text))

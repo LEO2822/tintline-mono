@@ -49,6 +49,7 @@ class Rules:
             if g in mapped and font["hmtx"][g][0] and g not in {"uni2028", "uni2029"}
         ]
         self.layers = {}
+        self.bases = {}
         self.definitions = []
         self.passes = []
         self.group("raw", self.alphabet)
@@ -69,6 +70,7 @@ class Rules:
         copies = []
         for base in bases:
             name = f"{base}.{tag}"
+            self.bases[name] = base
             pen = TTGlyphPen(glyf)
             if glyf[base].numberOfContours:
                 pen.addComponent(base, (1, 0, 0, 1, 0, 0))
@@ -88,6 +90,25 @@ class Rules:
             f"lookup {name} {{ lookupflag IgnoreMarks; {body} }} {name};"
         )
 
+    def _extend_anchors(self):
+        # The variants are appended in glyph-ID order, as required by Coverage.
+        classes = self.font["GDEF"].table.GlyphClassDef.classDefs
+        for name, base in self.bases.items():
+            if base in classes:
+                classes[name] = classes[base]
+        for lookup in self.font["GPOS"].table.LookupList.Lookup:
+            if lookup.LookupType != 4:
+                continue
+            for table in lookup.SubTable:
+                names = table.BaseCoverage.glyphs
+                records = table.BaseArray.BaseRecord
+                anchors = dict(zip(names, records, strict=True))
+                for name, base in self.bases.items():
+                    if base in anchors:
+                        names.append(name)
+                        records.append(anchors[base])
+                table.BaseArray.BaseCount = len(records)
+
     def compile(self):
         font = self.font
         source = "\n".join(
@@ -100,6 +121,7 @@ class Rules:
             ]
         )
         addOpenTypeFeaturesFromString(font, source, tables=["GSUB"])
+        self._extend_anchors()
         font["OS/2"].usMaxContext = maxCtxFont(font)
         font["COLR"] = buildCOLR(self.layers, version=0)
         font["CPAL"] = buildCPAL(
