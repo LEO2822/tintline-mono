@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unicodedata import normalize
 
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
@@ -59,7 +60,8 @@ class FamilyTest(unittest.TestCase):
                     self.subTest(style=style, format=suffix),
                     TTFont(self.root / f"TintlineMono-{style}.{suffix}") as font,
                 ):
-                    self.assertEqual(font.getBestCmap().keys(), cmap.keys())
+                    extras = set(map(ord, "ĔĕĬĭĸŎŏǓǔǾǿȞȟʻ"))
+                    self.assertEqual(font.getBestCmap().keys(), cmap.keys() | extras)
                     self.assertEqual(font["name"].getDebugName(1), FAMILY)
                     self.assertEqual(font["name"].getDebugName(2), style)
                     self.assertEqual(font["OS/2"].usWeightClass, weight)
@@ -68,6 +70,22 @@ class FamilyTest(unittest.TestCase):
                     self.assertIn("GPOS", font)
                     for glyph in font.getGlyphOrder():
                         self.assertIn(font["hmtx"][glyph][0], (0, 600))
+
+    def test_extended_letters_compose_and_keep_their_cells(self):
+        for style in ["Regular", "Bold", "Variable"]:
+            with TTFont(self.root / f"TintlineMono-{style}.ttf") as font:
+                shape = Shape(font)
+                for char in "ĔĕĬĭŎŏǓǔǾǿȞȟĸʻ":
+                    target = font.getGlyphID(font.getBestCmap()[ord(char)])
+                    for text in [char, normalize("NFD", char)]:
+                        run = shape.run(text)
+                        self.assertEqual(
+                            [g.codepoint for g in run.glyph_infos], [target], text
+                        )
+                        self.assertEqual(run.glyph_positions[0].x_advance, 600)
+                        self.assertTrue(
+                            font["glyf"][font.getGlyphName(target)].numberOfContours
+                        )
 
     def test_printable_ascii_needs_no_unused_components_or_positioning(self):
         base = make_base(400, "ASCII")

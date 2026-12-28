@@ -6,7 +6,7 @@ Tintline Mono colors code as you type. It works in a plain text box or a code bl
 
 This is a public preview, version 0.3.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
-The full Regular web font is 44.6 KB. The variable web font is 77.3 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
+The full Regular web font is 45.5 KB. The variable web font is 77.9 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
 
 | What you need | What to load |
 | --- | --- |
@@ -49,7 +49,7 @@ uv run codeblock.py --standalone --language python --palette auto example.py -o 
 | `tintline-live.js` and `tintline-live.css` | Multiline colors in a native text box, under 5 KB with gzip |
 | `tintline-editor.js` and `tintline-live.css` | Incremental editing for larger files, under 7 KB with gzip. Use only one helper. |
 
-The full faces cover 889 Unicode characters. They include Latin, Cyrillic, combining marks, box drawing and symbols. The advance is 600 units per 1,000-unit em, with zero-width marks. A slashed zero, a flagged one and distinct `I`, `l`, `i` and `j` help separate similar forms.
+The full faces cover 903 Unicode characters. They include Latin, Cyrillic, combining marks, box drawing and symbols. The advance is 600 units per 1,000-unit em, with zero-width marks. A slashed zero, a flagged one and distinct `I`, `l`, `i` and `j` help separate similar forms.
 
 ## How it works
 

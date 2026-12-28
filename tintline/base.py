@@ -1,4 +1,4 @@
-"""Create a static cut while keeping the source's character map and mark anchors."""
+"""Prepare the source outlines, character map and mark anchors for each cut."""
 
 from hashlib import sha256
 from pathlib import Path
@@ -11,6 +11,7 @@ from fontTools.ttLib.reorderGlyphs import reorderGlyphs
 from fontTools.varLib.instancer import instantiateVariableFont
 
 from tintline.drawing import redraw
+from tintline.letters import SLASHED, extend
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source" / "GeistMono.ttf"
@@ -84,12 +85,18 @@ def _top_anchors(font: TTFont) -> None:
     stacked = buildBaseRecord([buildAnchor(300, 730)])
     for cp, name in cmap.items():
         parts = normalize("NFD", chr(cp))
+        if chr(cp) in SLASHED:
+            source, _ = SLASHED[chr(cp)]
+            anchors[name] = anchors[cmap[ord(source)]]
+            continue
         if len(parts) == 2 and parts[1] in "\u0302\u0303\u0304\u0306\u0308\u030c":
             # A second accent must clear the first, including at Black.
             anchors[name] = raised if glyphs[name].yMax > 775 else stacked
             classes[name] = 1
             continue
-        if not 0x400 <= cp <= 0x52F or name in anchors or not chr(cp).isalpha():
+        if name in anchors or not chr(cp).isalpha():
+            continue
+        if not (0x400 <= cp <= 0x52F or chr(cp) == "ĸ"):
             continue
         # Reuse a centered anchor that follows the weight axis. The
         # upturn of Ґ rises beyond the ordinary capital height.
@@ -123,6 +130,8 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     cut = subset.Subsetter(options)
     cut.populate(unicodes=WEB_CUTS[coverage] if coverage else font.getBestCmap())
     cut.subset(font)
+    if not coverage:
+        extend(font)
     if coverage != "ASCII":
         _top_anchors(font)
     # Windows 10 color fonts require a blank GID 1. Group the zero-width
