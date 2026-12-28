@@ -42,10 +42,10 @@ class ShapingTest(unittest.TestCase):
         highlight(font)
         cls.shape = Shape(font)
 
-    def expect(self, *segments):
+    def expect(self, *segments, **features):
         line = "".join(string for _, string in segments)
         expected = [role for role, string in segments for _ in string]
-        actual = self.shape.colors(line)
+        actual = self.shape.colors(line, **features)
         self.assertEqual(len(line), len(actual), line)
         for index, (want, got) in enumerate(zip(expected, actual)):
             if not line[index].isspace():

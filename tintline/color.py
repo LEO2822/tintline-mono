@@ -52,7 +52,6 @@ class Rules:
         self.bases = {}
         self.definitions = []
         self.passes = []
-        self.group("raw", self.alphabet)
         self.group(
             "word", self.names(ch for ch in self.cmap if ch.isalnum() or ch in "_$")
         )
@@ -83,6 +82,12 @@ class Rules:
         self.group(target, copies)
         self.definitions.append(
             f"lookup to{tag} {{ sub @{source} by @{target}; }} to{tag};"
+        )
+        return copies
+
+    def option(self, tag, label, body):
+        self.definitions.append(
+            f'feature {tag} {{ featureNames {{ name "{label}"; }}; {body} }} {tag};'
         )
 
     def scan(self, name: str, body: str):
@@ -122,7 +127,7 @@ class Rules:
                 "} calt;",
             ]
         )
-        addOpenTypeFeaturesFromString(font, source, tables=["GSUB"])
+        addOpenTypeFeaturesFromString(font, source, tables=["GSUB", "name"])
         self._extend_anchors()
         font["OS/2"].usMaxContext = maxCtxFont(font)
         font["COLR"] = buildCOLR(self.layers, version=0)

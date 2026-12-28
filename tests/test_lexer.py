@@ -62,3 +62,18 @@ class ContextTest(ShapingTest):
     def test_contextual_alternates_can_be_disabled(self):
         text = 'x = "a"; // b'
         self.assertEqual(self.shape.colors(text, calt=False), [None] * len(text))
+
+    def test_optional_comment_conventions(self):
+        self.expect((None, "q = x // n "), (C, "#comment"), ss01=True)
+        self.expect((None, "x = "), (S, '"#y//z--w"'), (C, "#python"), ss01=True)
+        self.expect((None, "x "), (C, "// 2"), ss02=True)
+        self.expect((None, "q--"), (None, " # label"), ss02=True)
+        self.expect((None, "x"), (C, "--comment"), ss03=True)
+        self.expect((S, "'--#//'"), (None, " // id"), ss03=True)
+        for tag in ("ss02", "ss03"):
+            self.expect((C, "/* # -- */"), (None, " x"), **{tag: True})
+
+    def test_explicit_continuation(self):
+        for body in ["inside */", "*/", '   * "return" */', "/* */"]:
+            self.expect((C, body), (None, " x = "), (S, '"q"'), ss04=True)
+        self.expect((C, "right through the end"), ss04=True)

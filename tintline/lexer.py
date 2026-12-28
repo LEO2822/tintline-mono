@@ -4,6 +4,41 @@ from tintline.color import IDENT, Role, Rules
 from tintline.words import evidence, keywords
 
 
+def comment_options(rules: Rules):
+    # These neutral aliases only change which delimiters can start a comment.
+    # They remain normal input to the string states, including escaped quotes.
+    rules.alphabet.extend(rules.variants("Plain", None, "/#-"))
+    rules.alphabet.extend(rules.variants("Start", None, "/#-"))
+    rules.group("raw", rules.alphabet)
+    rules.option(
+        "ss01",
+        "Python comments",
+        """
+        sub slash by slash.Plain;
+        sub numbersign by numbersign.Start;
+        sub hyphen' hyphen by hyphen.Plain;
+    """,
+    )
+    rules.option(
+        "ss02",
+        "C family comments",
+        """
+        sub numbersign by numbersign.Plain;
+        sub slash' slash by slash.Start;
+        sub hyphen' hyphen by hyphen.Plain;
+    """,
+    )
+    rules.option(
+        "ss03",
+        "SQL comments",
+        """
+        sub numbersign by numbersign.Plain;
+        sub slash' slash by slash.Plain;
+        sub hyphen' hyphen by hyphen.Start;
+    """,
+    )
+
+
 def strings_and_comments(rules: Rules):
     quotes = {"Dq": "quotedbl", "Sq": "quotesingle", "Bt": "grave"}
     rules.variants("Line", Role.COMMENT)
@@ -15,13 +50,26 @@ def strings_and_comments(rules: Rules):
     rules.group("doublePrefix", rules.names("fFbB"))
     rules.group("digits", rules.names("0123456789"))
     # Most adjacent glyphs in source code cannot open a string or comment.
-    openers = set(rules.names("/#-\"'`"))
+    openers = set(rules.names("/#-\"'`")) | {
+        "slash.Start",
+        "numbersign.Start",
+        "hyphen.Start",
+    }
     rules.group("ordinary", [g for g in rules.alphabet if g not in openers])
+    rules.option(
+        "ss04",
+        "Continue block comment",
+        """
+        ignore sub [@raw @vBlock] @raw';
+        sub @raw' lookup toBlock;
+    """,
+    )
     body = [
         "sub @vLine @raw' lookup toLine;",
         "ignore sub [@raw @vClose @vStop] @ordinary';",
         "sub @vOpen @raw' lookup toBlock;",
         "sub asterisk.Block slash' lookup toStop;",
+        "sub asterisk.Block [slash.Start slash.Plain]' by slash.Stop;",
         "sub @vBlock @raw' lookup toBlock;",
     ]
     for state, quote in quotes.items():
@@ -37,6 +85,7 @@ def strings_and_comments(rules: Rules):
         )
     body.extend(
         [
+            "sub @vStart' lookup toLine;",
             "ignore sub colon slash' slash;",
             "ignore sub colon slash slash' slash;",
             "ignore sub [@word parenright bracketright] space slash' slash space @digits;",
@@ -109,6 +158,7 @@ def calls(rules: Rules):
 
 def highlight(font):
     rules = Rules(font)
+    comment_options(rules)
     strings_and_comments(rules)
     keywords(rules)
     numbers(rules)
