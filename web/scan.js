@@ -62,7 +62,7 @@ function regexEnd(text, start) {
 
 // Only emit intervals that can lose context in a separate shaping run.
 // Offsets use UTF-16, the same units as textarea selectionStart and slice.
-export function regions(text, language, limit = Infinity, full = false) {
+export function regions(text, language, limit = Infinity, full = false, task) {
   if (!Object.hasOwn(profiles, language)) throw new RangeError("Unknown language");
   const script = language === "javascript" || language === "typescript";
   const cFamily = language === "c" || language === "cpp";
@@ -73,18 +73,26 @@ export function regions(text, language, limit = Infinity, full = false) {
   const opener = raw[language];
   // Most code needs only delimiters. If an expression needs operator context,
   // restart once with the full scanner, including everything before it.
-  const next = script && !full && !text.startsWith("#!") ? nextToken.go : nextToken[language];
+  const next =
+    script && !full && !task && !text.startsWith("#!") ? nextToken.go : nextToken[language];
   const comment = python ? "#" : sql ? "--" : "//";
   const ranges = [];
-  const templates = [];
-  const parens = [];
-  const blocks = [];
-  let statement = true;
-  let operand = true;
-  let control = false;
-  let member = false;
-  let i = 0;
+  let [i, statement, operand, control, member, templates, parens, blocks] = task?.resume ?? [
+    0,
+    true,
+    true,
+    false,
+    false,
+    [],
+    [],
+    [],
+  ];
   while (i < text.length) {
+    // Pause only between tokens. Offsets and lookarounds stay relative to the full text.
+    if (task && i >= task.until) {
+      task.resume = [i, statement, operand, control, member, templates, parens, blocks];
+      return ranges;
+    }
     if (next) {
       const hit = at(next, text, i);
       if (!hit) break;
@@ -237,5 +245,6 @@ export function regions(text, language, limit = Infinity, full = false) {
       ranges.push([start, i, kind]);
     }
   }
+  if (task) task.resume = null;
   return ranges;
 }

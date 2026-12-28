@@ -26,6 +26,34 @@ test("only named languages can select a grammar", () => {
     expect(() => regions("text", name)).toThrow(RangeError);
 });
 
+test("suspended scans retain every stack and full-document offset", () => {
+  const fixtures = cases.map(([language, ...parts]) => [
+    language,
+    parts.map((v) => (typeof v === "string" ? v : Object.values(v)[0])).join(""),
+  ]);
+  fixtures.push(
+    ["javascript", `if ((x)) { a /= \`hi \${v ? \`\${x/y}\` : /[/*]/g}\`; }\n/a/.test(x)`],
+    ["typescript", "const view = <a>Don’t</a\n >; /* 🦀\n*/"],
+    ["javascript", `${"#!/bin/js\n".repeat(10)}x / y /\nreturn /[\\/]/;`],
+    ["sql", "select $abc$ one\ntwo $abc$, E'\\'' /* nested /* note */ s */;"],
+  );
+  for (const [language, text] of fixtures) {
+    const expected = regions(text, language);
+    for (const size of [1, 3, 13, 100]) {
+      const task = { until: size };
+      const found = [];
+      do {
+        found.push(...regions(text, language, Infinity, false, task));
+        if (task.resume) {
+          expect(task.resume[0]).toBeGreaterThanOrEqual(task.until);
+          task.until = task.resume[0] + size;
+        }
+      } while (task.resume);
+      expect(found).toEqual(expected);
+    }
+  }
+});
+
 test("large nesting does not require recursion", () => {
   const source = `${"/*".repeat(5000)}return${"*/".repeat(5000)}`;
   expect(regions(source, "rust")).toEqual([[0, source.length, "comment"]]);
