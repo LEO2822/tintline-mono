@@ -17,11 +17,17 @@ abstract any bigint boolean declare infer keyof namespace never number object re
 string symbol type unknown satisfies Record ReadonlyArray
 """
 )
-C = """
+C_INTEGERS = """
+int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t intptr_t uintptr_t ptrdiff_t
+"""
+C = (
+    C_INTEGERS
+    + """
 auto bool break case char const continue default do double else enum extern float for
 goto if inline int long register return short signed sizeof static struct switch typedef
 union unsigned void volatile while true false NULL TRUE FALSE size_t
 """
+)
 CPP = (
     C
     + """

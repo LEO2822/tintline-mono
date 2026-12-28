@@ -42,7 +42,7 @@ def rgba(rgb):
     return (r / 255, g / 255, b / 255, 1.0)
 
 
-def share_layers(font: TTFont, *, compact_alphabet=False) -> None:
+def share_layers(font: TTFont, *, first_use=False) -> None:
     """Group identical paint records without changing the order of base glyphs."""
     colr = font["COLR"]
     table = otTables.COLR()
@@ -57,12 +57,9 @@ def share_layers(font: TTFont, *, compact_alphabet=False) -> None:
     original = table.LayerRecordArray.LayerRecord
 
     # Group by palette so neighboring layer indices form compressible runs.
-    # For the small web cuts the order of first use compresses better.
     def order(record):
         layer = original[record.FirstLayerIndex]
-        return layer.PaletteIndex, 0 if compact_alphabet else glyph_ids[
-            layer.LayerGlyph
-        ]
+        return layer.PaletteIndex, 0 if first_use else glyph_ids[layer.LayerGlyph]
 
     indices = {}
     unique = []

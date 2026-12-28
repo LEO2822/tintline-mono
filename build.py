@@ -1,6 +1,7 @@
 """Build the entire family offline, including compressed web fonts."""
 
 from argparse import ArgumentParser
+from io import BytesIO
 from pathlib import Path
 
 from fontTools.ttLib.woff2 import WOFF2FlavorData
@@ -9,6 +10,20 @@ from tintline.base import ROOT, STYLES, WEB_CUTS, make_base
 from tintline.color import share_layers
 from tintline.lexer import highlight
 from tintline.variable import make_variable
+
+
+def compressed(font, *, subset):
+    font.flavor = "woff2"
+    font.flavorData = WOFF2FlavorData(transformedTables={"glyf", "loca", "hmtx"})
+    # For small alphabets either first use or glyph order can compress best.
+    # Keep the shorter lossless encoding without changing the glyphs or rules.
+    candidates = []
+    for first_use in (False, True) if subset else (False,):
+        share_layers(font, first_use=first_use)
+        stream = BytesIO()
+        font.save(stream)
+        candidates.append(stream.getvalue())
+    return min(candidates, key=len)
 
 
 def build(output: Path) -> None:
@@ -29,17 +44,13 @@ def build(output: Path) -> None:
         # Several variant sets are only used as classes by contextual rules.
         font["GSUB"].prune_lookups()
         font["post"].formatType = 3.0
-        share_layers(font, compact_alphabet=bool(cut))
         for fmt in ("woff2",) if cut else ("woff2", "ttf"):
             file = output / f"TintlineMono-{style}.{fmt}"
             if fmt == "woff2":
-                font.flavor = fmt
-                font.flavorData = WOFF2FlavorData(
-                    transformedTables={"glyf", "loca", "hmtx"}
-                )
+                file.write_bytes(compressed(font, subset=bool(cut)))
             else:
                 font.flavor = font.flavorData = None
-            font.save(file)
+                font.save(file)
             print(f"{file.name}: {file.stat().st_size:,} bytes")
 
 

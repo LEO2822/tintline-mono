@@ -3,7 +3,7 @@
 from string import ascii_letters, ascii_uppercase, digits
 
 from tintline.color import IDENT, Role, Rules
-from tintline.vocabulary import DICTIONARIES, exceptions
+from tintline.vocabulary import C_INTEGERS, DICTIONARIES, exceptions
 
 STRONG = """
 async await catch const debugger enum export extends function implements import instanceof
@@ -51,7 +51,9 @@ guard fun sealed suspend companion internal end unless until require module resc
 then fi done local echo exit unset record partial init
 auto register mutable asm
 """
-TYPES = """
+TYPES = (
+    C_INTEGERS
+    + """
 bool boolean byte char double float int long short string str number bigint symbol dict tuple list
 unknown never any object usize isize u8 u16 u32 u64 u128 i8 i16 i32 i64 i128 f32 f64
 uint uint8 uint16 uint32 uint64 int8 int16 int32 int64 float32 float64 rune error
@@ -59,6 +61,7 @@ String Boolean Number Array Object Date Promise RegExp Set Map Record ReadonlyAr
 Buffer BigInt Symbol Result Option Some Ok Err Vec Box HashMap HashSet Self
 size_t wchar_t char16_t char32_t uintptr
 """
+)
 VALUES = (
     "true false null undefined NaN Infinity nullptr nil None True False NULL TRUE FALSE"
 )

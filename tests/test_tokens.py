@@ -218,6 +218,32 @@ class TokenTest(ShapingTest):
             (K, "let"), (P, " var = "), (N, "2"), (P, ";"), ss02=True, ss05=True
         )
 
+    def test_c_integer_types_need_a_complete_identifier(self):
+        for profile in ("ss11", "ss12"):
+            for prefix in ("int", "uint"):
+                for width in (8, 16, 32, 64):
+                    token = f"{prefix}{width}_t"
+                    self.expect(
+                        (T, token),
+                        (P, " x = "),
+                        (N, "0"),
+                        (P, ";"),
+                        ss02=True,
+                        **{profile: True},
+                    )
+                    self.expect(
+                        (P, f"my_{token} obj.{token} {token}_ptr;"),
+                        ss02=True,
+                        **{profile: True},
+                    )
+            self.expect(
+                (T, "uintptr_t intptr_t ptrdiff_t"),
+                (P, " x;"),
+                ss02=True,
+                **{profile: True},
+            )
+        self.expect((P, "uint32_t = "), (N, "0"), ss01=True)
+
     def test_sql_vocabulary(self):
         self.expect(
             (K, "Select"),
