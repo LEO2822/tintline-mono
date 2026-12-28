@@ -23,7 +23,7 @@ For a bundled site, import `tintline-mono/tintline.css` from the installed packa
 Some bundlers embed every font inside the stylesheet. With Bun 1.5, use the `copy` loader to keep separate, cacheable files.
 
 ```sh
-bun add ./tintline-mono-0.1.0.tgz
+bun add ./tintline-mono-0.2.0.tgz
 ```
 
 Add the following line to `page.css`.
@@ -91,6 +91,7 @@ The default rules need no language setting. For a known language, set one of the
 | `data-comments="c"` | `ss02` | Treat `//` and `/*` as comments. Keep `#`, `--` and uppercase SQL identifiers as code. |
 | `data-comments="rust"` | `ss02` and `ss05` | Use C comments. Distinguish lifetimes and loop labels from character literals. |
 | `data-comments="sql"` | `ss03` | Use SQL keywords in any case, `--` and `/*` comments, and standard SQL quotes without backslash escapes. |
+| `data-comments="doc"` | `ss02` and `ss08` | Color a leading `* ` or `*/` in a C-style documentation block. Ignore leading spaces. |
 | `data-comments="continue"` | `ss04` | Start this line inside a block comment until the first `*/`. |
 
 For the last setting, mark each continuation line separately in preformatted text. It works even if the app shapes lines independently.
@@ -101,7 +102,62 @@ For the last setting, mark each continuation line separately in preformatted tex
 <span class="tintline" data-comments="continue">*/ return 42;</span></pre>
 ```
 
+The documentation setting works inside the font. It can mistake a line like `* rate` for a comment. Use it only for code with starred comments. The default stays unchanged.
+
+### Edit across lines
+
+For desktop text boxes, keep both `tintline-live` files beside `tintline.css`. The optional helper runs offline. No installation or network service is required.
+
+```html
+<link rel="stylesheet" href="tintline.css">
+<link rel="stylesheet" href="tintline-live.css">
+<script src="tintline-live.js" defer></script>
+<div class="tintline-live">
+  <textarea class="tintline" data-palette="ink" data-comments="c"
+    data-language="javascript" wrap="off" spellcheck="false"
+    aria-label="Source" rows="6" style="font-size:16px; line-height:24px">/* A comment
+return 42;
+*/ return 42;</textarea>
+</div>
+```
+
+Keep the wrapper around the text box. Choose a palette and a fixed whole-pixel line height. Keep scrolling inside the field. Use plain text and escape `&`, `<` and `>` when inserting source into HTML.
+
+| `data-language` | `data-comments` for font-only use |
+| --- | --- |
+| `javascript`, `typescript`, `c`, `cpp`, `go`, `json` | `c` |
+| `python`, `rust`, `sql` | Same as the language |
+
+The script finds existing fields when it loads. For a field added later, call `Tintline.attach(field)`. Calling it again returns the same controller.
+
+```js
+const editor = Tintline.attach(field);
+field.value = nextSource;
+editor.refresh();
+// When removing the editor
+editor.destroy();
+```
+
+**Call `refresh()` after code changes the value, calls `setRangeText()` or moves the field.** Those changes can leave the old text visible until the next update. Normal typing, pasting, undo, scrolling and form resets update automatically. Destroy and attach again if you change wrappers.
+
+With a bundler, import both stylesheets and `{ attach }` from `tintline-mono/live`. Call `attach(field)` yourself. Omit the classic script in that setup.
+
+`editor.active` reports whether the extra layer is visible. Set `data-multiline="off"` to use only the font. Set `data-highlight="off"` for plain text.
+
+The helper draws only visible lines and a few nearby rows. The original field handles selection, copying, form submission and undo. The extra layer stays hidden from assistive technology.
+
+It uses the native field for ordinary text, touch-first devices, input composition, right-to-left text, wrapping and unsupported layouts. Print and forced colors use plain text. Avoid transitions, transforms, text shadows, custom selection rules and color overrides on the field.
+
+For large inputs the live layer stops at 524,288 UTF-16 units, 25,000 rows or 8,192 units per line. A dense viewport also uses the native field. Use a full editor for very large files.
+
 ### Keep multiline examples in color
+
+For published code, generate HTML once. The page needs only the base stylesheet and font. With the JavaScript package, use this during the build.
+
+```js
+import { renderCode } from "tintline-mono/render";
+const html = renderCode(source, "javascript", "auto");
+```
 
 The optional `codeblock.py` tool prepares static HTML before you publish. It needs Python 3.12 or later and no external packages.
 
@@ -119,7 +175,7 @@ uv run codeblock.py --standalone --language python --palette auto example.py > e
 
 The resulting page needs no installation or network. It includes the stylesheet, the license and one font. ASCII text gets the ASCII cut. Latin-1 text gets the Latin cut. Other input gets Regular. Characters outside the family still need a local fallback font.
 
-Use `--language` with `python`, `javascript`, `typescript`, `rust`, `go`, `sql`, `c`, `cpp` or `json`. The scanner handles common comments, Python triple quotes, JavaScript template strings, Rust and C++ raw strings, and PostgreSQL dollar quotes. It also marks nested Rust and SQL comments. Complex interpolation, custom delimiters and regular expressions can confuse it. Use a parser if you need exact results.
+The exporters and live helper use the nine language names above. They recognize Python triple quotes, JavaScript templates, common regular expressions, Rust and C++ raw strings, and PostgreSQL dollar quotes. Nested Rust and SQL comments are supported. A dollar-quoted function body keeps the outer string color. Use a language parser for exact syntax.
 
 You can also add the spans directly inside a `tintline` element.
 

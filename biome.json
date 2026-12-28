@@ -6,6 +6,7 @@
       "*.css",
       "*.html",
       "web/*.js",
+      "web/*.d.ts",
       "tests/*.js",
       "biome.json",
       "package.json"

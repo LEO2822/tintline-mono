@@ -4,9 +4,16 @@ Tintline Mono colors code as you type. It works in a plain text box or a code bl
 
 [Try the playground](index.html) · [Open the single-file demo](downloads/TintlineMono-demo.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
 
-This is a public preview, version 0.1.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
+This is a public preview, version 0.2.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
-The full Regular web font is 52.1 KB. The variable web font is 85.0 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
+The full Regular web font is 51.2 KB. The variable web font is 83.5 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
+
+| What you need | What to load |
+| --- | --- |
+| Everyday code | One font and `tintline.css` |
+| Starred documentation comments | Add `data-comments="doc"`. The font handles these lines by itself. |
+| Published multiline code | [Generate HTML once](INSTALL.md#keep-multiline-examples-in-color) in JavaScript or Python. No browser script. |
+| Editable multiline code | [Add the local editor helper](INSTALL.md#edit-across-lines) for desktop text boxes. |
 
 ## Use it
 
@@ -36,7 +43,8 @@ uv run codeblock.py --standalone --language python --palette auto example.py > s
 | Variable | A continuous 100 to 900 weight axis with nine named styles |
 | ASCII and Latin | Small Regular web files for known character sets |
 | Stylesheet | Six palettes, automatic light and dark mode, language hints and a plain-text switch |
-| Optional HTML exporter | Build-time hints for multiline examples with no browser script |
+| Optional HTML exporters | Build-time hints for multiline examples in nine languages |
+| Optional live helper | Repaint the visible rows of a native text area when a token crosses lines |
 
 The full faces cover 889 Unicode characters. They include Latin, Cyrillic, combining marks, box drawing and symbols. The advance is 600 units per 1,000-unit em, with zero-width marks. A slashed zero, a flagged one and distinct `I`, `l`, `i` and `j` help separate similar forms.
 
@@ -49,7 +57,7 @@ text -> strings and comments -> whole words -> numbers and calls
 
 The font uses OpenType contextual alternates (`calt`). A substituted letter can carry the current quote or comment state to its next neighbor. Subsequent rules recognize whole tokens and check nearby code before coloring ambiguous words.
 
-Each color glyph points to the original outline and a palette entry. A monochrome fallback keeps the same letter and width. The font has no embedded executable code. The playground script controls the user interface.
+Each color glyph points to the original outline and a palette entry. A monochrome fallback keeps the same letter and width. The font has no embedded executable code. The separate helper can track comments and strings across lines in the playground.
 
 The rules see only the text that an app sends to the font at once. Line breaks, tabs, script changes and fallback fonts can interrupt a string or comment. Regular expressions, interpolation, plain English and ambiguous names can receive the wrong colors. Some apps disable font features or override the colors.
 
@@ -69,11 +77,11 @@ The release command rebuilds the fonts, checks formatting and lint, runs the tes
 
 | Output | Purpose |
 | --- | --- |
-| `downloads/TintlineMono.zip` | Fonts, stylesheet, license, guide, no-script demo and optional exporter |
+| `downloads/TintlineMono.zip` | Fonts, stylesheets, license, guide, no-script demo, optional helper and Python exporter |
 | `downloads/TintlineMono-demo.html` | Shareable, editable offline demo with the full Regular font |
 | `downloads/SHA256SUMS` | Checksum for the download |
 | `dist/TintlineMono-site.zip` | Static website with a playground and local download links |
-| `dist/tintline-mono-0.1.0.tgz` | Local package for a bundler |
+| `dist/tintline-mono-0.2.0.tgz` | Local package with editor and static rendering modules plus TypeScript declarations |
 | `dist/SHA256SUMS` | Checksums for the verified package and site ZIP |
 
 To host the site, extract only the site ZIP into a static hosting directory. Serve the WOFF2 files as `font/woff2`. The site uses relative paths and needs no server-side code. The release command does not publish anything.

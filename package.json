@@ -1,12 +1,21 @@
 {
   "name": "tintline-mono",
-  "version": "0.1.0",
-  "description": "A self-hosted monospaced color font for code. No script or tokenizer required.",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "A self-hosted color font for code with optional offline multiline support.",
   "license": "OFL-1.1",
   "style": "./tintline.css",
   "files": [
     "fonts",
     "tintline.css",
+    "tintline-live.css",
+    "tintline-live.js",
+    "web/live.js",
+    "web/paint.js",
+    "web/view.js",
+    "web/scan.js",
+    "web/render.js",
+    "web/*.d.ts",
     "OFL.txt",
     "INSTALL.md",
     "codeblock.py",
@@ -15,10 +24,21 @@
   "exports": {
     ".": "./tintline.css",
     "./tintline.css": "./tintline.css",
+    "./tintline-live.css": "./tintline-live.css",
+    "./tintline-live.js": "./tintline-live.js",
+    "./live": {
+      "types": "./web/live.d.ts",
+      "default": "./web/live.js"
+    },
+    "./render": {
+      "types": "./web/render.d.ts",
+      "default": "./web/render.js"
+    },
     "./fonts/*": "./fonts/*"
   },
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./tintline-live.js"
   ],
   "scripts": {
     "build:live": "bun build web/auto.js --target browser --format iife --minify --outfile tintline-live.js",

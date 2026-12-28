@@ -1,6 +1,8 @@
+import gzip
 import io
 import json
 import re
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -14,6 +16,21 @@ from tintline.base import ROOT
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_live_script_is_current_and_optional(self):
+        config = json.loads((ROOT / "package.json").read_text())
+        args = config["scripts"]["build:live"].partition(" --outfile")[0].split()
+        rebuilt = subprocess.run(args, cwd=ROOT, capture_output=True, check=True).stdout
+        self.assertTrue(
+            rebuilt == (ROOT / "tintline-live.js").read_bytes(),
+            "Run bun run build:live",
+        )
+        self.assertLess(len(gzip.compress(rebuilt)), 4096)
+        self.assertLess(
+            len(gzip.compress((ROOT / "tintline-live.css").read_bytes())), 1024
+        )
+        self.assertNotIn("tintline-live", (ROOT / "tintline.css").read_text())
+        self.assertNotIn("tintline-live", (ROOT / "example.html").read_text())
+
     def test_font_sizes_follow_download_files(self):
         html = '<a href="file.woff2" download>Test<span>WOFF2 · 1.2 KB</span></a>'
         sizes = {"file.woff2": 12345}

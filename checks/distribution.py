@@ -11,6 +11,16 @@ from zipfile import ZipFile
 from release import BUNDLE, SITE, checksums, portable_demo
 from tintline.base import ROOT
 
+MODULES = [
+    "web/live.d.ts",
+    "web/live.js",
+    "web/paint.js",
+    "web/render.d.ts",
+    "web/render.js",
+    "web/scan.js",
+    "web/view.js",
+]
+
 
 def read_sources(paths):
     return {name: (ROOT / name).read_bytes() for name in paths}
@@ -42,8 +52,29 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
             '{"name":"local-font-test","private":true}'
         )
         (folder / "page.css").write_text('@import "tintline-mono/tintline.css";')
+        (folder / "consumer.js").write_text("""
+            import { attach } from "tintline-mono/live";
+            import { renderCode } from "tintline-mono/render";
+            const markup = renderCode("/*\\nreturn <a>\\n*/", "javascript");
+            if (typeof attach !== "function" || !markup.includes('data-tintline="comment"')
+                || !markup.includes('&lt;a&gt;')) throw Error("Invalid package imports");
+        """)
+        (folder / "editor.js").write_text("""
+            import "tintline-mono/tintline-live.css";
+            export { attach } from "tintline-mono/live";
+        """)
         commands = [
             ["add", "--offline", "--ignore-scripts", str(package)],
+            ["consumer.js"],
+            [
+                "build",
+                "editor.js",
+                "--target",
+                "browser",
+                "--outdir",
+                "editor",
+                "--minify",
+            ],
             [
                 "build",
                 "page.css",
@@ -62,7 +93,15 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
                 check=True,
             )
         web = folder / "web"
+        live = folder / "editor"
+        if (
+            not (live / "editor.js").stat().st_size
+            or ".tintline-live" not in (live / "editor.css").read_text()
+        ):
+            raise ValueError("Editor exports missing from the offline package")
         css = (web / "page.css").read_text()
+        if ".tintline-live" in css or list(web.glob("*.js")):
+            raise ValueError("The base stylesheet must stay independent of the editor")
         fonts = list(web.glob("*.woff2"))
         expected = [data for name, data in sources.items() if name.endswith(".woff2")]
         if "data:" in css or any(font.name not in css for font in fonts):
@@ -78,7 +117,9 @@ def verify() -> None:
     website = dist / "TintlineMono-site.zip"
     bundle = ROOT / "downloads" / "TintlineMono.zip"
     files = read_sources(BUNDLE)
-    verify_package(package, files | read_sources(["package.json", "README.md"]))
+    verify_package(
+        package, files | read_sources(["package.json", "README.md", *MODULES])
+    )
     verify_zip(bundle, files | {"FILES.sha256": checksums(files)})
     if (bundle.parent / "SHA256SUMS").read_bytes() != checksums(
         {bundle.name: bundle.read_bytes()}

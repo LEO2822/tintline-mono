@@ -18,6 +18,8 @@ FONTS = [
 BUNDLE = [
     *FONTS,
     "tintline.css",
+    "tintline-live.js",
+    "tintline-live.css",
     "INSTALL.md",
     "OFL.txt",
     "example.html",
@@ -29,6 +31,8 @@ SITE = [
     "mark.svg",
     "site.css",
     "playground.js",
+    "tintline-live.js",
+    "tintline-live.css",
     "example.html",
     "tintline.css",
     "OFL.txt",
