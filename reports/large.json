@@ -1,0 +1,47 @@
+{
+  "division": true,
+  "inputs": ["a", "Backspace", "Enter", "Backspace"],
+  "samples_per_case": 32,
+  "live_script": {"bytes": 9643, "sha256": "30d3d58ba85f3863699d3d54fe5727ce213f1e8c773a1d8a52b24a41b2af70a3"},
+  "editor_script": {"bytes": 14796, "sha256": "89da0246c83410fb03c18705bcf277330cc678bf520e7b909bd8a6e20627e38e"},
+  "live_style": {"bytes": 1426, "sha256": "3ae192581e25cd9a79fcda9d8aed72531bad44cee4745657639fd53a57f8e1eb"},
+  "base_style": {"bytes": 4707, "sha256": "ca4c571217fee2550c412c4090da1dc5925a3843373706ada3717b74706a92c8"},
+  "regular_font": {"bytes": 48072, "sha256": "11bb8a5b4a51392934fb8e4e398d4f7667cac1e3d362e14f70e8d5773c430993"},
+  "browsers": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "measurements": [
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "font_only", "initial_layout_ms": 2073.4, "beforeinput_to_input": {"p50_ms": 5.8, "p95_ms": 7.9}, "beforeinput_to_frame_layout": {"p50_ms": 15.75, "p95_ms": 16.6}, "keydown_to_frame_layout": {"p50_ms": 15.75, "p95_ms": 16.7}, "keydown_to_following_frame": {"p50_ms": 32.4, "p95_ms": 33.1}},
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "multiline", "initial_layout_ms": 2095.2, "beforeinput_to_input": {"p50_ms": 5.1, "p95_ms": 6.3}, "beforeinput_to_frame_layout": {"p50_ms": 24.05, "p95_ms": 25.7}, "keydown_to_frame_layout": {"p50_ms": 24.1, "p95_ms": 25.7}, "keydown_to_following_frame": {"p50_ms": 32.65, "p95_ms": 34.6}},
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "incremental", "initial_layout_ms": 2070.5, "beforeinput_to_input": {"p50_ms": 5.4, "p95_ms": 7}, "beforeinput_to_frame_layout": {"p50_ms": 20.65, "p95_ms": 22}, "keydown_to_frame_layout": {"p50_ms": 20.65, "p95_ms": 22}, "keydown_to_following_frame": {"p50_ms": 32.45, "p95_ms": 33.8}},
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "fast", "initial_layout_ms": 90.3, "beforeinput_to_input": {"p50_ms": 11.8, "p95_ms": 14.5}, "beforeinput_to_frame_layout": {"p50_ms": 14.85, "p95_ms": 17.6}, "keydown_to_frame_layout": {"p50_ms": 14.85, "p95_ms": 17.6}, "keydown_to_following_frame": {"p50_ms": 29.75, "p95_ms": 33}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "font_only", "initial_layout_ms": 2081.2, "beforeinput_to_input": {"p50_ms": 8.25, "p95_ms": 17.8}, "beforeinput_to_frame_layout": {"p50_ms": 16.05, "p95_ms": 17.9}, "keydown_to_frame_layout": {"p50_ms": 16.05, "p95_ms": 18.8}, "keydown_to_following_frame": {"p50_ms": 32.5, "p95_ms": 33.1}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "multiline", "initial_layout_ms": 2088.3, "beforeinput_to_input": {"p50_ms": 6.6, "p95_ms": 16.1}, "beforeinput_to_frame_layout": {"p50_ms": 24.3, "p95_ms": 26.2}, "keydown_to_frame_layout": {"p50_ms": 24.6, "p95_ms": 26.3}, "keydown_to_following_frame": {"p50_ms": 32.55, "p95_ms": 34.3}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "incremental", "initial_layout_ms": 2081.5, "beforeinput_to_input": {"p50_ms": 6.75, "p95_ms": 16.3}, "beforeinput_to_frame_layout": {"p50_ms": 21.05, "p95_ms": 22.2}, "keydown_to_frame_layout": {"p50_ms": 21.2, "p95_ms": 22.3}, "keydown_to_following_frame": {"p50_ms": 32.45, "p95_ms": 33.4}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "fast", "initial_layout_ms": 92.3, "beforeinput_to_input": {"p50_ms": 12.55, "p95_ms": 17}, "beforeinput_to_frame_layout": {"p50_ms": 17.6, "p95_ms": 19}, "keydown_to_frame_layout": {"p50_ms": 17.6, "p95_ms": 19}, "keydown_to_following_frame": {"p50_ms": 32.5, "p95_ms": 34.2}}
+      ]
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "measurements": [
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "font_only", "initial_layout_ms": 100, "beforeinput_to_input": {"p50_ms": 0.0, "p95_ms": 1}, "beforeinput_to_frame_layout": {"p50_ms": 2.0, "p95_ms": 3}, "keydown_to_frame_layout": {"p50_ms": 2.0, "p95_ms": 3}, "keydown_to_following_frame": {"p50_ms": 8.0, "p95_ms": 9}},
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "multiline", "initial_layout_ms": 63, "beforeinput_to_input": {"p50_ms": 0.0, "p95_ms": 1}, "beforeinput_to_frame_layout": {"p50_ms": 24.0, "p95_ms": 25}, "keydown_to_frame_layout": {"p50_ms": 24.0, "p95_ms": 25}, "keydown_to_following_frame": {"p50_ms": 24.0, "p95_ms": 25}},
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "incremental", "initial_layout_ms": 43, "beforeinput_to_input": {"p50_ms": 0.0, "p95_ms": 1}, "beforeinput_to_frame_layout": {"p50_ms": 3.0, "p95_ms": 6}, "keydown_to_frame_layout": {"p50_ms": 3.0, "p95_ms": 6}, "keydown_to_following_frame": {"p50_ms": 9.0, "p95_ms": 13}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "font_only", "initial_layout_ms": 100, "beforeinput_to_input": {"p50_ms": 0.0, "p95_ms": 1}, "beforeinput_to_frame_layout": {"p50_ms": 3.0, "p95_ms": 4}, "keydown_to_frame_layout": {"p50_ms": 3.0, "p95_ms": 4}, "keydown_to_following_frame": {"p50_ms": 8.0, "p95_ms": 9}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "multiline", "initial_layout_ms": 63, "beforeinput_to_input": {"p50_ms": 0.0, "p95_ms": 2}, "beforeinput_to_frame_layout": {"p50_ms": 22.0, "p95_ms": 26}, "keydown_to_frame_layout": {"p50_ms": 22.0, "p95_ms": 26}, "keydown_to_following_frame": {"p50_ms": 23.0, "p95_ms": 28}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "incremental", "initial_layout_ms": 151, "beforeinput_to_input": {"p50_ms": 0.0, "p95_ms": 1}, "beforeinput_to_frame_layout": {"p50_ms": 6.0, "p95_ms": 8}, "keydown_to_frame_layout": {"p50_ms": 6.0, "p95_ms": 8}, "keydown_to_following_frame": {"p50_ms": 12.0, "p95_ms": 14}}
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "measurements": [
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "font_only", "initial_layout_ms": 27, "beforeinput_to_input": {"p50_ms": 18.0, "p95_ms": 19}, "beforeinput_to_frame_layout": {"p50_ms": 21.0, "p95_ms": 34}, "keydown_to_frame_layout": {"p50_ms": 24.0, "p95_ms": 35}, "keydown_to_following_frame": {"p50_ms": 33.0, "p95_ms": 49}},
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "multiline", "initial_layout_ms": 40, "beforeinput_to_input": {"p50_ms": 18.0, "p95_ms": 19}, "beforeinput_to_frame_layout": {"p50_ms": 30.0, "p95_ms": 44}, "keydown_to_frame_layout": {"p50_ms": 33.0, "p95_ms": 44}, "keydown_to_following_frame": {"p50_ms": 35.5, "p95_ms": 56}},
+        {"lines": 24999, "position": "start", "characters": 374959, "mode": "incremental", "initial_layout_ms": 29, "beforeinput_to_input": {"p50_ms": 18.0, "p95_ms": 19}, "beforeinput_to_frame_layout": {"p50_ms": 22.0, "p95_ms": 38}, "keydown_to_frame_layout": {"p50_ms": 26.0, "p95_ms": 38}, "keydown_to_following_frame": {"p50_ms": 29.5, "p95_ms": 51}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "font_only", "initial_layout_ms": 27, "beforeinput_to_input": {"p50_ms": 18.0, "p95_ms": 23}, "beforeinput_to_frame_layout": {"p50_ms": 50.0, "p95_ms": 54}, "keydown_to_frame_layout": {"p50_ms": 54.0, "p95_ms": 63}, "keydown_to_following_frame": {"p50_ms": 79.0, "p95_ms": 99}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "multiline", "initial_layout_ms": 41, "beforeinput_to_input": {"p50_ms": 18.0, "p95_ms": 22}, "beforeinput_to_frame_layout": {"p50_ms": 60.0, "p95_ms": 64}, "keydown_to_frame_layout": {"p50_ms": 63.0, "p95_ms": 74}, "keydown_to_following_frame": {"p50_ms": 88.0, "p95_ms": 100}},
+        {"lines": 24999, "position": "middle", "characters": 374959, "mode": "incremental", "initial_layout_ms": 48, "beforeinput_to_input": {"p50_ms": 17.5, "p95_ms": 22}, "beforeinput_to_frame_layout": {"p50_ms": 51.0, "p95_ms": 56}, "keydown_to_frame_layout": {"p50_ms": 55.0, "p95_ms": 64}, "keydown_to_following_frame": {"p50_ms": 80.0, "p95_ms": 99}}
+      ]
+    }
+  }
+}
