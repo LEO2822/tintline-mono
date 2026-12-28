@@ -4,12 +4,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from checks.package import publish_local, release
+from checks.package import inputs, publish_local, release
+from tintline.base import ROOT
 
 CONFIG = {"package.json": b'{"name":"tintline-mono","version":"0.3.0"}'}
 
 
 class StagedReleaseTest(unittest.TestCase):
+    def test_staging_does_not_create_a_second_formatter_root(self):
+        self.assertFalse({"biome.json", "biome.jsonc"}.intersection(inputs(ROOT)))
+
     def test_check_failure_leaves_downloads_alone(self):
         with (
             TemporaryDirectory() as folder,

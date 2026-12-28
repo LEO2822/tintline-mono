@@ -22,7 +22,6 @@ SOURCES = [
     "pyproject.toml",
     "uv.lock",
     "bun.lock",
-    "biome.json",
     "source/GeistMono.ttf",
     "source/OFL.txt",
 ]
