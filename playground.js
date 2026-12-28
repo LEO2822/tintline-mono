@@ -148,7 +148,8 @@ function updateSnippet() {
   const base = '<link rel="stylesheet" href="tintline.css">';
   const props = `class="tintline"${variable}
   data-palette="${palette.value}"${off}
-  data-comments="${comments[current]}"`;
+  data-comments="${comments[current]}"
+  data-language="${code.dataset.language}"`;
   const style = `font-size: ${size.value}px; font-weight: ${weight.value}`;
   const format = formats.querySelector(":checked").value;
   if (format === "block") {
@@ -159,8 +160,7 @@ ${sample[current]}</pre>`;
     return;
   }
   const editor = format === "live";
-  const label = editor ? ` data-language="${code.dataset.language}"` : "";
-  const field = `<textarea ${props}${label}
+  const field = `<textarea ${props}
   wrap="off" spellcheck="false"
   aria-label="Source" rows="6"
   style="${style};

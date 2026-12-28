@@ -121,6 +121,7 @@ export function painter(field) {
     for (const key of metrics) ink.style[key] = style[key];
     ink.dataset.palette = field.dataset.palette;
     ink.dataset.comments = profiles[lang];
+    ink.dataset.language = lang;
     ink.style.top = px(top + start * step - field.scrollTop);
     ink.style.left = px(parseFloat(style.paddingLeft) - field.scrollLeft);
     Object.assign(layer.style, {

@@ -8,7 +8,7 @@ test("static HTML keeps code as escaped text", () => {
     "clay",
   );
   expect(html).toBe(
-    '<pre class="tintline" data-comments="c" data-palette="clay"><code><span data-tintline="comment">/*\n&lt;/span&gt;&lt;img onerror=oops&gt;\n*/</span>\nreturn a &lt; b &amp;&amp; b &gt; c;</code></pre>',
+    '<pre class="tintline" data-comments="c" data-language="javascript" data-palette="clay"><code><span data-tintline="comment">/*\n&lt;/span&gt;&lt;img onerror=oops&gt;\n*/</span>\nreturn a &lt; b &amp;&amp; b &gt; c;</code></pre>',
   );
 });
 test("reject attribute injection and unexpected options", () => {

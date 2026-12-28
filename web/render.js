@@ -15,7 +15,7 @@ export function renderCode(source, language, palette = "ink") {
     throw new RangeError("Unsupported language or palette");
   const text = source.replace(/\r\n?/g, "\n");
   const parts = [
-    `<pre class="tintline" data-comments="${profiles[language]}" data-palette="${palette}"><code>`,
+    `<pre class="tintline" data-comments="${profiles[language]}" data-language="${language}" data-palette="${palette}"><code>`,
   ];
   let at = 0;
   for (const [start, end, role] of regions(text, language)) {

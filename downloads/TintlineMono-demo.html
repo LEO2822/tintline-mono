@@ -84,16 +84,53 @@
   --tintline-ink: #fff;
 }
 
-.tintline[data-comments="python"] {
+.tintline[data-comments="python"],
+.tintline[data-language="python"] {
   font-feature-settings:
     "calt" 1,
     "ss01" 1;
 }
 
-.tintline[data-comments="c"] {
+.tintline[data-comments="c"],
+.tintline[data-language="json"] {
   font-feature-settings:
     "calt" 1,
     "ss02" 1;
+}
+
+.tintline[data-language="javascript"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss09" 1;
+}
+
+.tintline[data-language="typescript"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss10" 1;
+}
+
+.tintline[data-language="c"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss11" 1;
+}
+
+.tintline[data-language="cpp"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss12" 1;
+}
+
+.tintline[data-language="go"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss13" 1;
 }
 
 .tintline[data-comments="doc"] {
@@ -103,14 +140,16 @@
     "ss08" 1;
 }
 
-.tintline[data-comments="rust"] {
+.tintline[data-comments="rust"],
+.tintline[data-language="rust"] {
   font-feature-settings:
     "calt" 1,
     "ss02" 1,
     "ss05" 1;
 }
 
-.tintline[data-comments="sql"] {
+.tintline[data-comments="sql"],
+.tintline[data-language="sql"] {
   font-feature-settings:
     "calt" 1,
     "ss03" 1;
@@ -146,6 +185,7 @@
 @media (forced-colors: active), print {
   .tintline,
   .tintline[data-comments],
+  .tintline[data-language],
   .tintline [data-tintline] {
     font-feature-settings: "calt" 0;
   }

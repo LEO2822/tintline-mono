@@ -153,6 +153,10 @@ def check(browser, width, url):
         tab.click()
         assert tab.get_attribute("aria-pressed") == "true"
         assert code.get_attribute("data-comments") == label
+        assert (
+            f'data-language="{code.get_attribute("data-language")}"'
+            in snippet.text_content()
+        )
         assert f'data-comments="{label}"' in snippet.text_content()
         assert code.evaluate("el=>el.scrollWidth <= el.clientWidth + 1"), (width, key)
     assert initial == code.input_value()

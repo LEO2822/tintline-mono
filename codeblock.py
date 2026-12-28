@@ -276,7 +276,7 @@ def render(source, language, palette="ink"):
     text = source.replace("\r\n", "\n").replace("\r", "\n")
     profile = PROFILES[language]
     output = [
-        f'<pre class="tintline" data-comments="{profile}" data-palette="{palette}"><code>'
+        f'<pre class="tintline" data-comments="{profile}" data-language="{language}" data-palette="{palette}"><code>'
     ]
     pos = 0
     for start, end, kind in regions(text, language):

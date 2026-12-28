@@ -104,6 +104,28 @@ For the last setting, mark each continuation line separately in preformatted tex
 
 The documentation setting works inside the font. It can mistake a line like `* rate` for a comment. Use it only for code with starred comments. The default stays unchanged.
 
+### Select language keywords
+
+Set `data-language` on the code block or text box. The font can filter keywords even when JavaScript is disabled. For example, `string` is a type in TypeScript and can stay a plain name in JavaScript.
+
+```html
+<pre class="tintline" data-language="typescript" data-palette="paper">const name: string = "Ada";</pre>
+```
+
+| Language | OpenType features |
+| --- | --- |
+| `javascript` | `ss02` and `ss09` |
+| `typescript` | `ss02` and `ss10` |
+| `c` | `ss02` and `ss11` |
+| `cpp` | `ss02` and `ss12` |
+| `go` | `ss02` and `ss13` |
+| `rust` | `ss02` and `ss05` |
+| `python` | `ss01` |
+| `sql` | `ss03` |
+| `json` | `ss02` |
+
+The word lists cover common keywords, built-in types and values. They cannot check declarations, scope or valid syntax. Leave `data-language` off for mixed code.
+
 ### Edit across lines
 
 For desktop text boxes, keep both `tintline-live` files beside `tintline.css`. The optional helper runs offline. No installation or network service is required.

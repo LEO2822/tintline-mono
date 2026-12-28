@@ -12,7 +12,7 @@ from codeblock import render, standalone
 from tintline.base import ROOT
 from tintline.color import PALETTES, Role
 
-SAMPLE = 'const ok: int = read(42, "text", true); // note'
+SAMPLE = 'const n: number = read(42, "ok", true); // note'
 CASES = {
     "python": ("yield end, total // count #comment", "#", Role.COMMENT),
     "c": ("total // 2", "2", Role.COMMENT),
@@ -22,6 +22,16 @@ CASES = {
     "rust": ("'outer: return", "n", Role.KEYWORD),
 }
 MULTILINE = "/* head\nreturn\nend */\nconst s = `A\nreturn\nB`; return 42;"
+LANGUAGES = {
+    "javascript": ("const", "string"),
+    "typescript": ("interface", "move"),
+    "python": ("yield", "end"),
+    "rust": ("let", "var"),
+    "go": ("range", "val"),
+    "c": ("register", "func"),
+    "cpp": ("constexpr", "str"),
+    "sql": ("Select", "let"),
+}
 
 
 def fixture(dest: Path):
@@ -65,6 +75,11 @@ def fixture(dest: Path):
         ]
     )
     path = dest / "check.html"
+    for language, (keyword, identifier) in LANGUAGES.items():
+        html.append(
+            f'<pre class="tintline" id="{language}" data-language="{language}" '
+            f'data-palette="paper">{keyword} {identifier};</pre>'
+        )
     path.write_text("".join(html))
     return path.as_uri()
 
@@ -138,6 +153,20 @@ def check(browser, url):
     assert all(r == g == b or g > r for _, (r, g, b) in raw.getcolors(65536))
     complete = Image.open(BytesIO(mixed.screenshot())).convert("RGB")
     assert contains(complete, PALETTES[1][2].split()[Role.NUMBER])
+    for language, (keyword, identifier) in LANGUAGES.items():
+        sample = page.locator(f"#{language}")
+        image = Image.open(BytesIO(sample.screenshot())).convert("RGB")
+        split = round((len(keyword) + 0.5) * 19.2)
+        assert contains(
+            image.crop((0, 0, split, 48)), PALETTES[1][2].split()[Role.KEYWORD]
+        ), language
+        names = image.crop(
+            (split, 0, split + round((len(identifier) + 0.5) * 19.2), 48)
+        )
+        assert contains(names, "24232a"), language
+        assert not any(contains(names, color) for color in PALETTES[1][2].split()), (
+            language
+        )
     area = page.locator("textarea")
     assert area.input_value() == SAMPLE
     area.fill("return 42;")
