@@ -8,7 +8,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 from build import build
 from tests.shaping import Shape
-from tintline.base import FAMILY, SOURCE, STYLES, VARIABLE_FAMILY, WEB_CUTS
+from tintline.base import FAMILY, ROOT, SOURCE, STYLES, VARIABLE_FAMILY, WEB_CUTS
 from tintline.color import FOREGROUND
 from tintline.variable import NAMES
 
@@ -20,6 +20,14 @@ class FamilyTest(unittest.TestCase):
         cls.addClassCleanup(folder.cleanup)
         cls.root = Path(folder.name)
         build(cls.root)
+
+    def test_shipped_fonts_match_a_clean_build(self):
+        for fresh in self.root.iterdir():
+            with self.subTest(font=fresh.name):
+                self.assertTrue(
+                    fresh.read_bytes() == (ROOT / "fonts" / fresh.name).read_bytes(),
+                    f"Rebuild {fresh.name} before packaging",
+                )
 
     def test_coverage_and_naming(self):
         with TTFont(SOURCE) as original:

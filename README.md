@@ -65,6 +65,7 @@ The release command rebuilds the fonts, checks formatting and lint, runs the tes
 | `downloads/SHA256SUMS` | Checksum for the download |
 | `dist/TintlineMono-site.zip` | Static website with a playground and local download links |
 | `dist/tintline-mono-0.1.0.tgz` | Local package for a bundler |
+| `dist/SHA256SUMS` | Checksums for the verified package and site ZIP |
 
 To host the site, extract only the site ZIP into a static hosting directory. Serve the WOFF2 files as `font/woff2`. The site uses relative paths and needs no server-side code. The release command does not publish anything.
 

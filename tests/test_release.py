@@ -1,16 +1,44 @@
+import io
 import json
 import re
+import tarfile
 import tempfile
 import unittest
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
 
+from checks.distribution import verify_package, verify_zip
 from release import BUNDLE, SITE, release, website
 from tintline.base import ROOT
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_package_checks_reject_changed_or_unexpected_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory) / "sample.tgz"
+            with tarfile.open(package, "w:gz") as archive:
+                entry = tarfile.TarInfo("package/a.css")
+                entry.size = 4
+                archive.addfile(entry, io.BytesIO(b"body"))
+            verify_package(package, {"a.css": b"body"})
+            for wrong in ({"a.css": b"new"}, {}, {"a.css": b"body", "more": b""}):
+                with self.assertRaises(ValueError):
+                    verify_package(package, wrong)
+
+    def test_zip_checks_reject_duplicates_and_changed_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bundle = Path(directory) / "sample.zip"
+            with ZipFile(bundle, "w") as archive:
+                archive.writestr("file", b"one")
+            verify_zip(bundle, {"file": b"one"})
+            with self.assertRaises(ValueError):
+                verify_zip(bundle, {"file": b"two"})
+            with ZipFile(bundle, "a") as archive, self.assertWarns(UserWarning):
+                archive.writestr("file", b"one")
+            with self.assertRaises(ValueError):
+                verify_zip(bundle, {"file": b"one"})
+
     def test_clean_reproducible_download(self):
         with tempfile.TemporaryDirectory() as dest:
             output = Path(dest)
