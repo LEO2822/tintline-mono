@@ -1,6 +1,56 @@
 """Cross-engine checks for native fallback, interrupted draws and editor lifetimes."""
 
 
+def check_writes(page):
+    page.wait_for_function("ctrl.active")
+    for focus in [True, False]:
+        page.evaluate("field.focus()" if focus else "field.blur()")
+        page.evaluate(r"field.value='/*\nchanged\n*/'")
+        page.wait_for_function("ctrl.active && ink().textContent===field.value")
+        page.evaluate("field.setRangeText('new',3,10)")
+        page.wait_for_function("ctrl.active && ink().textContent===field.value")
+        assert page.evaluate(r"field.value==='/*\nnew\n*/'")
+        page.evaluate("field.value=''")
+        page.wait_for_function(
+            "!ctrl.active && getComputedStyle(field).color==='rgb(238, 237, 241)'"
+        )
+        page.evaluate("field.form.reset()")
+        page.wait_for_function("ctrl.active && ink().textContent===field.defaultValue")
+    assert page.evaluate(r"""()=>{
+      const read=key=>Object.getOwnPropertyDescriptor(field,key)
+      ctrl.destroy()
+      if(read("value")||read("setRangeText"))return false
+      const native=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value")
+      let writes=0
+      const set=function(value){writes++;native.set.call(this,value)}
+      const range=field.setRangeText
+      Object.defineProperty(field,"value",{...native,set})
+      field.setRangeText=range
+      ctrl=Tintline.attach(field)
+      field.value="/*\ntracked\n*/"
+      if(!ctrl.refresh()||writes!==1||ink().textContent!==field.value)return false
+      ctrl.destroy()
+      if(read("value").set!==set||read("setRangeText").value!==range)return false
+      ctrl=Tintline.attach(field)
+      field.setRangeText=range
+      Object.defineProperty(field,"value",native)
+      ctrl.destroy()
+      if(read("value").set!==native.set||read("setRangeText").value!==range)return false
+      delete field.value
+      delete field.setRangeText
+      field.form.reset()
+      ctrl=Tintline.attach(field)
+      const copy=field.cloneNode(true)
+      Object.defineProperty(copy,"value",{...native,configurable:false})
+      field.after(copy)
+      const incompatible=Tintline.attach(copy)
+      const fallback=!incompatible.refresh()&&getComputedStyle(copy).color!=="rgba(0, 0, 0, 0)"
+      incompatible.destroy()
+      copy.remove()
+      return fallback&&ctrl.refresh()
+    }""")
+
+
 def check_failures(page):
     page.wait_for_function("ctrl.active")
     result = page.evaluate(r"""()=>{

@@ -24,10 +24,13 @@ class ReleaseTest(unittest.TestCase):
             rebuilt == (ROOT / "tintline-live.js").read_bytes(),
             "Run bun run build:live",
         )
-        self.assertLess(len(gzip.compress(rebuilt)), 4096)
-        self.assertLess(
-            len(gzip.compress((ROOT / "tintline-live.css").read_bytes())), 1024
-        )
+        # Both files are required for editing. Count two separately compressed
+        # downloads and keep their total below five decimal kilobytes.
+        script = len(gzip.compress(rebuilt))
+        style = len(gzip.compress((ROOT / "tintline-live.css").read_bytes()))
+        self.assertLess(script, 4480)
+        self.assertLess(style, 768)
+        self.assertLess(script + style, 5000)
         self.assertNotIn("tintline-live", (ROOT / "tintline.css").read_text())
         self.assertNotIn("tintline-live", (ROOT / "example.html").read_text())
 

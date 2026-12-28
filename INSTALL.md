@@ -155,12 +155,13 @@ The script finds existing fields when it loads. For a field added later, call `T
 ```js
 const editor = Tintline.attach(field);
 field.value = nextSource;
-editor.refresh();
 // When removing the editor
 editor.destroy();
 ```
 
-**Call `refresh()` after code changes the value, calls `setRangeText()` or moves the field.** Those changes can leave the old text visible until the next update. Normal typing, pasting, undo, scrolling and form resets update automatically. Destroy and attach again if you change wrappers.
+Typing, pasting, undo, scrolling, form resets, `field.value = ...` and `field.setRangeText()` update on the next frame. The helper watches these two APIs on the attached field only. `destroy()` restores the previous behavior.
+
+Use `editor.refresh()` for an immediate redraw, after a layout change or when a framework bypasses the field's setter. Destroy and attach again if you change wrappers.
 
 With a bundler, import both stylesheets and `{ attach }` from `tintline-mono/live`. Call `attach(field)` yourself. Omit the classic script in that setup.
 

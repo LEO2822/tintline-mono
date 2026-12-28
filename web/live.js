@@ -1,9 +1,39 @@
 import { painter } from "./paint.js";
 
 const instances = new WeakMap();
+
+// Neither API dispatches input. Keep hooks local to this field and preserve
+// accessors installed by the host application.
+function track(field, name, key, schedule, signal) {
+  const read = Object.getOwnPropertyDescriptor;
+  const write = Object.defineProperty;
+  const own = read(field, name);
+  let descriptor = own;
+  for (let target = field; !descriptor; ) {
+    target = Object.getPrototypeOf(target);
+    if (!target) return false;
+    descriptor = read(target, name);
+  }
+  const original = descriptor?.[key];
+  if (typeof original !== "function" || (own && !own.configurable)) return false;
+  function changed(...args) {
+    const result = original.apply(this, args);
+    schedule();
+    return result;
+  }
+  write(field, name, { ...descriptor, enumerable: !!own?.enumerable, [key]: changed });
+  signal.addEventListener("abort", () => {
+    if (read(field, name)?.[key] !== changed) return;
+    if (own) write(field, name, own);
+    else Reflect.deleteProperty(field, name);
+  });
+  return true;
+}
+
 export function attach(field) {
-  if (instances.has(field)) return instances.get(field);
-  if (!(field instanceof HTMLTextAreaElement)) throw new TypeError("Expected a textarea");
+  const previous = instances.get(field);
+  if (previous) return previous;
+  if (!(field instanceof HTMLTextAreaElement)) throw new TypeError("Expected textarea");
   const host = field.parentElement;
   const { layer, draw } = painter(field);
   let frame,
@@ -12,6 +42,11 @@ export function attach(field) {
   const events = new AbortController();
   const listen = (target, type, handler) =>
     target?.addEventListener(type, handler, { signal: events.signal });
+  const capable = matchMedia("screen and (forced-colors: none) and (pointer: fine)");
+  const tracked =
+    Object.isExtensible(field) &&
+    track(field, "value", "set", schedule, events.signal) &&
+    track(field, "setRangeText", "value", schedule, events.signal);
 
   function refresh() {
     cancelAnimationFrame(frame);
@@ -20,6 +55,8 @@ export function attach(field) {
     try {
       ok = Boolean(
         !composing &&
+          tracked &&
+          capable.matches &&
           !events.signal.aborted &&
           field.isConnected &&
           field.parentElement === host &&
@@ -51,15 +88,15 @@ export function attach(field) {
   listen(window, "pageshow", schedule);
   listen(window, "resize", schedule);
   listen(document.fonts, "loadingdone", schedule);
-  listen(matchMedia("(forced-colors: active)"), "change", schedule);
-  listen(matchMedia("(pointer: fine)"), "change", schedule);
+  listen(capable, "change", schedule);
   listen(matchMedia("(prefers-color-scheme: dark)"), "change", schedule);
   const resize = new ResizeObserver(schedule);
-  resize.observe(field);
-  if (host) resize.observe(host);
   const changes = new MutationObserver(schedule);
-  changes.observe(field, { attributes: true, childList: true });
-  if (host) changes.observe(host, { childList: true, attributes: true });
+  for (const node of [field, host]) {
+    if (!node) continue;
+    resize.observe(node);
+    changes.observe(node, { attributes: true, childList: true });
+  }
   const controller = {
     refresh,
     get active() {

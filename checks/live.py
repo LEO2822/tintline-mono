@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 
 from checks.live_pixels import check_alignment, check_palettes
-from checks.live_safety import check_edits, check_failures, check_lifetime
+from checks.live_safety import check_edits, check_failures, check_lifetime, check_writes
 from tintline.base import ROOT
 
 HTML = """<!doctype html><meta charset=utf-8>
@@ -129,6 +129,7 @@ def main():
                 errors = []
                 page.on("pageerror", errors.append)
                 setup(page, fixture.as_uri())
+                check_writes(page)
                 check_palettes(page)
                 check_alignment(page)
                 check_failures(page)
