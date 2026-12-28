@@ -1,10 +1,12 @@
 import { regions } from "./scan.js";
 
+export const maxLength = 524288;
+
 // Beyond these limits the field keeps its native font-only behavior.
 export function model(text, language) {
   if (
     !text ||
-    text.length > 524288 ||
+    text.length > maxLength ||
     /[\u0590-\u08ff\u200e\u200f\u2028-\u202e\u2066-\u2069\ufb1d-\ufdff\ufe70-\ufeff]/.test(text)
   )
     return null;

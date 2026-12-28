@@ -1,0 +1,55 @@
+.tintline-live {
+  position: relative;
+  --tintline-ink: CanvasText;
+}
+
+.tintline-layer {
+  display: none;
+}
+
+@media screen and (forced-colors: none) and (pointer: fine) {
+  @supports selector(:has(+ textarea)) {
+    .tintline-live > textarea.tintline {
+      --tintline-live: 1;
+      caret-color: var(--tintline-ink, auto);
+      transition: none;
+    }
+
+    /* Inherit the selection in Chromium. Styling it on the field directly
+       makes a color change invalidate every line of a large textarea. */
+    .tintline-live::selection,
+    .tintline-live > .tintline-layer:not([data-fill]) + textarea.tintline::selection {
+      background-color: #7099da42;
+    }
+
+    .tintline-live > .tintline-layer:not([hidden]):has(+ textarea.tintline) {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      contain: strict;
+    }
+
+    .tintline-layer > .tintline[data-palette] {
+      position: absolute;
+      white-space: pre;
+      text-align: left;
+      width: max-content;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+    }
+
+    /* Some renderers still paint the font's own colors on transparent text. */
+    .tintline-live > .tintline-layer:not([hidden], [data-fill]) + textarea.tintline {
+      font-feature-settings: "calt" 0;
+    }
+
+    /* Removing or hiding the paint layer restores the field immediately. */
+    .tintline-live > .tintline-layer:not([hidden]):has(> .tintline) + textarea.tintline {
+      color: transparent;
+    }
+  }
+}
