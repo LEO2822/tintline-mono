@@ -12,7 +12,7 @@ def comment_options(rules: Rules):
     rules.group("raw", rules.alphabet)
     rules.option(
         "ss01",
-        "Python comments",
+        "Python syntax",
         """
         sub slash by slash.Plain;
         sub numbersign by numbersign.Start;
@@ -21,7 +21,7 @@ def comment_options(rules: Rules):
     )
     rules.option(
         "ss02",
-        "C family comments",
+        "C family syntax",
         """
         sub numbersign by numbersign.Plain;
         ignore sub colon slash' slash;

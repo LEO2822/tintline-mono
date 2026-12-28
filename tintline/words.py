@@ -1,6 +1,6 @@
 """Whole tokens shared across languages. Ordinary words need nearby code evidence."""
 
-from string import ascii_letters, digits
+from string import ascii_letters, ascii_uppercase, digits
 
 from tintline.color import Role, Rules
 
@@ -109,6 +109,13 @@ def keywords(rules: Rules):
     rules.scan("SqlWords", word_rules(rules, sql, fold=True), "ss03")
     rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
     rules.scan("Words", word_rules(rules, words))
+    # Uppercase keywords belong to SQL. Restore ordinary names before matching
+    # calls in languages that use capitals for constants such as LIMIT and KEY.
+    caps = rules.names(sorted(set(SQL) & set(ascii_uppercase)))
+    rules.group("sqlCaps", [f"{name}.Key" for name in caps])
+    rules.group("caps", caps)
+    for profile in ("ss01", "ss02"):
+        rules.stage("sub @sqlCaps by @caps;", profile)
 
 
 def word_rules(rules, words, fold=False):

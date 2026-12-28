@@ -117,6 +117,16 @@ class TokenTest(ShapingTest):
         )
         self.expect((P, "Select a name from the list"))
 
+    def test_uppercase_constants_in_language_profiles(self):
+        for profile in ({"ss01": True}, {"ss02": True}, {"ss02": True, "ss05": True}):
+            self.expect(
+                (K, "return"), (P, " LIMIT + "), (F, "SELECT"), (P, "(KEY)"), **profile
+            )
+            for token in SQL.split():
+                with self.subTest(profile=profile, token=token):
+                    self.expect((P, f"({token})"), **profile)
+            self.expect((S, '"LIMIT"'), (P, " == "), (V, "TRUE"), **profile)
+
     def test_numeric_forms(self):
         for n in [
             "0",

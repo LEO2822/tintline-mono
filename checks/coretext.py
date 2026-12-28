@@ -17,8 +17,8 @@ CASES = {
         "/* déjà vu */ return True",
         'print("hello")',
     ],
-    "ss01": ["return n // size # Python", "if x is None:  # skip"],
-    "ss02": ["foo // 5", "x-- // --", "int x = 0; /* return */"],
+    "ss01": ["return n // size # Python", "if x is None:  # skip", "x = LIMIT"],
+    "ss02": ["foo // 5", "x-- // --", "int x = 0; /* return */", "SELECT(KEY);"],
     "ss02,ss05": ["break 'outer; return 1;", "'outer: for n in 1..4 {", "let c = 'a';"],
     "ss03": [
         "id--comment",
