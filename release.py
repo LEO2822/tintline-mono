@@ -1,5 +1,6 @@
 """Assemble a reproducible, allowlisted font download from tested artifacts."""
 
+import re
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -42,6 +43,15 @@ def checksums(files: dict[str, bytes]) -> bytes:
     ).encode()
 
 
+def download_sizes(html: str, sizes: dict[str, int]) -> str:
+    for filename, size in sizes.items():
+        pattern = rf'(href="{re.escape(filename)}"[^<]+<span>WOFF2 · )[\d.]+ KB'
+        html, count = re.subn(pattern, rf"\g<1>{size / 1000:.1f} KB", html)
+        if count != 1:
+            raise ValueError(f"Expected one download link for {filename}")
+    return html
+
+
 def archive(path: Path, files: dict[str, bytes]):
     path.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(path, "w") as zip_file:
@@ -69,5 +79,12 @@ def website(output: Path):
 
 
 if __name__ == "__main__":
+    index = ROOT / "index.html"
+    source = index.read_text()
+    updated = download_sizes(
+        source, {p: (ROOT / p).stat().st_size for p in FONTS if p.endswith(".woff2")}
+    )
+    if updated != source:
+        index.write_text(updated)
     release(ROOT / "downloads")
     website(ROOT / "dist")

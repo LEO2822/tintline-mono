@@ -9,11 +9,21 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from checks.distribution import verify_package, verify_zip
-from release import BUNDLE, SITE, release, website
+from release import BUNDLE, SITE, download_sizes, release, website
 from tintline.base import ROOT
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_font_sizes_follow_download_files(self):
+        html = '<a href="file.woff2" download>Test<span>WOFF2 · 1.2 KB</span></a>'
+        sizes = {"file.woff2": 12345}
+        labeled = download_sizes(html, sizes)
+        self.assertEqual(labeled, html.replace("1.2 KB", "12.3 KB"))
+        self.assertEqual(download_sizes(labeled, sizes), labeled)
+        for broken in ("", html * 2):
+            with self.assertRaises(ValueError):
+                download_sizes(broken, sizes)
+
     def test_package_checks_reject_changed_or_unexpected_files(self):
         with tempfile.TemporaryDirectory() as directory:
             package = Path(directory) / "sample.tgz"
