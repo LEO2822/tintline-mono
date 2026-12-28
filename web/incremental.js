@@ -99,7 +99,10 @@ export class ScanIndex {
       while (prior && this.#next < prior.length && prior[this.#next].end + this.#shift <= this.end)
         this.#next++;
       const target = prior?.[this.#next];
-      this.#task.until = Math.min(this.end + stride, target ? target.end + this.#shift : Infinity);
+      // A small insertion can push the next checkpoint just past the normal
+      // step. Finish that chunk in one pass instead of making a tiny fragment.
+      const boundary = target ? target.end + this.#shift : Infinity;
+      this.#task.until = boundary <= this.end + stride * 1.5 ? boundary : this.end + stride;
       const ranges = regions(this.text, this.language, 25000 - this.count, true, this.#task);
       if (!ranges) {
         this.count = 25001;
@@ -110,7 +113,7 @@ export class ScanIndex {
       this.scanned += end - this.end;
       const state = snapshot(this.#task.resume, end);
       this.#append({ end, state, ranges, shift: 0 });
-      if (target && end === target.end + this.#shift && agrees(state, target.state)) {
+      if (target && end === boundary && agrees(state, target.state)) {
         for (let i = this.#next + 1; i < prior.length; i++) {
           const old = prior[i];
           this.#append({ ...old, end: old.end + this.#shift, shift: old.shift + this.#shift });
