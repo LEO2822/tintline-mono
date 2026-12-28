@@ -22,7 +22,7 @@ class Role(IntEnum):
 
 # The first palette is for apps with no palette picker. Others target a named surface.
 PALETTES = (
-    ("Duplex", 0, "cf4266 17865b 757575 2476c8 9b54d8 aa6106 087f91"),
+    ("Duplex", 0, "ce4165 17865b 757575 2577c9 9a53d7 ad6409 0a8193"),
     ("Paper", 1, "ac204d 06714f 626976 005aba 7041b7 914900 006b7d"),
     ("Ink", 2, "ff829e 89e3ac a2abbc 84bdff c6a2ff f4bf7d 69d5e5"),
     ("Clay", 1, "a03227 436422 70604f 2452a2 894579 814200 18616d"),

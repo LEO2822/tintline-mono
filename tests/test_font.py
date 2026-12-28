@@ -102,3 +102,28 @@ class FamilyTest(unittest.TestCase):
             elif "Latin" in path.name:
                 budget = 28_000
             self.assertLess(path.stat().st_size, budget, path.name)
+
+    def test_palette_contrast(self):
+        def luminance(rgb):
+            def linear(c):
+                v = c / 255
+                return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+            r, g, b = map(linear, rgb)
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+        surfaces = {
+            0: ["ffffff", "000000"],
+            1: ["ffffff", "f8f7f2"],
+            2: ["17191d", "252833"],
+        }
+        with TTFont(self.root / "TintlineMono-Regular.woff2") as f:
+            cpal = f["CPAL"]
+            for kind, palette in zip(cpal.paletteTypes, cpal.palettes, strict=True):
+                for surface in surfaces[kind]:
+                    for fill in palette:
+                        self.assertEqual(fill.alpha, 255)
+                        a = luminance((fill.red, fill.green, fill.blue))
+                        b = luminance(bytes.fromhex(surface))
+                        ratio = (max(a, b) + 0.05) / (min(a, b) + 0.05)
+                        self.assertGreaterEqual(ratio, 4.5, (surface, fill))
