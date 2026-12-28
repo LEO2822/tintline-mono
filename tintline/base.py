@@ -2,8 +2,10 @@
 
 from hashlib import sha256
 from pathlib import Path
+from unicodedata import normalize
 
 from fontTools import subset
+from fontTools.otlLib.builder import buildAnchor, buildBaseRecord
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.reorderGlyphs import reorderGlyphs
 from fontTools.varLib.instancer import instantiateVariableFont
@@ -61,6 +63,45 @@ def _rename(font: TTFont, weight: int, family: str = FAMILY) -> None:
     font["post"].isFixedPitch = 1
 
 
+def _top_anchors(font: TTFont) -> None:
+    """Complete missing top anchors before glyph sorting and color expansion."""
+    cmap = font.getBestCmap()
+    glyphs = font["glyf"]
+    classes = font["GDEF"].table.GlyphClassDef.classDefs
+    lower, upper = cmap[ord("o")], cmap[ord("O")]
+    (top,) = (
+        table
+        for lookup in font["GPOS"].table.LookupList.Lookup
+        if lookup.LookupType == 4
+        for table in lookup.SubTable
+        if cmap[0x301] in table.MarkCoverage.glyphs
+    )
+    names, records = top.BaseCoverage.glyphs, top.BaseArray.BaseRecord
+    anchors = dict(zip(names, records, strict=True))
+    # At weight 900 the acute reaches 207 units above its anchor. Keep
+    # stacked accents inside the 1,088-unit Windows ascent.
+    raised = buildBaseRecord([buildAnchor(300, 880)])
+    stacked = buildBaseRecord([buildAnchor(300, 730)])
+    for cp, name in cmap.items():
+        parts = normalize("NFD", chr(cp))
+        if len(parts) == 2 and parts[1] in "\u0302\u0303\u0304\u0306\u0308\u030c":
+            # A second accent must clear the first, including at Black.
+            anchors[name] = raised if glyphs[name].yMax > 775 else stacked
+            classes[name] = 1
+            continue
+        if not 0x400 <= cp <= 0x52F or name in anchors or not chr(cp).isalpha():
+            continue
+        # Reuse a centered anchor that follows the weight axis. The
+        # upturn of Ґ rises beyond the ordinary capital height.
+        height = glyphs[name].yMax
+        record = anchors[lower if height <= glyphs[lower].yMax else upper]
+        anchors[name] = raised if height > glyphs[upper].yMax else record
+        classes[name] = 1
+    names[:] = anchors.keys()
+    records[:] = anchors.values()
+    top.BaseArray.BaseCount = len(records)
+
+
 def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     if sha256(SOURCE.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Unexpected source font. Check source/README.md.")
@@ -82,6 +123,8 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     cut = subset.Subsetter(options)
     cut.populate(unicodes=WEB_CUTS[coverage] if coverage else font.getBestCmap())
     cut.subset(font)
+    if coverage != "ASCII":
+        _top_anchors(font)
     # Windows 10 color fonts require a blank GID 1. Group the zero-width
     # marks before the fixed-width run to compress the horizontal metrics.
     order = font.getGlyphOrder()

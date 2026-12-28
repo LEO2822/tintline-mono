@@ -82,6 +82,49 @@ class FamilyTest(unittest.TestCase):
                 all(width == 600 for width, _ in font["hmtx"].metrics.values())
             )
 
+    def test_stress_marks_stay_over_their_letters(self):
+        cyrillic = "ЫыЭэЄєЮюІіАаОоУуЯяӘәҐґЁёЇїЙйӢӣЎўӮӯ"
+        for style in ["Regular", "Bold", "Variable", "Latin"]:
+            letters = "ËëÎîÑñ" + ("" if style == "Latin" else cyrillic + "ČčĤĥŤť")
+            for suffix in ["woff2"] if style == "Latin" else ["ttf", "woff2"]:
+                font = self.enterContext(
+                    TTFont(self.root / f"TintlineMono-{style}.{suffix}")
+                )
+                shape = Shape(font)
+                for weight in [100, 545, 900] if style == "Variable" else [None]:
+                    instance = font
+                    if weight:
+                        shape.font.set_variations({"wght": weight})
+                        instance = instantiateVariableFont(font, {"wght": weight})
+                    glyphs = instance["glyf"]
+                    cmap = instance.getBestCmap()
+                    acute = glyphs[cmap[0x301]]
+                    for char in letters:
+                        text = char + "\u0301"
+                        reference = None
+                        for prefix in ["", '"', "// "]:
+                            run = shape.run(prefix + text)
+                            base, mark = run.glyph_positions[-2:]
+                            info = style, suffix, weight, prefix, text
+                            self.assertEqual(
+                                (base.x_advance, mark.x_advance), (600, 0), info
+                            )
+                            self.assertTrue(-660 < mark.x_offset < -440, info)
+                            self.assertGreater(
+                                mark.y_offset + acute.yMin,
+                                glyphs[cmap[ord(char)]].yMax,
+                                info,
+                            )
+                            self.assertLessEqual(
+                                mark.y_offset + acute.yMax,
+                                instance["OS/2"].usWinAscent,
+                                info,
+                            )
+                            offset = mark.x_offset, mark.y_offset
+                            if reference is None:
+                                reference = offset
+                            self.assertEqual(reference, offset, info)
+
     def test_small_fonts_match_regular_even_for_unmapped_components(self):
         def drawing(font, cp):
             name = font.getBestCmap()[cp]
