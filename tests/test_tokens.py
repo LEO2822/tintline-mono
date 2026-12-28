@@ -259,6 +259,31 @@ class TokenTest(ShapingTest):
 
     def test_sql_vocabulary(self):
         self.expect(
+            (K, "Alter Table"),
+            (P, " jobs "),
+            (K, "Add Column"),
+            (P, " n "),
+            (K, "INT"),
+            ss03=True,
+        )
+        self.expect(
+            (K, "create type"),
+            (P, " job "),
+            (K, "as enum"),
+            (P, " ("),
+            (S, "'start'"),
+            (P, ");"),
+            ss03=True,
+        )
+        self.expect(
+            (K, "comment on column"),
+            (P, " jobs.n "),
+            (K, "is"),
+            (P, " "),
+            (S, "'count'"),
+            ss03=True,
+        )
+        self.expect(
             (K, "Select"),
             (P, " id, class, let, self, return, "),
             (F, "count"),
@@ -270,6 +295,21 @@ class TokenTest(ShapingTest):
             (N, "10"),
             ss03=True,
         )
+
+    def test_c_static_assert_and_thread_local(self):
+        for feature in ("ss11", "ss12"):
+            options = {"ss02": True, feature: True}
+            self.expect(
+                (K, "static_assert"),
+                (P, "(ok); "),
+                (K, "thread_local"),
+                (P, " "),
+                (T, "int"),
+                (P, " n;"),
+                **options,
+            )
+            self.expect((P, "obj.static_assert thread_local_var"), **options)
+        self.expect((P, "static_assert thread_local"), ss01=True)
 
     def test_numeric_forms(self):
         for n in [

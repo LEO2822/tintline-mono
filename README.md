@@ -6,7 +6,7 @@ Tintline Mono colors code as you type. It works in a plain text box or a code bl
 
 This is a public preview, version 0.3.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
-The full Regular web font is 47.6 KB. The variable web font is 80 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
+The full Regular web font is 48.1 KB. The variable web font is 79.8 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
 
 | What you need | What to load |
 | --- | --- |

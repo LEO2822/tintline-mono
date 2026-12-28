@@ -8,7 +8,7 @@ from tintline.vocabulary import C_INTEGERS, DICTIONARIES, exceptions
 STRONG = """
 async await catch const debugger enum export extends function implements import instanceof
 interface let return static switch throw typeof var void declare keyof namespace readonly
-struct typedef extern goto sizeof unsigned constexpr noexcept typename alignas alignof
+struct typedef extern goto sizeof unsigned constexpr noexcept static_assert thread_local typename alignas alignof
 consteval co_await co_return co_yield static_cast dynamic_cast reinterpret_cast const_cast
 synchronized transient strictfp def elif lambda nonlocal del fn mut impl pub mod dyn
 macro_rules defer func chan fallthrough select typealias val lateinit elsif attr_reader from package
@@ -81,6 +81,7 @@ INTEGER VARCHAR TEXT NUMERIC TIMESTAMP BOOLEAN CAST
 """
 SQL_ONLY = """
 INT BIGINT DATE RETURNS FUNCTION LANGUAGE INTERVAL NULLS SMALLINT DECIMAL FLOAT CHAR TIME LAST
+COLUMN ENUM COMMENT TYPE
 """
 LEXICON = {
     "Key": STRONG + SQL,
