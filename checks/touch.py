@@ -8,7 +8,7 @@ from checks.web_fonts import contains
 from tintline.color import PALETTES, Role
 
 
-def check_touch(browser, file):
+def check_touch(browser, file, *, playground=False):
     page = browser.new_page(
         offline=True,
         has_touch=True,
@@ -22,12 +22,15 @@ def check_touch(browser, file):
     )
     page.set_default_timeout(5000)
     try:
+        page.add_init_script("""Object.defineProperty(navigator,"clipboard",{
+          value:{writeText:async text=>{window.copied=text}}
+        })""")
         page.goto(file.as_uri())
         page.evaluate("document.fonts.ready")
         assert page.evaluate("matchMedia('(pointer: coarse)').matches")
         field = page.locator("textarea")
         preview = page.locator("#preview")
-        button = page.locator("#read")
+        button = page.locator("#show-preview" if playground else "#read")
         assert field.is_visible() and button.is_visible() and preview.is_hidden()
         assert not field.evaluate("e=>Tintline.attach(e).refresh()")
         source = "/* comment\nreturn 42;\n*/\nconst n = `one\nreturn 42;\nthree`;\n<img src=x>\n"
@@ -45,10 +48,16 @@ def check_touch(browser, file):
         image = Image.open(BytesIO(preview.screenshot())).convert("RGB")
         for role in (Role.STRING, Role.COMMENT, Role.KEYWORD):
             assert contains(image, PALETTES[2][2].split()[role]), role
-        page.locator("#theme").select_option("paper")
+        page.locator("#palette" if playground else "#theme").select_option("paper")
         assert preview.get_attribute("data-palette") == "paper"
-        page.locator("#language").select_option("python")
-        assert not preview.locator("[data-tintline=comment]").count()
+        if playground:
+            page.locator("#weight").select_option("500")
+            assert preview.get_attribute("data-variable") is not None
+            page.locator("#copy-code").click()
+            assert page.evaluate("window.copied") == source
+        else:
+            page.locator("#language").select_option("python")
+            assert not preview.locator("[data-tintline=comment]").count()
         button.click()
         assert preview.is_hidden() and field.is_visible()
         assert field.input_value() == source
@@ -56,8 +65,25 @@ def check_touch(browser, file):
         field.fill("x" * 65537)
         button.click()
         assert field.is_visible() and preview.is_hidden()
-        assert "too large" in page.locator(".base").text_content()
+        assert (
+            "too large"
+            in page.locator("#notice" if playground else ".base").text_content()
+        )
         assert field.input_value() == "x" * 65537
+        if playground:
+            field.fill(source)
+            button.click()
+            page.locator("[data-example=py]").click()
+            assert preview.get_attribute("data-language") == "python"
+            assert preview.text_content() == field.input_value()
+            page.locator("[data-example=js]").click()
+            assert preview.text_content() == source
+            page.locator("#reset-code").click()
+            assert preview.text_content() != source
+            page.locator("#reset-code").click()
+            assert preview.text_content() == source
+            page.locator("#highlight").uncheck()
+            assert field.is_visible() and button.is_disabled() and preview.is_hidden()
         assert not errors, errors
     finally:
         page.close()

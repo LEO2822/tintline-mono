@@ -6,6 +6,8 @@ const weight = document.getElementById("weight");
 const size = document.getElementById("size");
 const highlight = document.getElementById("highlight");
 const multiline = document.getElementById("multiline");
+const preview = document.getElementById("preview");
+const showPreview = document.getElementById("show-preview");
 const live = window.Tintline?.attach(code);
 const pointer = matchMedia("(pointer: fine)");
 const note = document.getElementById("editor-note");
@@ -182,22 +184,62 @@ function updateGutter() {
   frame = 0;
   // The browser rounds each line to a fraction of a pixel. Measure the
   // full unwrapped text so those rounding errors cannot accumulate.
-  const style = getComputedStyle(code);
+  const view = preview.hidden ? code : preview;
+  const style = getComputedStyle(view);
   const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
   const step =
-    code.scrollHeight > code.clientHeight
-      ? (code.scrollHeight - padding) / count
+    view.scrollHeight > view.clientHeight
+      ? (view.scrollHeight - padding) / count
       : Number.parseFloat(style.lineHeight);
-  const first = Math.max(0, Math.floor(code.scrollTop / step) - 1);
-  const last = Math.min(count, first + Math.ceil(code.clientHeight / step) + 3);
+  const first = Math.max(0, Math.floor(view.scrollTop / step) - 1);
+  const last = Math.min(count, first + Math.ceil(view.clientHeight / step) + 3);
   const visible = [];
   for (let i = first; i < last; i++) visible.push(i + 1);
   lines.textContent = visible.join("\n");
-  lines.style.transform = `translateY(${first * step - code.scrollTop}px)`;
+  lines.style.transform = `translateY(${first * step - view.scrollTop}px)`;
 }
 
 function scheduleGutter() {
   if (!frame) frame = requestAnimationFrame(updateGutter);
+}
+
+function previewMode(changed = false) {
+  const available = live && !pointer.matches;
+  document.getElementById("preview-option").hidden = !available;
+  showPreview.disabled = !highlight.checked;
+  if (!available || showPreview.disabled) showPreview.checked = false;
+  const from = preview.hidden ? code : preview;
+  if (showPreview.checked && (preview.hidden || changed)) {
+    const output = window.Tintline.preview(code.value, code.dataset.language);
+    if (output) preview.replaceChildren(output);
+    else {
+      showPreview.checked = false;
+      showNotice("Sample too large for Preview");
+    }
+  }
+  if (showPreview.checked) {
+    Object.assign(preview.dataset, code.dataset);
+    preview.toggleAttribute("data-variable", code.hasAttribute("data-variable"));
+    preview.style.fontWeight = weight.value;
+  }
+  const to = showPreview.checked ? preview : code;
+  if (from !== to) {
+    const { scrollTop, scrollLeft } = from;
+    from.hidden = true;
+    to.hidden = false;
+    to.scrollTop = scrollTop;
+    to.scrollLeft = scrollLeft;
+    document.querySelector(".skip").href = `#${to.id}`;
+    if (to === code) preview.replaceChildren();
+  }
+  note.textContent = showPreview.checked
+    ? "Read-only preview. Turn off Preview to edit."
+    : available && highlight.checked
+      ? "Turn on Preview to see colors across lines."
+      : live && pointer.matches && highlight.checked && multiline.checked
+        ? "Turn off Multiline to compare. Your code stays in your browser."
+        : "Type or paste code above. Everything stays in your browser.";
+  scheduleGutter();
 }
 
 function edited(event) {
@@ -206,6 +248,10 @@ function edited(event) {
   for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) count++;
   lines.parentElement.style.minWidth = `${String(count).length + 1}ch`;
   if (!event) live?.refresh();
+  if (!preview.hidden) {
+    previewMode(true);
+    preview.scrollTop = preview.scrollLeft = 0;
+  }
   scheduleGutter();
   undo = null;
   reset.title = "Reset sample";
@@ -233,6 +279,7 @@ function theme() {
   const active = palette.value === "auto" ? system : palette.value;
   panel.dataset.theme = active;
   code.dataset.palette = palette.value;
+  preview.dataset.palette = palette.value;
   for (const [i, color] of swatches[active].entries()) {
     panel.style.setProperty(`--swatch-${i + 1}`, color);
   }
@@ -249,12 +296,7 @@ function typography() {
   code.dataset.multiline = multiline.checked ? "on" : "off";
   multiline.disabled = !highlight.checked;
   document.getElementById("live-option").hidden = !live || !pointer.matches;
-  note.textContent =
-    !live || !pointer.matches
-      ? "Font only on this device. Your code stays in your browser."
-      : highlight.checked && multiline.checked
-        ? "Turn off Multiline to compare. Your code stays in your browser."
-        : "Type or paste code above. Everything stays in your browser.";
+  previewMode();
   live?.refresh();
   updateSnippet();
   scheduleGutter();
@@ -291,11 +333,15 @@ reset.addEventListener("click", () => {
     showNotice("Sample reset. Press again to undo.");
   } else showNotice(restoring ? "Edits restored" : "Sample reset");
 });
-document.getElementById("copy-code").addEventListener("click", () => copy(code));
+document
+  .getElementById("copy-code")
+  .addEventListener("click", () => copy(preview.hidden ? code : preview));
 document.getElementById("copy-snippet").addEventListener("click", () => copy(snippet));
 formats.addEventListener("change", updateSnippet);
 code.addEventListener("input", edited);
 code.addEventListener("scroll", scheduleGutter);
+preview.addEventListener("scroll", scheduleGutter);
+showPreview.addEventListener("change", () => previewMode());
 window.addEventListener("resize", scheduleGutter);
 palette.addEventListener("change", theme);
 darkMode.addEventListener("change", theme);

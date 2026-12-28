@@ -146,6 +146,8 @@ function paint(text, index = 0) {
 }
 
 paint("Hello, world!", 2);</textarea>
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll this code. -->
+          <section id="preview" class="tintline" aria-label="Preview" hidden tabindex="0"></section>
         </div>
         <div class="editor-bottom js" hidden>
           <div class="type-controls">
@@ -183,6 +185,10 @@ paint("Hello, world!", 2);</textarea>
             <label class="switch" id="live-option" hidden>
               Multiline
               <input id="multiline" type="checkbox" checked>
+            </label>
+            <label class="switch" id="preview-option" hidden>
+              Preview
+              <input id="show-preview" type="checkbox" aria-controls="preview">
             </label>
           </div>
         </div>
