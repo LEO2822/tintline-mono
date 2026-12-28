@@ -1,6 +1,7 @@
 """Carry lexical context in the preceding glyph. Scan each shaping run left to right."""
 
-from tintline.color import Role, Rules
+from tintline.color import IDENT, Role, Rules
+from tintline.words import evidence, keywords
 
 
 def strings_and_comments(rules: Rules):
@@ -45,7 +46,52 @@ def strings_and_comments(rules: Rules):
     rules.scan("Lex", "\n".join(body))
 
 
+def numbers(rules: Rules):
+    rules.variants("Num", Role.NUMBER, "0123456789_.eE+-n")
+    rules.variants("Hex", Role.NUMBER, "xX0123456789abcdefABCDEF_")
+    rules.variants("Bin", Role.NUMBER, "bB01_")
+    rules.variants("Oct", Role.NUMBER, "oO01234567_")
+    rules.group("digits", rules.names("0123456789"))
+    rules.scan(
+        "Numbers",
+        """
+        sub zero.Num [x X]' lookup toHex [@digits a b c d e f A B C D E F];
+        sub zero.Num [b B]' lookup toBin [zero one];
+        sub zero.Num [o O]' lookup toOct [zero one two three four five six seven];
+        sub @vHex @srcHex' lookup toHex;
+        sub @vBin @srcBin' lookup toBin;
+        sub @vOct @srcOct' lookup toOct;
+        sub @vNum @digits' lookup toNum;
+        sub @vNum underscore' lookup toNum @digits;
+        sub @vNum [e E]' lookup toNum @digits;
+        sub @vNum [e E]' lookup toNum [plus hyphen] @digits;
+        sub [e.Num E.Num] [plus hyphen]' lookup toNum @digits;
+        ignore sub [@word period] period' @digits;
+        sub period' lookup toNum @digits;
+        ignore sub @vNum n' @word;
+        sub @vNum n' lookup toNum;
+        ignore sub @word @digits';
+        sub @digits' lookup toNum;
+    """,
+    )
+
+
+def calls(rules: Rules):
+    rules.variants("Call", Role.CALL, IDENT)
+    rules.scan(
+        "Calls",
+        """
+        rsub @srcCall' exclam [parenleft bracketleft braceleft] by @vCall;
+        rsub @srcCall' [parenleft @vCall] by @vCall;
+    """,
+    )
+
+
 def highlight(font):
     rules = Rules(font)
     strings_and_comments(rules)
+    keywords(rules)
+    numbers(rules)
+    calls(rules)
+    evidence(rules)
     rules.compile()

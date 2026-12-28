@@ -1,0 +1,118 @@
+"""Whole tokens shared across languages. Ordinary words need nearby code evidence."""
+
+from string import ascii_letters, digits
+
+from tintline.color import Role, Rules
+
+STRONG = """
+async await catch const debugger enum export extends function implements import instanceof
+interface let return static switch throw typeof var void declare keyof namespace readonly
+struct typedef extern goto sizeof unsigned constexpr noexcept typename alignas alignof
+consteval co_await co_return co_yield static_cast dynamic_cast reinterpret_cast const_cast
+synchronized transient strictfp def elif lambda nonlocal del fn mut impl pub mod dyn
+macro_rules defer func chan fallthrough select typealias val lateinit elsif attr_reader
+attr_accessor esac foreach
+"""
+CONDITIONAL = """
+as and or not is in of out from into by on with when if for while type class
+add alter asc desc between create cross drop distinct join group having inner insert
+left limit offset order outer right table update values view union
+break case continue default delete do else finally new package private protected public
+super this try yield abstract infer satisfies inline volatile signed explicit virtual
+friend override template using operator throws final native except exec pass raise assert
+global crate match trait unsafe ref self use loop move where go range protocol extension
+guard fun sealed suspend companion internal end unless until require module rescue ensure
+then fi done local echo exit source unset record partial init
+"""
+TYPES = """
+bool boolean byte char double float int long short string str number bigint symbol dict tuple list
+unknown never any object usize isize u8 u16 u32 u64 u128 i8 i16 i32 i64 i128 f32 f64
+uint uint8 uint16 uint32 uint64 int8 int16 int32 int64 float32 float64 rune error
+String Boolean Number Array Object Date Promise RegExp Set Map Record ReadonlyArray
+Buffer BigInt Symbol Result Option Some Ok Err Vec Box HashMap HashSet Self
+"""
+VALUES = (
+    "true false null undefined NaN Infinity nullptr nil None True False NULL TRUE FALSE"
+)
+SQL = """
+SELECT FROM WHERE AS WITH RECURSIVE DISTINCT CASE WHEN THEN ELSE END AND OR NOT IN IS
+BETWEEN LIKE ILIKE EXISTS UNION ALL EXCEPT INTERSECT JOIN LEFT RIGHT FULL INNER OUTER
+CROSS ON USING ORDER BY GROUP HAVING ASC DESC LIMIT OFFSET INSERT INTO VALUES UPDATE
+SET DELETE CREATE REPLACE ALTER ADD DROP TRUNCATE TABLE VIEW INDEX DATABASE PRIMARY
+KEY FOREIGN REFERENCES UNIQUE DEFAULT CHECK CONSTRAINT RETURNING OVER PARTITION WINDOW
+BEGIN COMMIT ROLLBACK EXPLAIN ANALYZE WITHIN FETCH FIRST ONLY DO CONFLICT CASCADE
+INTEGER VARCHAR TEXT NUMERIC TIMESTAMP BOOLEAN CAST
+"""
+LEXICON = {
+    "Key": STRONG + SQL,
+    "Maybe": CONDITIONAL,
+    "PossibleType": TYPES,
+    "Value": VALUES,
+}
+
+
+def keywords(rules: Rules):
+    rules.variants("EndColon", None, ":")
+    rules.scan("PythonColon", "ignore sub colon' @raw; sub colon' lookup toEndColon;")
+    words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
+    for tag, role in (
+        ("Key", Role.KEYWORD),
+        ("Maybe", None),
+        ("PossibleType", None),
+        ("Type", Role.TYPE),
+        ("Value", Role.VALUE),
+    ):
+        rules.variants(tag, role, ascii_letters + "_" + digits)
+
+    # Keep the left guard separate. The remaining rules share one class-indexed
+    # subtable, so the shaper can jump straight to the matching initial letter.
+    rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
+    body = ["ignore sub [@word period] @initials';", "subtable;"]
+    for word in sorted(words, key=lambda w: (-len(w), w)):
+        seq = [rules.cmap[c] for c in word]
+        guard = " ".join(f"{g}'" for g in seq)
+        paint = " ".join(f"{g}' lookup to{words[word]}" for g in seq)
+        # A label or object key may have the same spelling as a reserved word.
+        body.append(f"ignore sub {guard} [@word colon];")
+        body.append(f"sub {paint};")
+    rules.scan("Words", "\n".join(body))
+
+
+def evidence(rules: Rules):
+    # Propagate evidence across identifiers and separators, never through a comment.
+    rules.variants("Hint", None, ascii_letters + digits + "_$ .,:")
+    rules.group(
+        "signals",
+        [
+            "@vHint",
+            "@vKey",
+            "@vValue",
+            "@vType",
+            "@vCall",
+            "@vNum",
+            "@vEndColon",
+            "@vClose",
+            "bracketleft",
+            "bracketright",
+            "parenleft",
+            "parenright",
+            "braceleft",
+            "braceright",
+            "equal",
+            "semicolon",
+            "less",
+            "greater",
+        ],
+    )
+    for direction in ("Before", "After"):
+        lines = []
+        for src, dest in [
+            ("vMaybe", "Key"),
+            ("vPossibleType", "Type"),
+            ("srcHint", "Hint"),
+        ]:
+            if direction == "Before":
+                lines.append(f"rsub @{src}' @signals by @v{dest};")
+            else:
+                lines.append(f"sub @signals @{src}' by @v{dest};")
+        rules.scan(direction, "\n".join(lines))
