@@ -13,6 +13,7 @@ def strings_and_comments(rules: Rules):
     rules.variants("Close", Role.STRING, "\"'`")
     rules.group("prefix", rules.names("fFrRbBuUL"))
     rules.group("doublePrefix", rules.names("fFbB"))
+    rules.group("digits", rules.names("0123456789"))
     # Most adjacent glyphs in source code cannot open a string or comment.
     openers = set(rules.names("/#-\"'`"))
     rules.group("ordinary", [g for g in rules.alphabet if g not in openers])
@@ -38,6 +39,8 @@ def strings_and_comments(rules: Rules):
         [
             "ignore sub colon slash' slash;",
             "ignore sub colon slash slash' slash;",
+            "ignore sub [@word parenright bracketright] space slash' slash space @digits;",
+            "ignore sub @digits slash' slash @digits;",
             "sub slash' lookup toLine slash;",
             "sub slash' lookup toOpen asterisk' lookup toOpen;",
             "ignore sub @word numbersign';",
@@ -68,7 +71,7 @@ def numbers(rules: Rules):
     rules.variants("Hex", Role.NUMBER, "xX0123456789abcdefABCDEF_")
     rules.variants("Bin", Role.NUMBER, "bB01_")
     rules.variants("Oct", Role.NUMBER, "oO01234567_")
-    rules.group("digits", rules.names("0123456789"))
+    rules.variants("NumHint", Role.NUMBER, "0123456789_.eE+-n")
     rules.scan(
         "Numbers",
         """

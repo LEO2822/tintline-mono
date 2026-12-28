@@ -15,14 +15,13 @@ attr_accessor esac foreach
 """
 CONDITIONAL = """
 as and or not is in of out from into by on with when if for while type class
-add alter asc desc between create cross drop distinct join group having inner insert
-left limit offset order outer right table update values view union
+distinct join having insert union
 break case continue default delete do else finally new package private protected public
 super this try yield abstract infer satisfies inline volatile signed explicit virtual
 friend override template using operator throws final native except exec pass raise assert
-global crate match trait unsafe ref self use loop move where go range protocol extension
+global crate match trait unsafe ref self use loop move where go protocol extension
 guard fun sealed suspend companion internal end unless until require module rescue ensure
-then fi done local echo exit source unset record partial init
+then fi done local echo exit unset record partial init
 """
 TYPES = """
 bool boolean byte char double float int long short string str number bigint symbol dict tuple list
@@ -53,7 +52,14 @@ LEXICON = {
 
 def keywords(rules: Rules):
     rules.variants("EndColon", None, ":")
-    rules.scan("PythonColon", "ignore sub colon' @raw; sub colon' lookup toEndColon;")
+    rules.scan(
+        "Colons",
+        """
+        sub colon' lookup toEndColon colon' lookup toEndColon;
+        ignore sub colon' @raw;
+        sub colon' lookup toEndColon;
+        """,
+    )
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
     for tag, role in (
         ("Key", Role.KEYWORD),
@@ -80,7 +86,7 @@ def keywords(rules: Rules):
 
 def evidence(rules: Rules):
     # Propagate evidence across identifiers and separators, never through a comment.
-    rules.variants("Hint", None, ascii_letters + digits + "_$ .,:")
+    rules.variants("Hint", None, ascii_letters + digits + "_$ .,:!+-*/%&|~?")
     rules.group(
         "signals",
         [
@@ -89,9 +95,15 @@ def evidence(rules: Rules):
             "@vValue",
             "@vType",
             "@vCall",
-            "@vNum",
             "@vEndColon",
+            "@vNumHint",
+            "@vHex",
+            "@vBin",
+            "@vOct",
             "@vClose",
+            "quotedbl.Dq",
+            "quotesingle.Sq",
+            "grave.Bt",
             "bracketleft",
             "bracketright",
             "parenleft",
@@ -106,9 +118,17 @@ def evidence(rules: Rules):
     )
     for direction in ("Before", "After"):
         lines = []
+        if direction == "After":
+            lines.extend(
+                [
+                    "sub colon space @vPossibleType' by @vType;",
+                    "sub colon @vPossibleType' by @vType;",
+                ]
+            )
         for src, dest in [
             ("vMaybe", "Key"),
             ("vPossibleType", "Type"),
+            ("vNum", "NumHint"),
             ("srcHint", "Hint"),
         ]:
             if direction == "Before":

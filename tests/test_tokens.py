@@ -120,3 +120,31 @@ class TokenTest(ShapingTest):
             "The bus will stop here if you ask for it.",
         ]:
             self.expect((P, sentence))
+
+    def test_prose_numbers_do_not_promote_words(self):
+        self.expect((P, "There are "), (N, "3"), (P, " ways to do this in order."))
+
+    def test_python_division_and_type_hints(self):
+        self.expect(
+            (P, "total // "), (N, "2"), (P, " + "), (N, "3"), (P, "//"), (N, "2")
+        )
+        self.expect((P, "name: "), (T, "String"), (P, ", timeout:"), (T, "number"))
+        self.expect(
+            (K, "for"), (P, " x "), (K, "in"), (P, " "), (S, '"hello"'), (P, ":")
+        )
+        self.expect((K, "if"), (P, " condition != "), (N, "4"), (P, ":"))
+        self.expect(
+            (P, "cut = "),
+            (N, "38"),
+            (P, " "),
+            (K, "if"),
+            (P, " heavy "),
+            (K, "else"),
+            (P, " "),
+            (N, "30"),
+        )
+
+    def test_calls_and_identifiers(self):
+        self.expect((F, "range"), (P, "("), (N, "8"), (P, ")"))
+        self.expect((K, "function"), (P, " "), (F, "add"), (P, "(left, right) {"))
+        self.expect((T, "Vec"), (P, "::"), (K, "new"), (P, "()"))
