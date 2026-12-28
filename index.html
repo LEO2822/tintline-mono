@@ -10,7 +10,9 @@
     >
     <link rel="icon" href="mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="tintline.css">
+    <link rel="stylesheet" href="tintline-live.css">
     <link rel="stylesheet" href="site.css">
+    <script src="tintline-live.js" defer></script>
     <script src="playground.js" defer></script>
   </head>
   <body>
@@ -108,13 +110,16 @@
             </button>
           </div>
         </div>
-        <div class="editor">
+        <div class="editor tintline-live">
           <div class="gutter js" aria-hidden="true" hidden><div id="lines"></div></div>
           <textarea
             aria-label="Type or paste code"
             id="code"
             class="tintline"
             data-palette="ink"
+            data-language="javascript"
+            data-comments="doc"
+            aria-describedby="editor-note"
             wrap="off"
             spellcheck="false"
             autocomplete="off"
@@ -123,12 +128,13 @@
             rows="9"
           >const colors = ["coral", "mint", "violet"];
 
+/* Pick a color by number.
+ * return "mint" is still a comment. */
 function paint(text, index = 0) {
   const color = colors[index % colors.length];
   return { text, color, bold: true };
 }
 
-// Try editing the string below
 paint("Hello, world!", 2);</textarea>
         </div>
         <div class="editor-bottom js" hidden>
@@ -159,15 +165,21 @@ paint("Hello, world!", 2);</textarea>
               <output for="size" id="px">19px</output>
             </label>
           </div>
-          <label class="switch">
-            <span>Highlighting</span><span aria-hidden="true">Color</span>
-            <input id="highlight" type="checkbox" aria-label="Highlighting" checked>
-          </label>
+          <div class="switches">
+            <label class="switch">
+              <span>Highlighting</span><span aria-hidden="true">Color</span>
+              <input id="highlight" type="checkbox" aria-label="Highlighting" checked>
+            </label>
+            <label class="switch" id="live-option" hidden>
+              Multiline
+              <input id="multiline" type="checkbox" checked>
+            </label>
+          </div>
         </div>
         <div class="notice" id="notice" role="status"></div>
       </section>
       <div class="caption">
-        <p>Type or paste code above. Everything stays in your browser.</p>
+        <p id="editor-note">Type or paste code above. Everything stays in your browser.</p>
         <a href="#inside">How it works ↓</a>
       </div>
       <section class="section" id="glyphs" aria-labelledby="glyph-heading">
@@ -213,12 +225,12 @@ paint("Hello, world!", 2);</textarea>
             extra markup, tokenizer, or network service is required.
           </p>
           <p>
-            <strong>Where it works</strong>Use it in plain code blocks or text boxes. Apps without
-            color font support show the same letters in one color.
+            <strong>Across lines</strong>The optional helper follows strings and comments across
+            lines. For a published page, generate the HTML once and skip the script.
           </p>
           <p>
-            <strong>Where it can miss</strong>Line breaks and font changes can interrupt a comment
-            or string. Nested syntax and words in prose can fool the rules.
+            <strong>Try the difference</strong>Turn off Multiline to see where the font loses
+            context. Complex syntax can still fool both modes.
           </p>
         </div>
       </section>

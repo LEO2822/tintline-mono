@@ -17,7 +17,8 @@
 * {
   box-sizing: border-box;
 }
-[hidden],
+.js[hidden],
+.switch[hidden],
 .icons {
   display: none;
 }
@@ -232,6 +233,7 @@ footer {
 .select,
 .size,
 .type-controls,
+.switches,
 .switch,
 .swatches {
   display: flex;
@@ -346,8 +348,9 @@ footer {
 }
 .editor {
   display: flex;
-  height: calc(10.7em * var(--lh));
-  font: var(--fs) / var(--lh) var(--mono);
+  height: calc(10 * var(--row, 1.6em) + 1.7em + 1px);
+  font: var(--fs) / var(--row, var(--lh)) var(--mono);
+  --tintline-ink: var(--fg);
 }
 .gutter {
   font-feature-settings: "calt" 0;
@@ -375,12 +378,10 @@ footer {
   border-radius: 0;
   resize: none;
   tab-size: 2;
-  caret-color: currentColor;
   scrollbar-color: var(--rail) transparent;
 }
 #code[data-palette="duplex"] {
   background: var(--bg);
-  color: var(--fg);
 }
 #code:focus-visible {
   outline: none;
@@ -391,13 +392,11 @@ footer {
 .editor:focus-within {
   box-shadow: inset 3px 0 var(--accent);
 }
-#code::selection {
-  background: color-mix(in srgb, var(--fg) 18%, transparent);
-}
 .editor-bottom {
   border-top: 1px solid var(--stroke);
 }
-.type-controls {
+.type-controls,
+.switches {
   gap: 25px;
 }
 .size {
@@ -417,6 +416,9 @@ footer {
   gap: 12px;
   cursor: pointer;
   user-select: none;
+}
+.switch:has(:disabled) {
+  opacity: 0.6;
 }
 .switch input {
   appearance: none;
@@ -812,19 +814,27 @@ footer {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .editor {
-    height: 18em;
-  }
   .editor-bottom {
     min-height: 56px;
+  }
+  .editor-bottom:has(#live-option:not([hidden])) {
+    display: grid;
+    gap: 4px;
+    padding-block: 6px 12px;
+  }
+  .type-controls,
+  .switches {
+    justify-content: space-between;
   }
   .type-controls {
     gap: 15px;
   }
   .size {
     gap: 7px;
+    flex: 1;
   }
   .size input {
+    flex: 1;
     width: clamp(43px, 16vw, 85px);
   }
   .size output {

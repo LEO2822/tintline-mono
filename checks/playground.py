@@ -60,7 +60,7 @@ def check(browser, width, url):
         assert page.evaluate("""() => {
           const a = document.querySelector('.type-controls').getBoundingClientRect();
           const b = document.querySelector('.switch').getBoundingClientRect();
-          return b.left - a.right >= 5;
+          return b.left - a.right >= 5 || b.top - a.bottom >= 4;
         }"""), (browser.version, width, page.locator("#weight").input_value())
 
     page.on(
@@ -95,6 +95,17 @@ def check(browser, width, url):
     assert "data-variable" not in snippet.text_content()
     assert "data-highlight" not in snippet.text_content()
     initial = code.input_value()
+    layer = page.locator(".tintline-layer")
+    multiline = page.locator("#multiline")
+    page.wait_for_function(
+        "window.Tintline.attach(document.querySelector('#code')).active"
+    )
+    assert layer.text_content() == initial
+    assert layer.locator('[data-tintline="comment"]').count() == 1
+    multiline.uncheck()
+    assert layer.is_hidden() and code.input_value() == initial
+    multiline.check()
+    assert layer.is_visible() and code.input_value() == initial
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     check_spacing()
     for key, label in [
@@ -149,6 +160,7 @@ def check(browser, width, url):
     page.locator("#size").press("End")
     assert code.evaluate("el=>getComputedStyle(el).fontSize") == "32px"
     page.locator("#highlight").uncheck()
+    assert multiline.is_disabled() and layer.is_hidden()
     assert code.get_attribute("data-highlight") == "off"
     assert code.input_value() == changed
     code.evaluate("""el => {

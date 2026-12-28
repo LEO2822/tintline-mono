@@ -5,6 +5,10 @@ const palette = document.getElementById("palette");
 const weight = document.getElementById("weight");
 const size = document.getElementById("size");
 const highlight = document.getElementById("highlight");
+const multiline = document.getElementById("multiline");
+const live = window.Tintline?.attach(code);
+const pointer = matchMedia("(pointer: fine)");
+const note = document.getElementById("editor-note");
 const notice = document.getElementById("notice");
 const reset = document.getElementById("reset-code");
 const snippet = document.getElementById("snippet");
@@ -16,22 +20,25 @@ const examples = {
   py: `from pathlib import Path
 
 def line_count(path: Path) -> int:
+    """Read one file.
+    Return the number of lines."""
     text = path.read_text()
     return len(text.splitlines())
 
-# Read a local file
 total = line_count(Path("notes.txt"))
 print(total)`,
-  rs: `fn main() {
+  rs: `/* Sum the numbers.
+   /* An inner note */ Still a comment. */
+fn main() {
     let mut total: u32 = 0;
-
     for n in 1..10 {
         total += n;
     }
 
     println!("Total: {}", total);
 }`,
-  sql: `-- Orders in the last month
+  sql: `/* Loyal customers
+   SELECT only recent orders. */
 SELECT name, COUNT(*) AS orders
 FROM users
 JOIN purchases USING (user_id)
@@ -40,16 +47,14 @@ GROUP BY name
 HAVING COUNT(*) > 2
 ORDER BY orders DESC
 LIMIT 10;`,
-  ts: `type Pixel = {
-  color: string;
-  opacity: number;
-};
+  ts: `type Pixel = { color: string; opacity: number };
 
-function tint(color: string): Pixel {
-  return { color, opacity: 0.75 };
+function describe(pixel: Pixel) {
+  return \`Color: \${pixel.color}
+Opacity: \${pixel.opacity}\`;
 }
 
-tint("#9566ed");`,
+describe({ color: "#9566ed", opacity: 0.75 });`,
 };
 
 const swatches = {
@@ -62,6 +67,7 @@ const swatches = {
 };
 const drafts = new Map();
 const comments = { js: "c", ts: "c", py: "python", sql: "sql", rs: "rust" };
+const languages = { js: "javascript", ts: "typescript", py: "python", sql: "sql", rs: "rust" };
 let current = "js";
 let undo = null;
 let timer;
@@ -116,11 +122,12 @@ function scheduleGutter() {
   if (!frame) frame = requestAnimationFrame(updateGutter);
 }
 
-function edited() {
+function edited(event) {
   const text = code.value;
   count = 1;
   for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) count++;
   lines.parentElement.style.minWidth = `${String(count).length + 1}ch`;
+  if (!event) live?.refresh();
   scheduleGutter();
   undo = null;
   reset.title = "Reset sample";
@@ -132,6 +139,7 @@ function choose(key) {
   drafts.set(current, code.value);
   current = key;
   code.dataset.comments = comments[key];
+  code.dataset.language = languages[key];
   code.value = drafts.get(key) ?? examples[key];
   code.scrollTop = code.scrollLeft = 0;
   for (const button of buttons) {
@@ -154,10 +162,21 @@ function theme() {
 
 function typography() {
   panel.style.setProperty("--fs", `${size.value}px`);
+  panel.style.setProperty("--row", `${Math.round(Number(size.value) * 1.6)}px`);
   code.toggleAttribute("data-variable", !["400", "700"].includes(weight.value));
   code.style.fontWeight = weight.value;
   document.getElementById("px").value = `${size.value}px`;
   code.dataset.highlight = highlight.checked ? "on" : "off";
+  code.dataset.multiline = multiline.checked ? "on" : "off";
+  multiline.disabled = !highlight.checked;
+  document.getElementById("live-option").hidden = !live || !pointer.matches;
+  note.textContent =
+    !live || !pointer.matches
+      ? "Font only on this device. Your code stays in your browser."
+      : highlight.checked && multiline.checked
+        ? "Turn off Multiline to compare. Your code stays in your browser."
+        : "Type or paste code above. Everything stays in your browser.";
+  live?.refresh();
   updateSnippet();
   scheduleGutter();
 }
@@ -201,20 +220,22 @@ palette.addEventListener("change", theme);
 darkMode.addEventListener("change", theme);
 size.addEventListener("input", typography);
 highlight.addEventListener("change", typography);
+multiline.addEventListener("change", typography);
+pointer.addEventListener("change", typography);
 weight.addEventListener("change", typography);
 
 for (const element of document.querySelectorAll(".js")) element.hidden = false;
 if (window.matchMedia("(max-width:620px)").matches) {
   size.value = "16";
   examples.js = `const ink = "#7546ed";
-
+/* A comment
+ * return "mint" */
 function tint(text) {
   const size = 16;
   return { text, ink,
     size, bold: true };
 }
 
-// Edit this line
 tint("Hello, world!");`;
   examples.py = `def pages(total, size):
     # Count full pages
@@ -254,6 +275,7 @@ const dot: Pixel = {
 };`;
   code.value = examples.js;
 }
+if (!pointer.matches || !live) comments.js = "doc";
 code.dataset.comments = comments[current];
 theme();
 typography();
