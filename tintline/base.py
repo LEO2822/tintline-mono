@@ -8,6 +8,8 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.reorderGlyphs import reorderGlyphs
 from fontTools.varLib.instancer import instantiateVariableFont
 
+from tintline.drawing import redraw
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source" / "GeistMono.ttf"
 DIGEST = "87c2aff9723544a9adaea19d92e42a33705c9723624801b6e0224c2206a6af0d"
@@ -65,6 +67,9 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     font = TTFont(SOURCE, recalcTimestamp=False)
     if weight is not None:
         instantiateVariableFont(font, {"wght": weight}, inplace=True)
+        # Subset the finished drawings. The new i and j no longer use the
+        # source's dot and dotless components in the printable ASCII cut.
+        redraw(font, weight)
     for table in ("GSUB", "STAT", "meta"):
         if table in font:
             del font[table]
@@ -84,6 +89,7 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     rest = [name for name in order if name not in {".notdef", space}]
     # Resolve lazy component indices while they still refer to the old order.
     font["glyf"].ensureDecompiled()
+    chars = {name: chr(cp) for cp, name in font.getBestCmap().items()}
     words = {
         name
         for cp, name in font.getBestCmap().items()
@@ -91,6 +97,9 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     }
 
     def group(name):
+        if coverage == "ASCII":
+            # Keep both the letter and identifier classes contiguous.
+            return name in words, chars[name].isalpha(), chars[name]
         # Contiguous word classes shrink the lookup tables. Grouping accents
         # by base also lets compression reuse their outlines and deltas.
         parts = font["glyf"][name].getComponentNames(font["glyf"])

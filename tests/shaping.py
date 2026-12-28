@@ -8,7 +8,6 @@ from fontTools.ttLib import TTFont
 
 from tintline.base import make_base
 from tintline.color import FOREGROUND
-from tintline.drawing import redraw
 from tintline.lexer import highlight
 
 
@@ -48,7 +47,6 @@ class ShapingTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         font = make_base(400)
-        redraw(font, 400)
         highlight(font)
         cls.shape = Shape(font)
 

@@ -7,7 +7,6 @@ from fontTools.ttLib.woff2 import WOFF2FlavorData
 
 from tintline.base import ROOT, STYLES, WEB_CUTS, make_base
 from tintline.color import share_layers
-from tintline.drawing import redraw
 from tintline.lexer import highlight
 from tintline.variable import make_variable
 
@@ -21,7 +20,6 @@ def build(output: Path) -> None:
         else:
             weight = 700 if style == "Bold" else 400
             font = make_base(weight, cut)
-            redraw(font, weight)
         highlight(font)
         if cut == "ASCII":
             # Printable ASCII has no combining marks or positioning lookups.

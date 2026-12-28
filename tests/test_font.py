@@ -8,7 +8,15 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 from build import build
 from tests.shaping import Shape
-from tintline.base import FAMILY, ROOT, SOURCE, STYLES, VARIABLE_FAMILY, WEB_CUTS
+from tintline.base import (
+    FAMILY,
+    ROOT,
+    SOURCE,
+    STYLES,
+    VARIABLE_FAMILY,
+    WEB_CUTS,
+    make_base,
+)
 from tintline.color import FOREGROUND
 from tintline.variable import NAMES
 
@@ -47,6 +55,33 @@ class FamilyTest(unittest.TestCase):
                     self.assertIn("GPOS", font)
                     for glyph in font.getGlyphOrder():
                         self.assertIn(font["hmtx"][glyph][0], (0, 600))
+
+    def test_printable_ascii_needs_no_unused_components_or_positioning(self):
+        base = make_base(400, "ASCII")
+        self.assertEqual(
+            set(base.getGlyphOrder()), {".notdef", *base.getBestCmap().values()}
+        )
+        self.assertFalse(base["GPOS"].table.LookupList.Lookup)
+        with TTFont(self.root / "TintlineMono-ASCII.woff2") as font:
+            self.assertNotIn("GPOS", font)
+            self.assertNotIn("GDEF", font)
+            self.assertTrue(
+                all(width == 600 for width, _ in font["hmtx"].metrics.values())
+            )
+
+    def test_small_fonts_match_regular_even_for_unmapped_components(self):
+        def drawing(font, cp):
+            name = font.getBestCmap()[cp]
+            glyf = font["glyf"]
+            return glyf[name].getCoordinates(glyf), font["hmtx"][name]
+
+        with TTFont(self.root / "TintlineMono-Regular.woff2") as reference:
+            for cut in WEB_CUTS:
+                with TTFont(self.root / f"TintlineMono-{cut}.woff2") as font:
+                    for cp in font.getBestCmap():
+                        self.assertEqual(
+                            drawing(font, cp), drawing(reference, cp), (cut, chr(cp))
+                        )
 
     def test_variable_names_and_instances(self):
         with TTFont(self.root / "TintlineMono-Variable.ttf") as font:
