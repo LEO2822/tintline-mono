@@ -1,5 +1,7 @@
 .venv/
 .work/
+dist/
+node_modules/
 .ruff_cache/
 __pycache__/
 .DS_Store
