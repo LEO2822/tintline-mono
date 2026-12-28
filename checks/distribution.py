@@ -98,6 +98,24 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
                 env={**os.environ, "BUN_INSTALL_CACHE_DIR": str(folder / "cache")},
                 check=True,
             )
+        consumer = folder / "consumer.mts"
+        consumer.write_bytes((ROOT / "tests/consumer.mts").read_bytes())
+        subprocess.run(
+            [
+                "bun",
+                "run",
+                "tsc",
+                "--noEmit",
+                "--strict",
+                "--target",
+                "es2022",
+                "--module",
+                "nodenext",
+                str(consumer),
+            ],
+            cwd=ROOT,
+            check=True,
+        )
         web = folder / "web"
         live = folder / "editor"
         if (

@@ -1,0 +1,23 @@
+import { attach as large, sourceText } from "tintline-mono/editor";
+import { attach, type LiveEditor, preview } from "tintline-mono/live";
+import { type Language, type Palette, renderCode } from "tintline-mono/render";
+
+const field = document.createElement("textarea");
+const pre = document.createElement("pre");
+const smallEditor: LiveEditor = attach(field);
+const active: boolean = smallEditor.active && smallEditor.refresh();
+smallEditor.destroy();
+
+const editor: LiveEditor = large(pre);
+const plain: string | null = sourceText(pre);
+const language: Language = "typescript";
+const palette: Palette = "paper";
+const sample: DocumentFragment | null = preview(plain ?? field.value, language);
+const html: string = renderCode(plain ?? "", language, palette);
+editor.destroy();
+void [active, sample, html];
+
+// @ts-expect-error The small editor accepts only a textarea.
+attach(pre);
+// @ts-expect-error Unrecognized languages must fail at compile time.
+renderCode("text", "unknown");

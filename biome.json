@@ -9,6 +9,7 @@
       "web/*.js",
       "web/*.d.ts",
       "tests/*.js",
+      "tests/*.mts",
       "biome.json",
       "package.json"
     ]
