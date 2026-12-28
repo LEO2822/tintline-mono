@@ -85,6 +85,37 @@ def check_editor(page):
     }""")
 
 
+def check_offline(browser, file):
+    page = browser.new_page(offline=True, viewport={"width": 390, "height": 800})
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", errors.append)
+    page.on(
+        "request",
+        lambda req: errors.append(req.url) if req.url.startswith("http") else None,
+    )
+    setup(page, file.as_uri())
+    page.wait_for_function("ctrl.active")
+    assert page.evaluate(
+        "document.body.scrollWidth<=innerWidth && field.scrollWidth<=field.clientWidth+1"
+    )
+    assert page.locator(".extra").is_visible()
+    field = page.locator("textarea")
+    text = 'value = """First\nreturn "text"\nlast"""'
+    field.fill(text)
+    page.locator("#language").select_option("python")
+    page.locator("#theme").select_option("paper")
+    page.wait_for_function(
+        "ctrl.active && ink().dataset.palette==='paper' && ink().dataset.comments==='python'"
+    )
+    assert page.locator('[data-tintline="string"]').text_content() == text[8:]
+    page.locator("#multi").uncheck()
+    page.wait_for_function("!ctrl.active")
+    assert field.input_value() == text and page.locator(".base").is_visible()
+    assert not errors, errors
+    page.close()
+
+
 def main():
     with TemporaryDirectory(dir=ROOT) as path, sync_playwright() as pw:
         fixture = Path(path) / "live.html"
@@ -92,6 +123,7 @@ def main():
         for engine in (pw.chromium, pw.firefox, pw.webkit):
             browser = engine.launch()
             try:
+                check_offline(browser, ROOT / "live.html")
                 page = browser.new_page(offline=True)
                 errors = []
                 page.on("pageerror", errors.append)
