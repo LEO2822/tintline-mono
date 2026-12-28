@@ -34,6 +34,8 @@
         </a>
         <div class="nav-links">
           <a href="#playground">Playground</a>
+          <a href="#glyphs">Glyphs</a>
+          <a href="#install">Install</a>
         </div>
         <a class="button" href="downloads/TintlineMono.zip" download
           ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download font</a
@@ -89,7 +91,102 @@ paint("Hello, world!", 2);</textarea>
       </section>
       <div class="caption">
         <p>Type or paste code above. Everything stays in your browser.</p>
+        <a href="#inside">How it works ↓</a>
       </div>
+      <section class="section" id="glyphs" aria-labelledby="glyph-heading">
+        <div class="section-head">
+          <h2 id="glyph-heading">Glyphs</h2>
+          <p>889 characters in two weights. Each fixed-width cell is 60% of the font size.</p>
+        </div>
+        <div class="specimen">
+          <span>0O</span><span>1lI</span><span>i!j</span><span>{ }</span><span>[ ]</span
+          ><span>.,;</span>
+        </div>
+        <p class="alphabet">
+          ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789
+          &amp;@#$%/?!*+-_=()&lt;&gt;
+        </p>
+      </section>
+      <section class="section" id="inside" aria-labelledby="inside-heading">
+        <div class="section-head">
+          <h2 id="inside-heading">How it works</h2>
+          <p>
+            OpenType rules read nearby characters. The same word can take three colors without
+            changing the text.
+          </p>
+        </div>
+        <pre class="tintline roles" data-palette="clay">return "return"; // return</pre>
+        <div class="details">
+          <p>
+            <strong>One font file</strong>The font draws each color from a built-in palette. No
+            extra markup, tokenizer, or network service is required.
+          </p>
+          <p>
+            <strong>Where it works</strong>Use it in plain code blocks or text boxes. Apps without
+            color font support show the same letters in one color.
+          </p>
+          <p>
+            <strong>Where it can miss</strong>Line breaks and font changes can interrupt a comment
+            or string. Nested syntax and words in prose can fool the rules.
+          </p>
+        </div>
+      </section>
+      <section class="section" id="install" aria-labelledby="install-heading">
+        <div class="section-head">
+          <h2 id="install-heading">Install</h2>
+          <p>
+            Free for personal and commercial projects under the
+            <a href="OFL.txt">SIL Open Font License 1.1</a>.
+          </p>
+        </div>
+        <div class="install-layout">
+          <div>
+            <h3>On the web</h3>
+            <p>Keep the fonts folder beside the stylesheet. Add these lines to your page.</p>
+            <div class="snippet">
+              <pre id="snippet">&lt;link rel="stylesheet" href="tintline.css"&gt;
+&lt;pre class="tintline" data-palette="ink"&gt;
+  return "Hello, world!";
+&lt;/pre&gt;</pre>
+              <button
+                type="button"
+                id="copy-snippet"
+                class="icon-button js"
+                aria-label="Copy HTML"
+                title="Copy HTML"
+                hidden
+              >
+                <svg class="icon" aria-hidden="true"><use href="#copy" /></svg>
+              </button>
+            </div>
+            <h3>On your computer</h3>
+            <p>
+              Install both TTF files. Select Tintline Mono in your app and enable contextual
+              alternates if available.
+            </p>
+          </div>
+          <div class="downloads">
+            <a class="button" href="downloads/TintlineMono.zip" download
+              ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download family<span
+                >ZIP</span
+              ></a
+            >
+            <a href="fonts/TintlineMono-Regular.woff2" download
+              >Regular<span>WOFF2 · 50.5 KB</span></a
+            >
+            <a href="fonts/TintlineMono-Bold.woff2" download>Bold<span>WOFF2 · 51.5 KB</span></a>
+            <a href="fonts/TintlineMono-Latin.woff2" download
+              >Latin subset<span>WOFF2 · 24.9 KB</span></a
+            >
+            <a href="fonts/TintlineMono-ASCII.woff2" download
+              >ASCII subset<span>WOFF2 · 17.0 KB</span></a
+            >
+            <a href="INSTALL.md"
+              >Setup guide<svg class="icon" aria-hidden="true"><use href="#external" /></svg></a
+            >
+          </div>
+        </div>
+      </section>
     </main>
     <footer class="wrap">
       <span>Tintline Mono v0.1.0</span
