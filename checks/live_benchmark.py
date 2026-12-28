@@ -33,23 +33,27 @@ INIT = r"""async ([rows, live]) => {
     await frame();
     if (ctrl.active !== live || field.value !== text || text.split('\n').length !== rows)
         throw Error('Unexpected initial state');
-    let startTime;
+    let keyTime, startTime;
     window.timings = [];
     window.matchesOriginal = () => field.value === text;
+    field.addEventListener('keydown', () => { keyTime = performance.now(); });
     field.addEventListener('beforeinput', () => { startTime = performance.now(); });
     field.addEventListener('input', () => {
+        const key = keyTime;
         const t0 = startTime;
         const t1 = performance.now();
-        startTime = undefined;
-        if (!Number.isFinite(t0)) throw Error('Missing beforeinput event');
+        keyTime = startTime = undefined;
+        if (!(key <= t0 && t0 <= t1)) throw Error('Missing input event');
         requestAnimationFrame(() => {
             field.offsetHeight;
             if (live) ink().offsetHeight;
             const t2 = performance.now();
             requestAnimationFrame(() => {
+                // A frame boundary is observable. Physical display time is not.
+                const t3 = performance.now();
                 if (live && (!ctrl.active || !field.value.includes(ink().textContent)))
                     throw Error('Lost the viewport after an edit');
-                timings.push([t1 - t0, t2 - t0]);
+                timings.push([t1 - t0, t2 - t0, t2 - key, t3 - key]);
             });
         });
     });
@@ -88,6 +92,8 @@ def run(browser, url, rows, live, cycles):
             "initial_layout_ms": round(initial, 2),
             "beforeinput_to_input": stats([t[0] for t in times]),
             "beforeinput_to_frame_layout": stats([t[1] for t in times]),
+            "keydown_to_frame_layout": stats([t[2] for t in times]),
+            "keydown_to_following_frame": stats([t[3] for t in times]),
         }
     finally:
         page.close()
@@ -103,6 +109,8 @@ def main():
         "inputs": ["a", "Backspace", "Enter", "Backspace"],
         "samples_per_case": 4 * args.cycles,
         "live_script": identity(ROOT / "tintline-live.js"),
+        "live_style": identity(ROOT / "tintline-live.css"),
+        "base_style": identity(ROOT / "tintline.css"),
         "regular_font": identity(ROOT / "fonts/TintlineMono-Regular.woff2"),
         "browsers": {},
     }
