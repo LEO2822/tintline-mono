@@ -131,6 +131,8 @@ def strings_and_comments(rules: Rules):
         ]
     )
     rules.scan("Lex", "\n".join(body))
+    rules.option("ss06", "String span", "lookup toDq;")
+    rules.option("ss07", "Comment span", "lookup toLine;")
 
 
 def numbers(rules: Rules):

@@ -63,6 +63,11 @@ class ContextTest(ShapingTest):
         text = 'x = "a"; // b'
         self.assertEqual(self.shape.colors(text, calt=False), [None] * len(text))
 
+    def test_explicit_multiline_roles(self):
+        body = 'return "\\x"; // text /* */ café'
+        self.expect((S, body), calt=False, ss06=True)
+        self.expect((C, body), calt=False, ss07=True)
+
     def test_optional_comment_conventions(self):
         self.expect((None, "q = x // n "), (C, "#comment"), ss01=True)
         self.expect((None, "x = "), (S, '"#y//z--w"'), (C, "#python"), ss01=True)

@@ -93,14 +93,16 @@ def boundaries(rules: Rules):
 
 def keywords(rules: Rules):
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
-    for tag, role in (
-        ("Key", Role.KEYWORD),
-        ("Maybe", None),
-        ("PossibleType", None),
-        ("Type", Role.TYPE),
-        ("Value", Role.VALUE),
+    # Evidence turns possible matches into their colored equivalents by index.
+    # Each pair needs the same order, but only letters that occur in that category.
+    for tag, role, text in (
+        ("Key", Role.KEYWORD, STRONG + SQL + CONDITIONAL),
+        ("Maybe", None, STRONG + SQL + CONDITIONAL),
+        ("PossibleType", None, TYPES),
+        ("Type", Role.TYPE, TYPES),
+        ("Value", Role.VALUE, VALUES),
     ):
-        rules.variants(tag, role, ascii_letters + "_" + digits)
+        rules.variants(tag, role, sorted(set("".join(text.split()))))
     boundaries(rules)
 
     # Keep the left guard separate. The remaining rules share one class-indexed

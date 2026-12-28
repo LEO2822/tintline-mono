@@ -111,13 +111,31 @@
     "ss04" 1;
 }
 
-.tintline[data-highlight="off"] {
+.tintline > code {
+  font-family: inherit;
+}
+
+.tintline [data-tintline="string"] {
+  font-feature-settings:
+    "calt" 0,
+    "ss06" 1;
+}
+
+.tintline [data-tintline="comment"] {
+  font-feature-settings:
+    "calt" 0,
+    "ss07" 1;
+}
+
+.tintline[data-highlight="off"],
+.tintline[data-highlight="off"] [data-tintline] {
   font-feature-settings: "calt" 0;
 }
 
 @media (forced-colors: active), print {
   .tintline,
-  .tintline[data-comments] {
+  .tintline[data-comments],
+  .tintline [data-tintline] {
     font-feature-settings: "calt" 0;
   }
 
