@@ -25,6 +25,27 @@ RAW = {
     "sql": (re.compile(r"(?<![\w$])(\$(?:[^\W\d]\w*)?\$)"), "{}"),
 }
 CPP_NUMBER = re.compile(r"(?:0[xX][\da-fA-F']+|\d[\d']*)")
+JS_WORD = re.compile(r"[\w$]+")
+OPERAND = frozenset(
+    [
+        "return",
+        "throw",
+        "case",
+        "yield",
+        "await",
+        "void",
+        "typeof",
+        "delete",
+        "new",
+        "in",
+        "of",
+        "instanceof",
+        "else",
+        "do",
+        "default",
+    ]
+)
+CONTROL = frozenset(["if", "while", "for", "with", "switch", "catch"])
 
 
 def _end_string(text, start, quote, language, escapes=False):
@@ -73,14 +94,107 @@ def _end_comment(text, start, nested):
     return i
 
 
-def regions(text, language):
-    """Yield the half-open ranges that need explicit string or comment color."""
+def _regex_end(text, start):
+    """A slash inside a character class does not close the literal."""
+    i, bracket = start + 1, False
+    while i < len(text) and text[i] not in "\n\r\u2028\u2029":
+        ch = text[i]
+        i += 1
+        if ch == "\\":
+            if i == len(text) or text[i] in "\n\r\u2028\u2029":
+                break
+            i += 1
+        elif ch == "[":
+            bracket = True
+        elif ch == "]":
+            bracket = False
+        elif ch == "/" and not bracket:
+            while i < len(text) and text[i] in "dgimsuvy":
+                i += 1
+            break
+    return i
+
+
+def _template_end(text, start):
+    i = start + 1
+    while i < len(text):
+        if text[i] == "\\":
+            i += 2
+        elif text[i] == "`":
+            return i + 1, False
+        elif text.startswith("${", i):
+            return i + 2, True
+        else:
+            i += 1
+    return len(text), False
+
+
+def _script_tokens(text):
+    # Numeric depths, rather than recursion, handle nested template expressions.
+    templates, parentheses = [], []
+    operand, control, member = True, False, False
+    i = 0
+    while i < len(text):
+        start = i
+        ch = text[i]
+        if ch.isspace():
+            i += 1
+            continue
+        if text.startswith("//", i) or (i == 0 and text.startswith("#!")):
+            i = _end_line(text, i, False)
+            yield start, i, "comment", ch == "#"
+            continue
+        if text.startswith("/*", i):
+            i = _end_comment(text, i, False)
+            yield start, i, "comment", False
+            continue
+        if word := JS_WORD.match(text, i):
+            i = word.end()
+            operand = not member and word[0] in OPERAND
+            control = not member and word[0] in CONTROL
+            member = False
+            continue
+        was_control = control
+        control, member = False, ch == "."
+        if ch in "\"'":
+            i = _end_string(text, i, ch, "javascript")
+            yield start, i, "string", False
+            operand = False
+        elif ch == "`" or (ch == "}" and templates and templates[-1] == 0):
+            if ch == "}":
+                templates.pop()
+            i, operand = _template_end(text, i)
+            if operand:
+                templates.append(0)
+            yield start, i, "string", operand or ch == "}"
+        elif ch == "/" and operand:
+            i = _regex_end(text, i)
+            yield start, i, "string", True
+            operand = False
+        elif ch in "+-" and text.startswith(ch * 2, i):
+            i += 2
+        else:
+            if templates and ch in "{}":
+                templates[-1] += 1 if ch == "{" else -1
+            if ch == "(":
+                parentheses.append(was_control)
+            operand = (
+                parentheses.pop()
+                if ch == ")" and parentheses
+                else ch in "([{:;,=!?&|~+-*/%<>^"
+            )
+            i += 1
+
+
+def _tokens(text, language):
+    if language in {"javascript", "typescript"}:
+        yield from _script_tokens(text)
+        return
     line_comment = {"python": "#", "sql": "--", "json": None}.get(language, "//")
     raw, closing = RAW.get(language, (None, None))
     c_family = language in {"cpp", "c"}
-    script = language in {"javascript", "typescript"}
     quotes = '"' if language == "json" else "\"'"
-    if language in {"javascript", "typescript", "go"}:
+    if language == "go":
         quotes += "`"
     i = 0
     while i < len(text):
@@ -103,9 +217,6 @@ def regions(text, language):
         elif line_comment and text.startswith(line_comment, i):
             i = _end_line(text, i, c_family)
             kind = "comment"
-        elif script and i == 0 and text.startswith("#!"):
-            i = _end_line(text, i, False)
-            kind, force = "comment", True
         elif (
             language == "sql"
             and text[i] in "Ee"
@@ -138,10 +249,16 @@ def regions(text, language):
         else:
             i += 1
             continue
+        yield start, i, kind, force
+
+
+def regions(text, language):
+    """Yield the half-open ranges that need explicit string or comment color."""
+    for start, end, kind, force in _tokens(text, language):
         # A script change or fallback font can split even a single line.
-        token = text[start:i]
+        token = text[start:end]
         if force or not token.isascii() or "\n" in token or "\t" in token:
-            yield start, i, kind
+            yield start, end, kind
 
 
 def render(source, language, palette="ink"):
