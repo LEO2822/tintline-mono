@@ -21,6 +21,8 @@ function surface(field) {
   for (const { name, value } of field.attributes) editor.setAttribute(name, value);
   editor.setAttribute("role", "textbox");
   editor.setAttribute("aria-multiline", "true");
+  editor.setAttribute("writingsuggestions", "false");
+  editor.translate = false;
   editor.textContent = field.value;
   if (field.value.endsWith("\n")) editor.append(document.createElement("br"));
   field.replaceWith(editor);

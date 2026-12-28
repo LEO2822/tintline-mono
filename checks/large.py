@@ -27,6 +27,7 @@ def check_clipboard(browser, file):
             "\n\nA\nB\n\n\n",
             "\n",
             " \tword\t \n  \n",
+            "/*\nline\u00a0one\n*/\n",
             "'🪐' 日本 e\u0301\n\t/* 🦀\ntext\n*/\n",
             "/*\n</pre><img src=x>\n*/",
         ]:
@@ -45,6 +46,18 @@ def check_clipboard(browser, file):
             page.keyboard.press("ControlOrMeta+c")
             copied = page.evaluate("navigator.clipboard.readText()")
             assert copied == source, (source, copied)
+            assert page.evaluate(
+                "async () => (await navigator.clipboard.read()).every(item => item.types.join()==='text/plain')"
+            )
+            page.keyboard.press("ControlOrMeta+x")
+            assert page.evaluate("Tintline.sourceText(field)") == ""
+            assert page.evaluate("navigator.clipboard.readText()") == source
+            page.keyboard.press("ControlOrMeta+z")
+            assert page.evaluate("Tintline.sourceText(field)") == source
+        assert page.evaluate(
+            "!field.translate && field.getAttribute('writingsuggestions')==='false'"
+        )
+        check_insertions(page)
         page.keyboard.press("ControlOrMeta+a")
         expected = ""
         for key, added in [
@@ -78,6 +91,41 @@ def check_clipboard(browser, file):
         assert not errors, errors
     finally:
         page.close()
+
+
+def check_insertions(page):
+    original = "/*\nabc\ndef\n*/"
+    for offset in (3, 5, 6):
+        for pasted in ("X\n", "\nX", "α\r\nβ"):
+            page.evaluate(
+                """async ([text, at, inserted])=>{
+              field.textContent=text
+              getSelection().collapse(field.firstChild,at)
+              await navigator.clipboard.writeText(inserted)
+            }""",
+                [original, offset, pasted],
+            )
+            page.keyboard.press("ControlOrMeta+v")
+            text = original[:offset] + pasted.replace("\r\n", "\n") + original[offset:]
+            assert page.evaluate("Tintline.sourceText(field)") == text
+            page.keyboard.press("ControlOrMeta+z")
+            assert page.evaluate("Tintline.sourceText(field)") == original
+    page.evaluate("getSelection().collapse(field.firstChild, 5)")
+    session = page.context.new_cdp_session(page)
+    try:
+        session.send(
+            "Input.imeSetComposition",
+            {"text": "かな", "selectionStart": 2, "selectionEnd": 2},
+        )
+        assert page.evaluate(
+            "!ctrl.active && Tintline.sourceText(field).includes('abかなc')"
+        )
+        session.send("Input.insertText", {"text": "仮名"})
+        page.wait_for_function("ctrl.active && ink().textContent.includes('ab仮名c')")
+        page.keyboard.press("ControlOrMeta+z")
+        assert page.evaluate("Tintline.sourceText(field)") == original
+    finally:
+        session.detach()
 
 
 def check_alignment(browser, file):
