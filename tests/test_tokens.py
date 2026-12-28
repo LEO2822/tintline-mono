@@ -2,7 +2,7 @@ from pathlib import Path
 
 from tests.shaping import ShapingTest
 from tintline.color import Role
-from tintline.words import LEXICON, SQL
+from tintline.words import LEXICON, PYTHON, SQL
 
 K, S, C, N, F, T, V = Role
 P = None
@@ -127,7 +127,47 @@ class TokenTest(ShapingTest):
             for token in SQL.split():
                 with self.subTest(profile=profile, token=token):
                     self.expect((P, f"({token})"), **profile)
-            self.expect((S, '"LIMIT"'), (P, " == "), (V, "TRUE"), **profile)
+            value = P if "ss01" in profile else V
+            self.expect((S, '"LIMIT"'), (P, " == "), (value, "TRUE"), **profile)
+
+    def test_python_vocabulary(self):
+        allowed = set(PYTHON.split())
+        words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
+        self.assertFalse(allowed - words.keys())
+        for word, tag in words.items():
+            with self.subTest(word=word):
+                role = {"Value": V, "PossibleType": T}.get(tag, K)
+                self.expect(
+                    (P, "("),
+                    (role if word in allowed else P, word),
+                    (P, ")"),
+                    ss01=True,
+                )
+                self.expect(
+                    (P, f"(_{word} {word}_next .{word} x{word} {word}8)"), ss01=True
+                )
+        self.expect((K, "yield"), (P, " start, end, kind"), ss01=True)
+        self.expect((K, "assert not"), (P, " active"), ss01=True)
+        self.expect(
+            (F, "function"), (P, "(self, string, "), (V, "True"), (P, ")"), ss01=True
+        )
+        self.expect(
+            (P, "int32 = "), (T, "int"), (P, "("), (N, "42"), (P, ")"), ss01=True
+        )
+
+    def test_sql_vocabulary(self):
+        self.expect(
+            (K, "Select"),
+            (P, " id, class, let, self, return, "),
+            (F, "count"),
+            (P, "(*) "),
+            (K, "from"),
+            (P, " users "),
+            (K, "limit"),
+            (P, " "),
+            (N, "10"),
+            ss03=True,
+        )
 
     def test_numeric_forms(self):
         for n in [

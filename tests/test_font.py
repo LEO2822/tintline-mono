@@ -139,6 +139,18 @@ class FamilyTest(unittest.TestCase):
                     full.intersection(WEB_CUTS.get(style, full)),
                 )
                 shape = Shape(font)
+                for sample, settings in (
+                    ("yield start, end, kind", {"ss01": True}),
+                    ("int32 = int(self.value) + 42", {"ss01": True}),
+                    (
+                        "select class, let, count(*) from users limit 10;",
+                        {"ss03": True},
+                    ),
+                ):
+                    self.assertEqual(
+                        shape.colors(sample, **settings),
+                        reference.colors(sample, **settings),
+                    )
                 for text in examples:
                     self.assertEqual(shape.colors(text), reference.colors(text))
                     buf = shape.run(text)

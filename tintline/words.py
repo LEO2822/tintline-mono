@@ -59,6 +59,11 @@ Buffer BigInt Symbol Result Option Some Ok Err Vec Box HashMap HashSet Self
 VALUES = (
     "true false null undefined NaN Infinity nullptr nil None True False NULL TRUE FALSE"
 )
+PYTHON = """
+and as assert async await break case class continue def del elif else except finally
+for from global if import in is lambda match nonlocal not or pass raise return try
+while with yield False None True bool dict float int list object str tuple
+"""
 SQL = """
 SELECT FROM WHERE AS WITH RECURSIVE DISTINCT CASE WHEN THEN ELSE END AND OR NOT IN IS
 BETWEEN LIKE ILIKE EXISTS UNION ALL EXCEPT INTERSECT JOIN LEFT RIGHT FULL INNER OUTER
@@ -134,21 +139,45 @@ def keywords(rules: Rules):
     sql.update(dict.fromkeys(("NULL", "TRUE", "FALSE"), "Value"))
     rules.scan("SqlWords", word_rules(rules, sql, fold=True), "ss03")
     rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
+    rules.scan("PythonWords", allow_words(rules, words, PYTHON.split()), "ss01")
+    # SQL already has a complete case-insensitive pass. Hide all unmarked
+    # identifiers from the shared dictionary until number and call detection.
+    rules.stage("sub @srcHint by @vHint;", "ss03")
     rules.scan("Words", word_rules(rules, words))
-    # Uppercase keywords belong to SQL. Restore ordinary names before matching
-    # calls in languages that use capitals for constants such as LIMIT and KEY.
+    for profile in ("ss03", "ss01"):
+        rules.stage("sub @vHint by @srcHint;", profile)
+    # A known language can recognize short statements without a punctuation hint.
+    rules.stage("sub @vMaybe by @vKey;", "ss01")
+    rules.stage("sub @vPossibleType by @vType;", "ss01")
+    # The C family commonly uses SQL names like LIMIT and KEY as constants.
     caps = rules.names(sorted(set(SQL) & set(ascii_uppercase)))
     rules.group("sqlCaps", [f"{name}.Key" for name in caps])
     rules.group("caps", caps)
-    for profile in ("ss01", "ss02"):
-        rules.stage("sub @sqlCaps by @caps;", profile)
+    rules.stage("sub @sqlCaps by @caps;", "ss02")
+
+
+def allow_words(rules, words, allowed):
+    # Reuse the neutral hint glyphs as temporary masks. A single masked
+    # initial prevents a match, without storing a second set of colored words.
+    excluded = words.keys() - set(allowed)
+    body = ["ignore sub [@word @vHint period @vJoin] @initials';", "subtable;"]
+    for word in sorted(allowed, key=lambda w: (-len(w), w)):
+        initial, *rest = [rules.cmap[c] + "'" for c in word]
+        tail = " ".join(rest)
+        if any(other.startswith(word) for other in excluded):
+            # For example, Python recognizes int but not int32.
+            body.append(f"sub {initial} lookup toHint {tail} @word;")
+        body.append(f"ignore sub {initial} {tail};")
+    body.append("subtable; sub @initials' lookup toHint;")
+    return "\n".join(body)
 
 
 def word_rules(rules, words, fold=False):
     # Keep the left guard separate. The remaining rules share one class-indexed
     # subtable, so the shaper can jump straight to the matching initial letter.
     initials = "letters" if fold else "initials"
-    body = [f"ignore sub [@word period @vJoin] @{initials}';", "subtable;"]
+    guard = "@word period @vJoin" if fold else "@word period @vJoin @vHint"
+    body = [f"ignore sub [{guard}] @{initials}';", "subtable;"]
     for word in sorted(words, key=lambda w: (-len(w), w)):
         seq = [f"[{c} {c.lower()}]" if fold else rules.cmap[c] for c in word]
         guard = " ".join(f"{g}'" for g in seq)

@@ -87,10 +87,10 @@ The default rules need no language setting. For a known language, set one of the
 
 | Attribute | OpenType setting | Effect |
 | --- | --- | --- |
-| `data-comments="python"` | `ss01` | Treat `#` as a comment and `//` as division. Keep uppercase SQL words as identifiers. |
+| `data-comments="python"` | `ss01` | Use Python keywords and common types. Recognize `#` comments and `//` division. |
 | `data-comments="c"` | `ss02` | Treat `//` and `/*` as comments. Keep `#`, `--` and uppercase SQL identifiers as code. |
 | `data-comments="rust"` | `ss02` and `ss05` | Use C comments. Distinguish lifetimes and loop labels from character literals. |
-| `data-comments="sql"` | `ss03` | Recognize keywords in any case. Use `--` and `/*` comments and standard SQL quoting without backslash escapes. |
+| `data-comments="sql"` | `ss03` | Use SQL keywords in any case, `--` and `/*` comments, and standard SQL quotes without backslash escapes. |
 | `data-comments="continue"` | `ss04` | Start this line inside a block comment until the first `*/`. |
 
 For the last setting, mark each continuation line separately in preformatted text. It works even if the app shapes lines independently.

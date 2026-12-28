@@ -14,9 +14,9 @@ from tintline.color import PALETTES, Role
 
 SAMPLE = 'const ok: int = read(42, "text", true); // note'
 CASES = {
-    "python": ("total // count #comment", "#", Role.COMMENT),
+    "python": ("yield end, total // count #comment", "#", Role.COMMENT),
     "c": ("total // 2", "2", Role.COMMENT),
-    "sql": ("Select n--comment", "m", Role.COMMENT),
+    "sql": ("Select class, n--comment", "m", Role.COMMENT),
     "continue": ("inside */ return", "i", Role.COMMENT),
     "rust": ("'outer: return", "n", Role.KEYWORD),
 }
@@ -103,10 +103,15 @@ def check(browser, url):
         assert contains(
             row(i).crop((x, 0, x + 19, 48)), PALETTES[0][2].split()[role]
         ), text
-        if text.startswith("Select"):
+        if text.startswith(("Select", "yield")):
             assert contains(
                 row(i).crop((0, 0, 19, 48)), PALETTES[0][2].split()[Role.KEYWORD]
             )
+            start = round((text.index(" ") + 1) * 19.2)
+            identifier = row(i).crop((start, 0, start + 56, 48))
+            colors = identifier.getcolors(65536)
+            assert any(r < 80 for _, (r, _, _) in colors)
+            assert all(max(rgb) - min(rgb) <= 2 for _, rgb in colors), text
     off = len(PALETTES) + len(CASES)
     assert all(r == g == b for _, (r, g, b) in row(off).getcolors(65536))
     for index, palette in enumerate([2, 3, 4, 3, 4, 5], off + 1):
