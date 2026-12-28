@@ -1,0 +1,145 @@
+"""Compare the shipped font with independent Pygments lexers on local code."""
+
+from argparse import ArgumentParser
+from collections import Counter
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
+from pygments.lexers import get_lexer_by_name
+from pygments.token import Comment, Keyword, Name, Number, Operator, String
+
+from checks.benchmark import FONT, MIXED
+from tests.shaping import Shape
+from tintline.base import ROOT
+from tintline.color import Role
+
+PROFILES = {
+    "python": {"ss01": True},
+    "rust": {"ss02": True, "ss05": True},
+    "sql": {"ss03": True},
+    **{
+        lang: {"ss02": True} for lang in ("javascript", "typescript", "go", "c", "json")
+    },
+}
+SECTIONS = (
+    ("javascript", 7),
+    ("typescript", 11),
+    ("python", 19),
+    ("rust", 27),
+    ("sql", 33),
+    ("c", 37),
+    ("go", 41),
+    ("json", 42),
+)
+CATEGORIES = (Role.STRING, Role.COMMENT, Role.NUMBER, Role.KEYWORD)
+
+
+def code_samples(extended):
+    start = 0
+    for language, end in SECTIONS:
+        yield language, language, "\n".join(MIXED[start:end]) + "\n"
+        start = end
+    if start != len(MIXED):
+        raise ValueError("Update language boundaries for checks/corpus.txt")
+    if extended:
+        for file in sorted((ROOT / "tintline").glob("*.py")):
+            yield file.name, "python", file.read_text()
+        for file, lang in [
+            ("build.py", "python"),
+            ("release.py", "python"),
+            ("playground.js", "javascript"),
+            ("package.json", "json"),
+        ]:
+            yield file, lang, (ROOT / file).read_text()
+
+
+def category(token, language):
+    if token in Comment.Preproc or token in Comment.PreprocFile:
+        return None
+    if token in Comment:
+        return Role.COMMENT
+    if token in Number:
+        return Role.NUMBER
+    if token in String or (language == "json" and token in Name.Tag):
+        return Role.STRING
+    if token in Keyword or token in Operator.Word:
+        return Role.KEYWORD
+    return None
+
+
+def score(shape, language, source, auto, verbose):
+    lexer = get_lexer_by_name(language)
+    expected = [None] * len(source)
+    for offset, kind, text in lexer.get_tokens_unprocessed(source):
+        expected[offset : offset + len(text)] = [category(kind, language)] * len(text)
+    features = {} if auto else PROFILES[language]
+    counts = Counter()
+    pos = 0
+    for line_number, line in enumerate(source.splitlines(keepends=True), 1):
+        text = line.rstrip("\r\n")
+        actual = shape.colors(text, **features)
+        if len(actual) != len(text):
+            raise ValueError(f"Expected one character per glyph in {text!r}")
+        mismatches = []
+        for i, (ch, got) in enumerate(zip(text, actual, strict=True)):
+            if ch.isspace():
+                continue
+            want = expected[pos + i]
+            if got in (Role.TYPE, Role.VALUE):
+                got = Role.KEYWORD
+            if got == Role.CALL:
+                got = None
+            counts[(want, got)] += 1
+            if want != got:
+                mismatches.append(ch)
+        if verbose and mismatches:
+            print(
+                f"{language} {line_number}: {text.strip()[:90]} | {''.join(mismatches)[:36]}"
+            )
+        pos += len(line)
+    return counts
+
+
+def summarize(counts):
+    report = {}
+    for role in CATEGORIES:
+        reference = sum(v for (r, _), v in counts.items() if r == role)
+        predicted = sum(v for (_, p), v in counts.items() if p == role)
+        correct = counts[(role, role)]
+        report[role.name.lower()] = (correct, predicted, reference)
+    return report
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--font", type=Path, default=FONT)
+    parser.add_argument(
+        "--auto",
+        action="store_true",
+        help="Use the default font without comment profiles.",
+    )
+    parser.add_argument(
+        "--project",
+        action="store_true",
+        help="Include local files with multiline strings and embedded code.",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Show disagreements with the independent lexer.",
+    )
+    args = parser.parse_args()
+    with TTFont(args.font) as font:
+        shape = Shape(font)
+    total = Counter()
+    for _, language, text in code_samples(args.project):
+        total.update(score(shape, language, text, args.auto, args.verbose))
+    print(f"{sum(total.values()):,} non-space characters")
+    for category, (correct, predicted, reference) in summarize(total).items():
+        print(
+            f"{category:>9}  {correct:>6,} match  {predicted:>6,} predicted  {reference:>6,} reference   precision {correct / max(predicted, 1):.2%}  recall {correct / max(reference, 1):.2%}"
+        )
+
+
+if __name__ == "__main__":
+    main()
