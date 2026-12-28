@@ -67,7 +67,7 @@ def check_strict(browser, url):
             """()=>{
           const code=document.querySelector('#code')
           const layer=document.querySelector('.tintline-layer')
-          return !layer.hidden && layer.textContent===code.value &&
+          return layer?.hidden === false && layer.textContent===code.value &&
             getComputedStyle(layer.firstChild).fontFamily.includes('Mono VF')
         }""",
             timeout=8000,
