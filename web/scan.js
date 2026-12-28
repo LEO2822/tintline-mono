@@ -22,6 +22,17 @@ const word = /[\p{L}\p{N}_$]+/uy;
 const operandWord =
   /^(return|throw|case|yield|await|void|typeof|delete|new|in|of|instanceof|else|do|default)$/;
 const controlWord = /^(if|while|for|with|switch|catch)$/;
+// Skip stretches of code that cannot open a protected token. JavaScript
+// needs the intervening operators to tell division from a regular expression.
+const nextToken = {
+  python: /["'#]/g,
+  rust: /["'/rbc]/g,
+  sql: /["'/$eE-]/g,
+  c: /["'/\d]/g,
+  cpp: /["'/\dRuUL]/g,
+  go: /["'/`]/g,
+  json: /"/g,
+};
 
 function at(pattern, source, offset) {
   pattern.lastIndex = offset;
@@ -58,6 +69,7 @@ export function regions(text, language) {
   const python = language === "python";
   const json = language === "json";
   const opener = raw[language];
+  const next = nextToken[language];
   const comment = python ? "#" : sql ? "--" : "//";
   const ranges = [];
   const templates = [];
@@ -67,9 +79,14 @@ export function regions(text, language) {
   let member = false;
   let i = 0;
   while (i < text.length) {
+    if (next) {
+      const hit = at(next, text, i);
+      if (!hit) break;
+      i = hit.index;
+    }
     const start = i;
     const ch = text[i];
-    if (/\s/.test(ch)) {
+    if (script && /\s/.test(ch)) {
       i++;
       continue;
     }
