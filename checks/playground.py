@@ -76,7 +76,7 @@ def check(browser, width, url):
     }"""), (browser.version, width)
     for key, label in [
         ("py", "python"),
-        ("rs", "c"),
+        ("rs", "rust"),
         ("sql", "sql"),
         ("ts", "c"),
         ("js", "c"),

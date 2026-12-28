@@ -7,6 +7,29 @@ P = None
 
 
 class TokenTest(ShapingTest):
+    def test_python_statements(self):
+        self.expect(
+            (K, "if"),
+            (P, " x "),
+            (K, "is"),
+            (P, " "),
+            (V, "None"),
+            (P, ":  "),
+            (C, "# skip"),
+        )
+        self.expect((K, "else"), (P, ": "), (C, "# fallback"))
+        self.expect((K, "while"), (P, " "), (V, "True"), (P, ": "), (K, "pass"))
+        self.expect((P, "   "), (K, "continue"))
+        self.expect((P, "   "), (K, "pass"), (P, "  "), (C, "# skip"))
+        self.expect((P, "We should take a break"))
+        self.expect((P, "pass the salt"))
+        self.expect((P, "{ type: password, return:"), (S, '"skip"'), (P, " }"))
+
+    def test_hyphenated_names_and_css_colors(self):
+        self.expect((P, "color: #1e1e2e; background: #9f0;"))
+        self.expect((P, "inline-block; ease-in-out; data-type="), (S, "'x'"))
+        self.expect((K, "return"), (P, "-"), (N, "42"))
+
     def test_javascript(self):
         self.expect(
             (K, "return"), (P, " "), (S, '"return"'), (P, "; "), (C, "// return 42")

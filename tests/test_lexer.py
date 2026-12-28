@@ -77,3 +77,19 @@ class ContextTest(ShapingTest):
         for body in ["inside */", "*/", '   * "return" */', "/* */"]:
             self.expect((C, body), (None, " x = "), (S, '"q"'), ss04=True)
         self.expect((C, "right through the end"), ss04=True)
+
+    def test_rust_lifetimes_and_character_literals(self):
+        for line in ["impl<'a, 'b: 'a> X", "Box<dyn Fn() + 'a>", "break 'outer;"]:
+            self.assertNotIn(S, self.shape.colors(line))
+        for line in ["'outer: for n in 1..4", "impl<'de, 'ctx> X", "T: 'static"]:
+            self.assertNotIn(S, self.shape.colors(line, ss02=True, ss05=True))
+        for value in ["'x'", "'5'", "'_'", r"'\n'", r"'\''", "' '"]:
+            self.expect(
+                (S, value), (None, "; "), (C, "// 'outer"), ss02=True, ss05=True
+            )
+
+    def test_sql_quotes_and_bare_urls(self):
+        self.expect((S, "'a\\'"), (None, " + "), (S, "'don''t'"), ss03=True)
+        for link in ["https://a.b", "file:///tmp"]:
+            self.expect((None, link), ss02=True)
+        self.expect((None, "<!-- item --> <p id="), (S, '"a"'), (None, ">"))

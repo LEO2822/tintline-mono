@@ -7,7 +7,7 @@ from tintline.words import evidence, keywords
 def comment_options(rules: Rules):
     # These neutral aliases only change which delimiters can start a comment.
     # They remain normal input to the string states, including escaped quotes.
-    rules.alphabet.extend(rules.variants("Plain", None, "/#-"))
+    rules.alphabet.extend(rules.variants("Plain", None, "/#-'\\"))
     rules.alphabet.extend(rules.variants("Start", None, "/#-"))
     rules.group("raw", rules.alphabet)
     rules.option(
@@ -24,6 +24,8 @@ def comment_options(rules: Rules):
         "C family comments",
         """
         sub numbersign by numbersign.Plain;
+        ignore sub colon slash' slash;
+        ignore sub colon slash slash' slash;
         sub slash' slash by slash.Start;
         sub hyphen' hyphen by hyphen.Plain;
     """,
@@ -33,8 +35,17 @@ def comment_options(rules: Rules):
         "SQL comments",
         """
         sub numbersign by numbersign.Plain;
+        sub backslash by backslash.Plain;
         sub slash' slash by slash.Plain;
         sub hyphen' hyphen by hyphen.Start;
+    """,
+    )
+    rules.option(
+        "ss05",
+        "Rust lifetimes",
+        """
+        ignore sub quotesingle' @word quotesingle;
+        sub quotesingle' @word by quotesingle.Plain;
     """,
     )
 
@@ -54,6 +65,7 @@ def strings_and_comments(rules: Rules):
         "slash.Start",
         "numbersign.Start",
         "hyphen.Start",
+        "quotesingle.Plain",
     }
     rules.group("ordinary", [g for g in rules.alphabet if g not in openers])
     rules.option(
@@ -75,6 +87,8 @@ def strings_and_comments(rules: Rules):
     for state, quote in quotes.items():
         rules.variants(state, Role.STRING)
         rules.variants(f"{state}Esc", Role.STRING, "\\")
+        if state == "Sq":
+            body.append("sub @vSq quotesingle.Plain' by quotesingle.Close;")
         body.extend(
             [
                 f"sub @v{state}Esc @raw' lookup to{state};",
@@ -95,9 +109,13 @@ def strings_and_comments(rules: Rules):
             "ignore sub @word numbersign';",
             "sub numbersign' lookup toLine space;",
             "sub numbersign' lookup toLine exclam [slash space];",
+            "ignore sub less exclam hyphen' hyphen;",
             "ignore sub [@word parenright bracketright] hyphen' hyphen;",
             "sub hyphen' lookup toLine hyphen space;",
             "ignore sub ampersand quotesingle' @word, less quotesingle' @word;",
+            "ignore sub b r e a k space quotesingle' @word;",
+            "ignore sub c o n t i n u e space quotesingle' @word;",
+            "ignore sub [plus colon] space quotesingle' @word [greater comma semicolon parenright];",
             "ignore sub [comma less] space quotesingle' @word [comma greater colon];",
             "ignore sub quotesingle' s t a t i c [space greater comma plus];",
             "ignore sub @word [r R] @doublePrefix quotesingle';",
@@ -124,6 +142,7 @@ def numbers(rules: Rules):
     rules.scan(
         "Numbers",
         """
+        ignore sub [numbersign numbersign.Plain numbersign.Start] @digits';
         sub zero.Num [x X]' lookup toHex [@digits a b c d e f A B C D E F];
         sub zero.Num [b B]' lookup toBin [zero one];
         sub zero.Num [o O]' lookup toOct [zero one two three four five six seven];

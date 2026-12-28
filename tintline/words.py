@@ -50,16 +50,48 @@ LEXICON = {
 }
 
 
-def keywords(rules: Rules):
+def boundaries(rules: Rules):
     rules.variants("EndColon", None, ":")
-    rules.scan(
-        "Colons",
+    rules.variants("Join", None, "-")
+    rules.group("letters", rules.names(ascii_letters))
+    rules.group("content", ["@raw", "quotedbl.Dq", "quotesingle.Sq", "grave.Bt"])
+    body = [
         """
+        sub @word hyphen' lookup toJoin @letters;
         sub colon' lookup toEndColon colon' lookup toEndColon;
-        ignore sub colon' @raw;
+        sub colon' lookup toEndColon space period period period;
+        """
+    ]
+    for token in ("pass", "return", "raise", "break", "continue", "yield"):
+        seq = " ".join(token)
+        body.append(f"ignore sub colon' space {seq} @word;")
+        body.append(f"sub colon' lookup toEndColon space {seq};")
+    body.append(
+        """
+        ignore sub colon' space space @content;
+        sub colon' lookup toEndColon space space;
+        ignore sub colon' space @content;
+        sub colon' lookup toEndColon space;
+        ignore sub colon' @content;
         sub colon' lookup toEndColon;
-        """,
+        ignore sub [@word period @vJoin] [b c p]';
+        ignore sub @word space [b c p]';
+        """
     )
+    for token in ("break", "continue", "pass"):
+        guard = " ".join(f"{c}'" for c in token)
+        paint = " ".join(f"{c}' lookup toKey" for c in token)
+        if token != "pass":
+            body.append(f"sub {paint} space [quotesingle quotesingle.Plain] @word;")
+        body.append(f"ignore sub {guard} [@word colon hyphen];")
+        body.append(f"ignore sub {guard} space space @content;")
+        body.append(f"sub {paint} space space;")
+        body.append(f"ignore sub {guard} space @content;")
+        body.append(f"sub {paint};")
+    rules.scan("Boundaries", "\n".join(body))
+
+
+def keywords(rules: Rules):
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
     for tag, role in (
         ("Key", Role.KEYWORD),
@@ -69,17 +101,18 @@ def keywords(rules: Rules):
         ("Value", Role.VALUE),
     ):
         rules.variants(tag, role, ascii_letters + "_" + digits)
+    boundaries(rules)
 
     # Keep the left guard separate. The remaining rules share one class-indexed
     # subtable, so the shaper can jump straight to the matching initial letter.
     rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
-    body = ["ignore sub [@word period] @initials';", "subtable;"]
+    body = ["ignore sub [@word period @vJoin] @initials';", "subtable;"]
     for word in sorted(words, key=lambda w: (-len(w), w)):
         seq = [rules.cmap[c] for c in word]
         guard = " ".join(f"{g}'" for g in seq)
         paint = " ".join(f"{g}' lookup to{words[word]}" for g in seq)
         # A label or object key may have the same spelling as a reserved word.
-        body.append(f"ignore sub {guard} [@word colon];")
+        body.append(f"ignore sub {guard} [@word colon @vJoin];")
         body.append(f"sub {paint};")
     rules.scan("Words", "\n".join(body))
 

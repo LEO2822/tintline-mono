@@ -59,7 +59,7 @@ const swatches = {
   duplex: ["#ce4165", "#17865b", "#2577c9"],
 };
 const drafts = new Map();
-const comments = { js: "c", ts: "c", py: "python", sql: "sql", rs: "c" };
+const comments = { js: "c", ts: "c", py: "python", sql: "sql", rs: "rust" };
 let current = "js";
 let undo = null;
 let timer;
