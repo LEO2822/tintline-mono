@@ -74,6 +74,10 @@ def check_failures(page):
         const saved=field.getAttribute(key)
         expect(key,()=>field.setAttribute(key,value),()=>saved===null?field.removeAttribute(key):field.setAttribute(key,saved))
       }
+      for (const element of [ink(),ink().parentElement]) {
+        for(const [property,value] of Object.entries({display:"none",opacity:"0",visibility:"hidden"}))
+          expect("layer "+property,()=>{element.style[property]=value},()=>{element.style[property]=""})
+      }
       for(const value of ["","let a = 0;", "/*\nאב\n*/", "/*\n\u2028\n*/", "/*"+"z".repeat(8192)]){
         expect("text "+value.slice(0,12),()=>{field.value=value},()=>{field.value=original})
       }
@@ -103,6 +107,23 @@ def check_failures(page):
             }""")
     page.emulate_media(media="screen", forced_colors="none")
     page.wait_for_function("ctrl.refresh()")
+
+
+def check_limits(page):
+    assert page.evaluate(r"""()=>{
+      const saved = field.value
+      for(const value of [
+        "/*" + "x".repeat(1024 * 1024),
+        "/*\n"+"row\n".repeat(24999)+"*/",
+        ('"é" '.repeat(900)+'\n').repeat(85)
+      ]){
+        field.value = value
+        if(ctrl.refresh() || field.value!==value || getComputedStyle(field).color==="rgba(0, 0, 0, 0)")return false
+        field.value = saved
+        if(!ctrl.refresh() || ink().textContent!==saved)return false
+      }
+      return true
+    }""")
 
 
 def check_edits(page):

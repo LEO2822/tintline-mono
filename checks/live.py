@@ -6,7 +6,13 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 
 from checks.live_pixels import check_alignment, check_palettes
-from checks.live_safety import check_edits, check_failures, check_lifetime, check_writes
+from checks.live_safety import (
+    check_edits,
+    check_failures,
+    check_lifetime,
+    check_limits,
+    check_writes,
+)
 from tintline.base import ROOT
 
 HTML = """<!doctype html><meta charset=utf-8>
@@ -85,6 +91,31 @@ def check_editor(page):
     }""")
 
 
+def check_font_failure(browser, path):
+    # Start with an unreadable font and restore the real stylesheet later.
+    (path / "missing").mkdir(exist_ok=True)
+    (path / "missing" / "TintlineMono-Regular.woff2").write_bytes(b"invalid font")
+    (path / "failed.css").write_text(
+        (ROOT / "tintline.css").read_text().replace("./fonts/", "./missing/")
+    )
+    fixture = path / "failed.html"
+    fixture.write_text(HTML.replace("../tintline.css", "failed.css"))
+    page = browser.new_page(offline=True)
+    errors = []
+    page.on("pageerror", errors.append)
+    try:
+        setup(page, fixture.as_uri())
+        assert page.evaluate("""async()=>{
+          const failed = await document.fonts.load('20px "Tintline Mono"').then(()=>false,()=>true)
+          return failed && !ctrl.refresh() && getComputedStyle(field).color==="rgb(238, 237, 241)"
+        }""")
+        page.evaluate("""document.querySelector("link").href="../tintline.css" """)
+        page.wait_for_function("ctrl.active && ink().textContent===field.value")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
 def check_offline(browser, file):
     page = browser.new_page(offline=True, viewport={"width": 390, "height": 800})
     page.set_default_timeout(5000)
@@ -123,6 +154,7 @@ def main():
         for engine in (pw.chromium, pw.firefox, pw.webkit):
             browser = engine.launch()
             try:
+                check_font_failure(browser, Path(path))
                 check_offline(browser, ROOT / "live.html")
                 check_offline(browser, ROOT / "downloads/TintlineMono-live.html")
                 page = browser.new_page(offline=True)
@@ -133,6 +165,7 @@ def main():
                 check_palettes(page)
                 check_alignment(page)
                 check_failures(page)
+                check_limits(page)
                 check_edits(page)
                 check_editor(page)
                 check_lifetime(page)

@@ -87,7 +87,10 @@ export function attach(field) {
   listen(field.form, "reset", schedule);
   listen(window, "pageshow", schedule);
   listen(window, "resize", schedule);
-  listen(document.fonts, "loadingdone", schedule);
+  // A replacement stylesheet may finish loading fonts without a loadingdone event.
+  const fontsReady = () => document.fonts.ready.then(schedule);
+  listen(document.fonts, "loading", fontsReady);
+  fontsReady();
   listen(capable, "change", schedule);
   listen(matchMedia("(prefers-color-scheme: dark)"), "change", schedule);
   const resize = new ResizeObserver(schedule);

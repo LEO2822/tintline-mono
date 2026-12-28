@@ -36,14 +36,15 @@ def check_palettes(page):
                 region = image.crop((0, 32 * row, 160, 32 * row + 32))
                 assert contains(region, colors.split()[role]), (palette, row, role)
         assert original.getpixel((78, 48)) != selection.getpixel((78, 48)), palette
-        # With just the paint layer hidden, selection should have no ghost text.
-        page.evaluate("ink().style.opacity='0'")
+        # Clip only the painted copy without triggering the hidden-layer fallback.
+        page.evaluate("ink().style.clipPath='inset(100%)'")
         under = frame(page)
+        assert page.evaluate("ctrl.active")
         assert len(under.crop((0, 32, 110, 64)).getcolors(65536)) <= 3, (
             palette,
             "ghost",
         )
-        page.evaluate("ink().style.opacity='1'")
+        page.evaluate("ink().style.clipPath=''")
     page.evaluate("field.blur(); field.dataset.palette='ink'; ctrl.refresh()")
 
 

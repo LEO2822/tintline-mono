@@ -17,6 +17,10 @@ const metrics = [
 ];
 const px = (n) => `${n}px`;
 
+function shown(style) {
+  return style.visibility === "visible" && style.opacity === "1" && style.display !== "none";
+}
+
 function ready(field, style) {
   const family = style.fontFamily;
   const primary = family.split(",")[0].replaceAll('"', "");
@@ -27,8 +31,7 @@ function ready(field, style) {
     field.offsetParent === field.parentElement &&
     field.clientWidth &&
     field.clientHeight &&
-    style.visibility === "visible" &&
-    style.opacity === "1" &&
+    shown(style) &&
     style.direction === "ltr" &&
     ["left", "start"].includes(style.textAlign) &&
     style.writingMode === "horizontal-tb" &&
@@ -135,7 +138,8 @@ export function painter(field) {
     layer.hidden = false;
     return (
       getComputedStyle(field).color === "rgba(0, 0, 0, 0)" &&
-      getComputedStyle(layer).display !== "none"
+      shown(getComputedStyle(layer)) &&
+      shown(getComputedStyle(ink))
     );
   }
   return { layer, draw };
