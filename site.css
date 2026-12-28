@@ -196,10 +196,170 @@ footer {
   scroll-margin-top: 28px;
   font-size: 14px;
 }
+.playground:is([data-theme="paper"], [data-theme="clay"], [data-theme="duplex"]) {
+  --bg: white;
+  --fg: var(--ink);
+  --sub: #62676b;
+  --stroke: #dddeda;
+  --rail: #c8c8c8;
+  --focus: #2f56d2;
+  --accent: #06714f;
+  color-scheme: light;
+  outline: 1px solid var(--line);
+}
+.playground[data-theme="clay"] {
+  --bg: #f8f7f2;
+  --accent: #436422;
+}
+.playground[data-theme="lagoon"] {
+  --bg: #172236;
+  --accent: #83decf;
+  --stroke: #324058;
+}
+.playground[data-theme="signal"] {
+  --bg: #0b1118;
+  --accent: #ffd477;
+}
+.playground :focus-visible {
+  outline-color: var(--focus);
+  outline-offset: -3px;
+}
+.editor-top,
+.editor-bottom,
+.samples,
+.editor-actions,
+.icon-button,
+.select,
+.size,
+.type-controls,
+.switch,
+.swatches {
+  display: flex;
+  align-items: center;
+}
+.editor-top,
+.editor-bottom {
+  justify-content: space-between;
+  padding: 0 var(--pad);
+  min-height: 60px;
+}
+.editor-top {
+  border-bottom: 1px solid var(--stroke);
+}
+.samples {
+  min-width: 0;
+  gap: clamp(15px, 2vw, 32px);
+}
+.samples button {
+  position: relative;
+  height: 60px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.samples button:hover,
+.samples [aria-pressed="true"] {
+  color: var(--fg);
+}
+.samples [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+}
+.editor-actions {
+  gap: 3px;
+  margin-inline-end: -8px;
+}
+.icon-button {
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  color: var(--sub, var(--ink));
+}
+.icon-button .icon {
+  width: 19px;
+  height: 19px;
+}
+.icon-button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+}
+.select {
+  position: relative;
+}
+.select select {
+  appearance: none;
+  padding: 0 20px 0 0;
+  field-sizing: content;
+  height: 40px;
+  border-radius: 4px;
+}
+.select select option {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+.select .icon,
+.swatches {
+  position: absolute;
+  pointer-events: none;
+}
+.select .icon {
+  right: 0;
+  width: 15px;
+}
+.palette {
+  margin-right: 10px;
+  padding-right: 20px;
+}
+.palette::after {
+  content: "";
+  height: 20px;
+  width: 1px;
+  background: var(--stroke);
+  position: absolute;
+  right: 0;
+}
+.palette .icon {
+  right: 20px;
+}
+.palette select {
+  padding-left: 48px;
+}
+.swatches {
+  left: 0;
+}
+.swatches i {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--bg);
+  border-radius: 50%;
+  background: var(--swatch-1);
+}
+.swatches i + i {
+  margin-left: -4px;
+  background: var(--swatch-2);
+}
+.swatches i + i + i {
+  background: var(--swatch-3);
+}
 .editor {
   display: flex;
   height: calc(10.7em * var(--lh));
   font: var(--fs) / var(--lh) var(--mono);
+}
+.gutter {
+  font-feature-settings: "calt" 0;
+  flex: none;
+  text-align: right;
+  width: max(3em, 58px);
+  margin-right: 1.35em;
+  color: var(--sub);
+  overflow: hidden;
+  user-select: none;
+  white-space: pre;
+  opacity: 0.79;
 }
 #lines,
 #code {
@@ -234,6 +394,73 @@ footer {
 }
 #code::selection {
   background: color-mix(in srgb, var(--fg) 18%, transparent);
+}
+.editor-bottom {
+  border-top: 1px solid var(--stroke);
+}
+.type-controls {
+  gap: 25px;
+}
+.size {
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.size output {
+  min-width: 36px;
+}
+.size input {
+  margin: 0;
+  width: 125px;
+  height: 32px;
+  accent-color: var(--fg);
+}
+.switch {
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.switch input {
+  appearance: none;
+  background: var(--rail);
+  width: 38px;
+  height: 22px;
+  border-radius: 99px;
+  padding: 3px;
+  margin: 0;
+}
+.switch span[aria-hidden] {
+  display: none;
+}
+.switch input::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--fg);
+  border-radius: 50%;
+}
+.switch input:checked {
+  background: var(--accent);
+}
+.switch input:checked::before {
+  background: var(--bg);
+  transform: translateX(16px);
+}
+.switch input:focus-visible {
+  outline-offset: 4px;
+}
+.notice:not(:empty) {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  z-index: 1;
+  color: white;
+  background: #232428;
+  border: 1px solid #555;
+  padding: 10px 18px;
+  border-radius: 8px;
+  white-space: nowrap;
 }
 .caption {
   font-size: 14px;
@@ -392,6 +619,13 @@ footer {
   .display h1 {
     font-size: 9.95vw;
   }
+  .samples {
+    gap: 20px;
+  }
+  .editor-top,
+  .editor-bottom {
+    min-height: 55px;
+  }
   .install-layout {
     gap: 6%;
   }
@@ -409,6 +643,37 @@ footer {
   }
   .plain-link {
     font-size: 13px;
+  }
+  .editor-top {
+    flex-wrap: wrap;
+  }
+  .samples {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .samples button {
+    height: 46px;
+  }
+  .editor-actions {
+    width: 100%;
+    height: 51px;
+    justify-content: flex-end;
+    border-bottom: 1px solid var(--stroke);
+  }
+  .palette {
+    margin-right: auto;
+    padding-right: 0;
+  }
+  .palette::after {
+    display: none;
+  }
+  .palette .icon {
+    right: 0;
+  }
+  .gutter {
+    width: 2.5em;
+    margin-right: 0.95em;
   }
   .section-head,
   .details,
@@ -479,8 +744,31 @@ footer {
     --pad: 16px;
     border-radius: 10px;
   }
+  .samples {
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
   .editor {
     height: 18em;
+  }
+  .editor-bottom {
+    min-height: 56px;
+  }
+  .type-controls {
+    gap: 15px;
+  }
+  .size {
+    gap: 7px;
+  }
+  .size input {
+    width: clamp(43px, 16vw, 85px);
+  }
+  .size output {
+    min-width: auto;
+  }
+  .switch {
+    gap: 7px;
   }
   .caption {
     align-items: flex-start;
@@ -500,15 +788,40 @@ footer {
   }
 }
 @media (max-width: 390px) {
+  .switch span:first-child {
+    display: none;
+  }
+  .switch span[aria-hidden] {
+    display: inline;
+  }
   .wrap {
     width: calc(100% - 28px);
+  }
+  .samples {
+    gap: 12px;
+  }
+  .type-controls {
+    gap: 10px;
   }
   .playground {
     --pad: 12px;
   }
+  .samples,
+  .editor-bottom {
+    font-size: 12px;
+  }
 }
 @media (forced-colors: active) {
+  .switch input {
+    appearance: auto;
+  }
+  .switch input::before {
+    display: none;
+  }
   .playground {
     border: 1px solid CanvasText;
+  }
+  .samples [aria-pressed="true"] {
+    text-decoration: underline;
   }
 }

@@ -65,6 +65,47 @@
         </div>
       </section>
       <section id="playground" class="playground" aria-label="Editable playground" data-theme="ink">
+        <div class="editor-top js" hidden>
+          <fieldset class="samples" aria-label="Example code">
+            <button type="button" data-example="js" aria-pressed="true">JavaScript</button>
+            <button type="button" data-example="py" aria-pressed="false">Python</button>
+            <button type="button" data-example="rs" aria-pressed="false">Rust</button>
+            <button type="button" data-example="sql" aria-pressed="false">SQL</button>
+            <button type="button" data-example="ts" aria-pressed="false">TypeScript</button>
+          </fieldset>
+          <div class="editor-actions">
+            <label class="select palette"
+              ><span class="swatches" aria-hidden="true"><i></i><i></i><i></i></span>
+              <select id="palette" aria-label="Color palette">
+                <option value="ink">Ink</option>
+                <option value="paper">Paper</option>
+                <option value="clay">Clay</option>
+                <option value="lagoon">Lagoon</option>
+                <option value="signal">Signal</option>
+                <option value="duplex">Duplex</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#chevron" /></svg>
+            </label>
+            <button
+              type="button"
+              id="reset-code"
+              class="icon-button"
+              title="Reset sample"
+              aria-label="Reset sample"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#reset" /></svg>
+            </button>
+            <button
+              type="button"
+              id="copy-code"
+              class="icon-button"
+              title="Copy code"
+              aria-label="Copy code"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#copy" /></svg>
+            </button>
+          </div>
+        </div>
         <div class="editor">
           <div class="gutter js" aria-hidden="true" hidden><div id="lines"></div></div>
           <textarea
@@ -88,6 +129,33 @@ function paint(text, index = 0) {
 // Try editing the string below
 paint("Hello, world!", 2);</textarea>
         </div>
+        <div class="editor-bottom js" hidden>
+          <div class="type-controls">
+            <label class="select">
+              <select id="weight" aria-label="Font weight">
+                <option value="400">Regular</option>
+                <option value="700">Bold</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#chevron" /></svg>
+            </label>
+            <label class="size">
+              <input
+                id="size"
+                type="range"
+                min="12"
+                max="32"
+                value="19"
+                aria-label="Font size in pixels"
+              >
+              <output for="size" id="px">19px</output>
+            </label>
+          </div>
+          <label class="switch">
+            <span>Highlighting</span><span aria-hidden="true">Color</span>
+            <input id="highlight" type="checkbox" aria-label="Highlighting" checked>
+          </label>
+        </div>
+        <div class="notice" id="notice" role="status"></div>
       </section>
       <div class="caption">
         <p>Type or paste code above. Everything stays in your browser.</p>
