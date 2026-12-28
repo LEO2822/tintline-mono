@@ -1,6 +1,7 @@
-"""Render a plain HTML code block with minimal hints for multiline text."""
+"""Render plain HTML with hints for tokens that can cross shaping boundaries."""
 
 import argparse
+import re
 import sys
 from html import escape
 from pathlib import Path
@@ -17,6 +18,11 @@ PROFILES = {
     "json": "c",
 }
 PALETTES = ("auto", "duplex", "ink", "paper", "clay", "lagoon", "signal")
+RAW = {
+    "rust": (re.compile(r'(?<!\w)[bc]?r(#{0,255})"'), '"{}'),
+    "cpp": (re.compile(r'(?<!\w)(?:u8|[uUL])?R"([^\s()\\]{0,16})\('), '){}"'),
+    "sql": (re.compile(r"(?<![\w$])(\$(?:[^\W\d]\w*)?\$)"), "{}"),
+}
 
 
 def _end_string(text, start, quote, language):
@@ -58,21 +64,30 @@ def _end_comment(text, start, nested):
 
 
 def regions(text, language):
-    """Yield half-open ranges only when a line break or tab can split a token."""
+    """Yield the half-open ranges that need explicit string or comment color."""
     line_comment = {"python": "#", "sql": "--", "json": None}.get(language, "//")
+    raw, closing = RAW.get(language, (None, None))
     quotes = '"' if language == "json" else "\"'"
     if language in {"javascript", "typescript", "go"}:
         quotes += "`"
     i = 0
     while i < len(text):
         start = i
-        if line_comment and text.startswith(line_comment, i):
+        force = False
+        if raw and (opening := raw.match(text, i)):
+            delimiter = closing.format(opening.group(1))
+            end = text.find(delimiter, opening.end())
+            i = len(text) if end < 0 else end + len(delimiter)
+            kind, force = "string", True
+        elif line_comment and text.startswith(line_comment, i):
             i = text.find("\n", i)
             if i < 0:
                 i = len(text)
             kind = "comment"
         elif language not in {"python", "json"} and text.startswith("/*", i):
-            i = _end_comment(text, i, language == "rust")
+            nested = language in {"rust", "sql"}
+            i = _end_comment(text, i, nested)
+            force = nested and text.find("/*", start + 2, i) >= 0
             kind = "comment"
         elif text[i] in quotes:
             quote = text[i]
@@ -87,12 +102,15 @@ def regions(text, language):
                 continue
             if language == "python" and text.startswith(quote * 3, i):
                 quote *= 3
+                force = True
             i = _end_string(text, i, quote, language)
             kind = "string"
         else:
             i += 1
             continue
-        if text.find("\n", start, i) != -1 or text.find("\t", start, i) != -1:
+        # A script change or fallback font can split even a single line.
+        token = text[start:i]
+        if force or not token.isascii() or "\n" in token or "\t" in token:
             yield start, i, kind
 
 

@@ -20,6 +20,36 @@ class Inspect(HTMLParser):
 
 
 class BlockTest(unittest.TestCase):
+    def test_custom_delimiters_and_mixed_scripts(self):
+        for language, token in [
+            ("rust", 'r##"say "hello"# // here\n</span>"##'),
+            ("rust", 'br"abc\\"'),
+            ("cpp", 'u8R"MSG(body )" /* x */\n)MSG"'),
+            ("cpp", 'R"(some "quoted" text)"'),
+            ("sql", "$tag$it's $$ -- not a comment\n$tag$"),
+            ("sql", "$$begin /* x */ end$$"),
+            ("javascript", '"Hello, мир"'),
+            ("python", '"""a " here"""'),
+        ]:
+            with self.subTest(token=token):
+                text = f"x = {token}; return 1;"
+                self.assertEqual(
+                    list(regions(text, language)), [(4, 4 + len(token), "string")]
+                )
+                doc = Inspect(render(text, language, "auto"))
+                self.assertEqual(doc.text, text)
+                self.assertEqual(doc.tags, ["pre", "code", "span"])
+
+    def test_nested_comments_and_dollar_boundaries(self):
+        for language in ("rust", "sql"):
+            body = "/* outer /* inner */ return */"
+            self.assertEqual(
+                list(regions(body + " x", language)), [(0, len(body), "comment")]
+            )
+        self.assertEqual(list(regions("SELECT id$tag$, $1, $2", "sql")), [])
+        self.assertEqual(list(regions('nameR"(x)"', "cpp")), [])
+        self.assertEqual(list(regions("$$abc", "sql")), [(0, 5, "string")])
+
     def test_minimal_markup_and_html_escaping(self):
         source = '\nreturn "</code></pre><script>bad</script> & <";\n// <i>text</i>'
         doc = Inspect(render(source, "javascript"))

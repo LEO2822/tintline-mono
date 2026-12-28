@@ -59,6 +59,7 @@ def fixture(dest: Path):
         [
             "<style>.multi pre{height:auto}.multi code{font-size:inherit}</style><div class=multi>",
             render(MULTILINE, "javascript", "paper"),
+            render('let x = r#"Hello, "мир""#; return 42;', "rust", "paper"),
             "</div>",
             f'<pre class="tintline" data-palette="auto">{SAMPLE}</pre>',
         ]
@@ -112,7 +113,7 @@ def check(browser, url):
     for index, palette in enumerate([2, 0, 0, 3, 4, 5], off + 1):
         expect_palette(index, palette)
     block = off + 7
-    assert page.locator(".multi code").text_content() == MULTILINE
+    assert page.locator(".multi code").first.text_content() == MULTILINE
     for delta, role in [
         (1, Role.COMMENT),
         (4, Role.STRING),
@@ -120,6 +121,18 @@ def check(browser, url):
         (5, Role.NUMBER),
     ]:
         assert contains(row(block + delta), PALETTES[1][2].split()[role]), (delta, role)
+    mixed = page.locator(".multi code").last
+    span = mixed.locator("span")
+    raw = Image.open(BytesIO(span.screenshot())).convert("RGB")
+    text = span.text_content()
+    cell = raw.width / len(text)
+    for word in ("Hello", "мир"):
+        start = text.index(word)
+        fragment = raw.crop((start * cell, 0, (start + len(word)) * cell, raw.height))
+        assert contains(fragment, PALETTES[1][2].split()[Role.STRING]), word
+    assert all(r == g == b or g > r for _, (r, g, b) in raw.getcolors(65536))
+    complete = Image.open(BytesIO(mixed.screenshot())).convert("RGB")
+    assert contains(complete, PALETTES[1][2].split()[Role.NUMBER])
     area = page.locator("textarea")
     assert area.input_value() == SAMPLE
     area.fill("return 42;")
