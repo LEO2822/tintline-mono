@@ -77,6 +77,16 @@
             <button type="button" data-example="ts" aria-pressed="false">TypeScript</button>
           </fieldset>
           <div class="editor-actions">
+            <label class="select more">
+              <select id="more" aria-label="More example languages">
+                <option value="" disabled selected>More</option>
+                <option value="c">C</option>
+                <option value="cpp">C++</option>
+                <option value="go">Go</option>
+                <option value="json">JSON</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#chevron" /></svg>
+            </label>
             <label class="select palette"
               ><span class="swatches" aria-hidden="true"><i></i><i></i><i></i></span>
               <select id="palette" aria-label="Color palette">

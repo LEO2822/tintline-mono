@@ -122,6 +122,20 @@ def check(browser, width, url):
         assert f'data-comments="{label}"' in snippet.text_content()
         assert code.evaluate("el=>el.scrollWidth <= el.clientWidth + 1"), (width, key)
     assert initial == code.input_value()
+    for key in ("go", "json", "c", "cpp"):
+        page.locator("#more").select_option(key)
+        assert code.get_attribute("data-language") == key
+        assert code.get_attribute("data-comments") == "c"
+        assert code.evaluate("el=>el.scrollWidth<=el.clientWidth+1"), (width, key)
+        page.wait_for_function(
+            "document.querySelector('.tintline-layer').textContent===document.querySelector('#code').value"
+        )
+        assert layer.is_visible()
+        if key == "cpp":
+            assert "&lt;&lt;" in snippet.text_content()
+    page.locator("[data-example=js]").click()
+    assert page.locator("#more").input_value() == ""
+    assert code.input_value() == initial
     changed = 'return "<b>pasted</b>";\n// café'
     code.fill(changed)
     page.locator("[data-example=py]").click()

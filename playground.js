@@ -13,6 +13,7 @@ const notice = document.getElementById("notice");
 const reset = document.getElementById("reset-code");
 const snippet = document.getElementById("snippet");
 const buttons = document.querySelectorAll("[data-example]");
+const more = document.getElementById("more");
 const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
 
 const examples = {
@@ -55,6 +56,43 @@ Opacity: \${pixel.opacity}\`;
 }
 
 describe({ color: "#9566ed", opacity: 0.75 });`,
+  c: `/* Compare two values.
+   Return the larger. */
+int max(int a, int b) {
+  return a > b ? a : b;
+}
+
+int main(void) {
+  return max(12, 7);
+}`,
+  cpp: `#include <iostream>
+
+int main() {
+  auto text = R"doc(
+    "mint"
+    // still a string
+  )doc";
+  std::cout << text;
+}`,
+  go: `package main
+
+import "fmt"
+
+func main() {
+  msg := \`Coral
+Mint
+Violet\`
+  fmt.Println(msg)
+}`,
+  json: `{
+  "name": "Café",
+  "colors": [
+    "mint",
+    "coral"
+  ],
+  "active": true,
+  "size": 16
+}`,
 };
 
 const swatches = {
@@ -66,8 +104,18 @@ const swatches = {
   duplex: ["#ce4165", "#17865b", "#2577c9"],
 };
 const drafts = new Map();
-const comments = { js: "c", ts: "c", py: "python", sql: "sql", rs: "rust" };
-const languages = { js: "javascript", ts: "typescript", py: "python", sql: "sql", rs: "rust" };
+const comments = {
+  js: "c",
+  ts: "c",
+  py: "python",
+  sql: "sql",
+  rs: "rust",
+  c: "c",
+  cpp: "c",
+  go: "c",
+  json: "c",
+};
+const languages = { js: "javascript", ts: "typescript", py: "python", rs: "rust" };
 let current = "js";
 let undo = null;
 let timer;
@@ -89,6 +137,10 @@ function updateSnippet() {
     py: 'print("Hello, world!")',
     rs: 'println!("Hello, world!");',
     sql: "SELECT 'Hello, world!';",
+    c: 'puts("Hello, world!");',
+    cpp: 'std::cout &lt;&lt; "Hello, world!";',
+    go: 'fmt.Println("Hello, world!")',
+    json: '{"hello": "world"}',
   };
   const variable = code.hasAttribute("data-variable") ? " data-variable" : "";
   const off = highlight.checked ? "" : ' data-highlight="off"';
@@ -135,11 +187,12 @@ function edited(event) {
 }
 
 function choose(key) {
-  if (current === key) return;
+  if (current === key || !Object.hasOwn(examples, key)) return;
   drafts.set(current, code.value);
   current = key;
   code.dataset.comments = comments[key];
-  code.dataset.language = languages[key];
+  code.dataset.language = languages[key] ?? key;
+  more.value = more.querySelector(`option[value="${key}"]`) ? key : "";
   code.value = drafts.get(key) ?? examples[key];
   code.scrollTop = code.scrollLeft = 0;
   for (const button of buttons) {
@@ -198,6 +251,7 @@ async function copy(element) {
 for (const button of buttons) {
   button.addEventListener("click", () => choose(button.dataset.example));
 }
+more.addEventListener("change", () => choose(more.value));
 reset.addEventListener("click", () => {
   const saved = code.value;
   const restoring = undo !== null;

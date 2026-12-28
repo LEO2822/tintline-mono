@@ -270,8 +270,16 @@ footer {
   background: var(--accent);
 }
 .editor-actions {
+  flex: 1;
   gap: 3px;
   margin-inline-end: -8px;
+}
+.more {
+  margin: 0 auto 0 clamp(15px, 2vw, 32px);
+  color: var(--sub);
+}
+.more:has(option:not([value=""]):checked) {
+  color: var(--accent);
 }
 .icon-button {
   justify-content: center;
@@ -718,12 +726,16 @@ footer {
   }
   .editor-actions {
     width: 100%;
+    flex: none;
     height: 51px;
     justify-content: flex-end;
     border-bottom: 1px solid var(--stroke);
   }
+  .more {
+    margin-left: 0;
+  }
   .palette {
-    margin-right: auto;
+    margin-right: 4px;
     padding-right: 0;
   }
   .palette::after {
