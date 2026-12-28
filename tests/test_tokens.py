@@ -181,7 +181,7 @@ class TokenTest(ShapingTest):
 
     def test_selected_dictionaries(self):
         words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
-        words.update(dict.fromkeys(("map", "range"), "Key"))
+        words.update(dict.fromkeys(("map", "range", "iota"), "Key"))
         for feature, (language, vocabulary) in DICTIONARIES.items():
             options = {"ss02": True, feature: True}
             allowed = set(vocabulary.split())
@@ -205,6 +205,13 @@ class TokenTest(ShapingTest):
         self.expect((K, "lambda"), (P, ":"), (N, "2"), ss01=True)
         self.expect((P, "mylambda: x"), ss01=True)
         self.expect((P, "{ lambda: x }"), ss02=True, ss09=True)
+
+    def test_go_declarations_and_radix_separators(self):
+        self.expect((K, "const"), (P, " z = "), (K, "iota"), ss02=True, ss13=True)
+        self.expect((P, "[T "), (T, "comparable"), (P, "]"), ss02=True, ss13=True)
+        for literal in ("0X_f0_0D", "0b_0101", "0O_644"):
+            self.expect((P, "x := "), (N, literal), ss02=True, ss13=True)
+        self.expect((P, "iota comparable"), ss02=True, ss09=True)
 
     def test_language_changes_word_meaning(self):
         self.expect((K, "range"), (P, " nums"), ss02=True, ss13=True)

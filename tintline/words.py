@@ -59,7 +59,7 @@ unknown never any object usize isize u8 u16 u32 u64 u128 i8 i16 i32 i64 i128 f32
 uint uint8 uint16 uint32 uint64 int8 int16 int32 int64 float32 float64 rune error
 String Boolean Number Array Object Date Promise RegExp Set Map Record ReadonlyArray
 Buffer BigInt Symbol Result Option Some Ok Err Vec Box HashMap HashSet Self
-size_t wchar_t char16_t char32_t uintptr
+size_t wchar_t char16_t char32_t uintptr comparable
 """
 )
 VALUES = (
@@ -156,7 +156,7 @@ def keywords(rules: Rules):
         rules.variants(
             tag, role, sorted(set("".join(text.split()))), word_ends=tag != "Type"
         )
-    go = dict.fromkeys(("range", "map"), "Key")
+    go = dict.fromkeys(("range", "map", "iota"), "Key")
     sql = dict.fromkeys((SQL + SQL_ONLY).split(), "Key")
     sql.update(dict.fromkeys(("NULL", "TRUE", "FALSE"), "Value"))
     rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))

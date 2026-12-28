@@ -203,9 +203,9 @@ def numbers(rules: Rules):
         "Numbers",
         """
         ignore sub [numbersign numbersign.Plain numbersign.Start] @digits';
-        sub zero.Num [x X]' lookup toHex [@digits a b c d e f A B C D E F];
-        sub zero.Num [b B]' lookup toBin [zero one];
-        sub zero.Num [o O]' lookup toOct [zero one two three four five six seven];
+        sub zero.Num [x X]' lookup toHex [@digits a b c d e f A B C D E F underscore];
+        sub zero.Num [b B]' lookup toBin [zero one underscore];
+        sub zero.Num [o O]' lookup toOct [zero one two three four five six seven underscore];
         sub @vHex @srcHex' lookup toHex;
         sub @vBin @srcBin' lookup toBin;
         sub @vOct @srcOct' lookup toOct;
