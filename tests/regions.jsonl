@@ -26,3 +26,8 @@
 ["javascript","const s = `not \\${x}`; return 1;"]
 ["javascript","const broken = ",{"string":"/[abc/"},"\nreturn 2;"]
 ["javascript","const raw = ",{"string":"`broken\n\"still open\"\n"}]
+["typescript","return <div>name</div>; ",{"comment":"/* ok\nreturn */"}]
+["javascript","if (flag) {} \n",{"string":"/`/"},".test(x); ",{"comment":"/* top\nend */"}]
+["javascript","const ratio = { amount: 1 } / 2; n = (x + y) / 3;"]
+["typescript","try { ok() } finally {} ",{"string":"/[/*]/"},".test(x);"]
+["javascript","const x = ",{"string":"`a ${"},"({flag: true}).flag ? 0 : 1",{"string":"}`"}," / 5;"]

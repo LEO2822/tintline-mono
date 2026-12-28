@@ -46,6 +46,7 @@ OPERAND = frozenset(
     ]
 )
 CONTROL = frozenset(["if", "while", "for", "with", "switch", "catch"])
+BLOCK = frozenset(["else", "do", "try", "finally"])
 
 
 def _end_string(text, start, quote, language, escapes=False):
@@ -131,7 +132,8 @@ def _template_end(text, start):
 
 def _script_tokens(text):
     # Numeric depths, rather than recursion, handle nested template expressions.
-    templates, parentheses = [], []
+    templates, parentheses, blocks = [], [], []
+    statement = True
     operand, control, member = True, False, False
     i = 0
     while i < len(text):
@@ -150,11 +152,17 @@ def _script_tokens(text):
             continue
         if word := JS_WORD.match(text, i):
             i = word.end()
+            statement = not member and word[0] in BLOCK
             operand = not member and word[0] in OPERAND
             control = not member and word[0] in CONTROL
             member = False
             continue
-        was_control = control
+        was_control, after_block = control, False
+        if ch == "{":
+            blocks.append(statement)
+        elif ch == "}" and not (templates and templates[-1] == 0):
+            after_block = bool(blocks and blocks.pop())
+        statement = after_block or ch in "){;"
         control, member = False, ch == "."
         if ch in "\"'":
             i = _end_string(text, i, ch, "javascript")
@@ -167,7 +175,7 @@ def _script_tokens(text):
             if operand:
                 templates.append(0)
             yield start, i, "string", operand or ch == "}"
-        elif ch == "/" and operand:
+        elif ch == "/" and operand and (not i or text[i - 1] != "<"):
             i = _regex_end(text, i)
             yield start, i, "string", True
             operand = False
@@ -178,7 +186,7 @@ def _script_tokens(text):
                 templates[-1] += 1 if ch == "{" else -1
             if ch == "(":
                 parentheses.append(was_control)
-            operand = (
+            operand = after_block or (
                 parentheses.pop()
                 if ch == ")" and parentheses
                 else ch in "([{:;,=!?&|~+-*/%<>^"

@@ -22,6 +22,7 @@ const word = /[\p{L}\p{N}_$]+/uy;
 const operandWord =
   /^(return|throw|case|yield|await|void|typeof|delete|new|in|of|instanceof|else|do|default)$/;
 const controlWord = /^(if|while|for|with|switch|catch)$/;
+const blockWord = /^(else|do|try|finally)$/;
 // Skip stretches of code that cannot open a protected token. JavaScript
 // needs the intervening operators to tell division from a regular expression.
 const nextToken = {
@@ -74,6 +75,8 @@ export function regions(text, language) {
   const ranges = [];
   const templates = [];
   const parens = [];
+  const blocks = [];
+  let statement = true;
   let operand = true;
   let control = false;
   let member = false;
@@ -144,11 +147,11 @@ export function regions(text, language) {
         }
       }
       force = operand || ch === "}";
-      member = control = false;
-    } else if (script && operand && ch === "/") {
+      statement = member = control = false;
+    } else if (script && operand && ch === "/" && text[i - 1] !== "<") {
       i = regexEnd(text, i);
       force = true;
-      member = control = operand = false;
+      statement = member = control = operand = false;
     } else if (cFamily && at(digits, text, i)) {
       i = digits.lastIndex;
       continue;
@@ -174,16 +177,22 @@ export function regions(text, language) {
           }
           i++;
         }
-        member = control = operand = false;
+        statement = member = control = operand = false;
       } else if (script) {
         const token = at(word, text, i);
         if (token) {
+          statement = !member && blockWord.test(token[0]);
           operand = !member && operandWord.test(token[0]);
           control = !member && controlWord.test(token[0]);
           member = false;
           i = word.lastIndex;
         } else {
           if (ch === "(") parens.push(control);
+          // A closing statement block can be followed by a regex. An object
+          // literal followed by a slash usually starts a division instead.
+          if (ch === "{") blocks.push(statement);
+          const afterBlock = ch === "}" && !!blocks.pop();
+          statement = afterBlock || ch === ")" || ch === "{" || ch === ";";
           if (templates.length && (ch === "{" || ch === "}"))
             templates[templates.length - 1] += ch === "{" ? 1 : -1;
           control = false;
@@ -191,7 +200,8 @@ export function regions(text, language) {
           if ((ch === "+" || ch === "-") && ch === text[i + 1]) i++;
           else
             operand =
-              ch === ")" && parens.length ? parens.pop() : "([{:;,=!?&|~+-*/%<>^".includes(ch);
+              afterBlock ||
+              (ch === ")" && parens.length ? parens.pop() : "([{:;,=!?&|~+-*/%<>^".includes(ch));
           i++;
         }
         continue;
