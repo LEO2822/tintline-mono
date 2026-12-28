@@ -62,13 +62,14 @@ def ratio(correct, count):
     return f"{correct / count * 100:.1f}" if count else "-"
 
 
-def report(shape, files, hints):
+def report(shape, files, hints, *, auto=False, sql_lexer="postgresql"):
     counts = defaultdict(Counter)
     total = Counter()
-    print("\nMode", "multiline hints" if hints else "font with language profile")
+    mode = "multiline hints" if hints else "font with language profile"
+    print("\nMode", "default font settings" if auto else mode)
     for name, language, text in files:
-        lexer = "postgresql" if language == "sql" else language
-        result = score(shape, language, text, False, False, hints, lexer)
+        lexer = sql_lexer if language == "sql" else language
+        result = score(shape, language, text, auto, False, hints, lexer)
         counts[language].update(result)
         total.update(result)
     counts["total"] = total

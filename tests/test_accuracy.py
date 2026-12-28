@@ -14,6 +14,7 @@ from checks.accuracy import (
     score,
     summarize,
 )
+from checks.comparison import DemoFont
 from checks.examples import samples
 from tests.shaping import Shape
 from tintline.color import Role
@@ -36,6 +37,10 @@ class AccuracyTest(unittest.TestCase):
     def test_only_score_the_locked_examples(self):
         with self.assertRaisesRegex(ValueError, "locked source"):
             list(samples(Path(__file__)))
+
+    def test_reference_palette_is_specific_to_one_build(self):
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            DemoFont(FONT)
 
     def test_library_uses_all_python_files_in_sorted_order(self):
         with TemporaryDirectory() as temp:
