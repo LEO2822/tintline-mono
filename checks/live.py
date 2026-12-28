@@ -1,0 +1,106 @@
+"""Check the optional live bundle from local files, without a network connection."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from playwright.sync_api import sync_playwright
+
+from tintline.base import ROOT
+
+HTML = """<!doctype html><meta charset=utf-8>
+<link rel="stylesheet" href="../tintline.css">
+<link rel="stylesheet" href="../tintline-live.css">
+<script src="../tintline-live.js" defer></script>
+<style>
+body{margin:0}textarea{display:block;margin:0;padding:8px 12px;border:2px solid gray;
+font:20px/32px monospace;width:540px;height:224px;resize:none;outline:none;tab-size:4}
+</style>
+<form><div class="tintline-live">
+<textarea class="tintline" data-palette="ink" data-language="javascript" data-comments="c"
+  wrap="off" spellcheck="false" name="source" aria-label="Source">/* note
+return 42;
+*/ return 42;
+const s = §start
+return 42;
+end§;</textarea></div></form>""".replace("§", chr(96))
+
+
+def setup(page, url):
+    page.set_default_timeout(6000)
+    page.goto(url)
+    page.evaluate("""async()=>{
+      window.field=document.querySelector('textarea')
+      await document.fonts.ready
+      window.ctrl=Tintline.attach(field)
+      window.ink=()=>field.previousElementSibling?.firstElementChild
+    }""")
+
+
+def check_editor(page):
+    page.wait_for_function("ctrl.active")
+    assert page.evaluate("""() => {
+      const layer=ink().parentElement
+      return ctrl===Tintline.attach(field) && layer.inert && !layer.translate &&
+        layer.getAttribute('aria-hidden')==='true' &&
+        getComputedStyle(layer).pointerEvents==='none' &&
+        new FormData(field.form).get('source')===ink().textContent &&
+        ink().children.length===2
+    }""")
+    field = page.get_by_role("textbox", name="Source")
+    original = field.input_value()
+    field.focus()
+    field.evaluate("e=>e.setSelectionRange(e.textLength,e.textLength)")
+    field.press("Enter")
+    page.keyboard.insert_text("/*\nhello\n*/")
+    page.wait_for_function("ctrl.active && ink().textContent===field.value")
+    assert field.input_value().endswith("/*\nhello\n*/")
+    field.press("ControlOrMeta+z")
+    page.wait_for_function(
+        "!field.value.endsWith('hello\\n*/') && ink().textContent===field.value"
+    )
+    field.fill("/*\n<img src=x onerror=alert(1)>\n*/ return;")
+    page.wait_for_function("ink().textContent===field.value")
+    assert not page.locator("img").count()
+    page.evaluate("field.dispatchEvent(new Event('compositionstart'))")
+    assert page.evaluate(
+        "!ctrl.active && getComputedStyle(field).color==='rgb(238, 237, 241)'"
+    )
+    page.evaluate("field.dispatchEvent(new Event('compositionend'))")
+    page.wait_for_function("ctrl.active")
+    page.evaluate("field.form.reset()")
+    page.wait_for_function("ink().textContent===field.defaultValue")
+    assert field.input_value() == original
+    assert page.evaluate(r"""()=>{
+      field.value='/*\nfirst\n*/'; field.setRangeText("new",3,8)
+      field.setSelectionRange(2,5)
+      return ctrl.refresh() && ink().textContent===field.value && field.selectionStart===2 && field.selectionEnd===5
+    }""")
+    assert page.evaluate("""()=>{
+      const saved=field.value
+      ctrl.destroy();ctrl.destroy()
+      return !ctrl.active && !ctrl.refresh() && !ink() && field.value===saved &&
+        getComputedStyle(field).color==='rgb(238, 237, 241)'
+    }""")
+
+
+def main():
+    with TemporaryDirectory(dir=ROOT) as path, sync_playwright() as pw:
+        fixture = Path(path) / "live.html"
+        fixture.write_text(HTML)
+        for engine in (pw.chromium, pw.firefox, pw.webkit):
+            browser = engine.launch()
+            try:
+                page = browser.new_page(offline=True)
+                errors = []
+                page.on("pageerror", errors.append)
+                setup(page, fixture.as_uri())
+                check_editor(page)
+                assert not errors, errors
+                page.close()
+                print(engine.name, "live editing passed", flush=True)
+            finally:
+                browser.close()
+
+
+if __name__ == "__main__":
+    main()

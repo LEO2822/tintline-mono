@@ -1,6 +1,15 @@
 {
   "files": {
-    "includes": ["*.js", "*.css", "*.html", "web/*.js", "tests/*.js", "biome.json", "package.json"]
+    "includes": [
+      "*.js",
+      "!tintline-live.js",
+      "*.css",
+      "*.html",
+      "web/*.js",
+      "tests/*.js",
+      "biome.json",
+      "package.json"
+    ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 100 },
   "html": { "formatter": { "enabled": true }, "linter": { "enabled": true } },
