@@ -1,4 +1,4 @@
-export const profiles = {
+export const profiles = Object.freeze({
   javascript: "c",
   typescript: "c",
   python: "python",
@@ -8,7 +8,7 @@ export const profiles = {
   go: "c",
   sql: "sql",
   json: "c",
-};
+});
 
 const raw = {
   rust: /(?<![\p{L}\p{N}_])[bc]?r(#{0,255})"/uy,

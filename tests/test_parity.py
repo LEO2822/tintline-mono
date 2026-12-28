@@ -5,7 +5,7 @@ import random
 import subprocess
 import unittest
 
-from codeblock import PROFILES, regions
+from codeblock import PALETTES, PROFILES, regions, render
 from tintline.base import ROOT
 
 FRAGMENTS = [
@@ -100,6 +100,41 @@ def compare(samples):
 
 
 class ParityTest(unittest.TestCase):
+    def test_published_html_matches_across_languages_and_palettes(self):
+        generator = random.Random(3472)
+        cases = [
+            (
+                "".join(
+                    generator.choices([*FRAGMENTS, "\r", "\r\n", "</pre>", "&"], k=90)
+                ),
+                language,
+                palette,
+            )
+            for language in PROFILES
+            for palette in PALETTES
+            for _ in range(12)
+        ]
+        result = subprocess.run(
+            [
+                "bun",
+                "--eval",
+                """
+            import {readFileSync} from 'node:fs';
+            import {renderCode} from './web/render.js';
+            const cases=JSON.parse(readFileSync(0,"utf8"));
+            process.stdout.write(JSON.stringify(cases.map(args=>renderCode(...args))));
+            """,
+            ],
+            cwd=ROOT,
+            input=json.dumps(cases),
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+        for args, markup in zip(cases, json.loads(result.stdout), strict=True):
+            self.assertEqual(markup, render(*args), args)
+
     def test_unfinished_input_in_both_runtimes(self):
         generator = random.Random(415)
         samples = [
