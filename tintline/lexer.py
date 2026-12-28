@@ -77,8 +77,8 @@ def strings_and_comments(rules: Rules):
     """,
     )
     body = [
-        "sub @vLine @raw' lookup toLine;",
         "ignore sub [@raw @vClose @vStop] @ordinary';",
+        "sub @vLine @raw' lookup toLine;",
         "sub @vOpen @raw' lookup toBlock;",
         "sub asterisk.Block slash' lookup toStop;",
         "sub asterisk.Block [slash.Start slash.Plain]' by slash.Stop;",
@@ -99,6 +99,9 @@ def strings_and_comments(rules: Rules):
         )
     body.extend(
         [
+            # At the start of a run there is no preceding glyph for the fast
+            # path. A non-opener can still bypass all the delimiter rules.
+            "ignore sub @ordinary';",
             "sub @vStart' lookup toLine;",
             "ignore sub colon slash' slash;",
             "ignore sub colon slash slash' slash;",
