@@ -141,9 +141,9 @@ def verify() -> None:
     website = dist / "TintlineMono-site.zip"
     bundle = ROOT / "downloads" / "TintlineMono.zip"
     files = read_sources(BUNDLE)
-    verify_package(
-        package, files | read_sources(["package.json", "README.md", *MODULES])
-    )
+    packaged = files | read_sources(["package.json", *MODULES])
+    packaged["README.md"] = (ROOT / "PACKAGE.md").read_bytes()
+    verify_package(package, packaged)
     verify_zip(bundle, files | {"FILES.sha256": checksums(files)})
     if (bundle.parent / "SHA256SUMS").read_bytes() != checksums(
         {bundle.name: bundle.read_bytes()}

@@ -17,7 +17,7 @@ SOURCES = [
     "build.py",
     "codeblock.py",
     "release.py",
-    "README.md",
+    "PACKAGE.md",
     "package.json",
     "pyproject.toml",
     "uv.lock",
@@ -51,7 +51,10 @@ def inputs(root):
                 ".jsonl",
             }:
                 files.add(path.relative_to(root).as_posix())
-    return {name: (root / name).read_bytes() for name in sorted(files)}
+    data = {name: (root / name).read_bytes() for name in sorted(files)}
+    # The package manager includes the staged README automatically.
+    data["README.md"] = data["PACKAGE.md"]
+    return data
 
 
 def publish_local(root, stage, names):

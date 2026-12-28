@@ -96,6 +96,8 @@ source -> temporary build -> fonts and browser tests -> offline install -> local
 | `dist/tintline-mono-0.3.0.tgz` | Local package with editor and static rendering modules plus TypeScript declarations |
 | `dist/SHA256SUMS` | Checksums for the verified package and site ZIP |
 
+The verified package uses [the offline package guide](PACKAGE.md) as its README. Distribute the tested `.tgz` file from `dist/`.
+
 To host the site, extract only the site ZIP into a static hosting directory. Serve the WOFF2 files as `font/woff2`. The site uses relative paths and needs no server-side code. The release command does not publish anything.
 
 ## Verify changes

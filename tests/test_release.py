@@ -14,6 +14,7 @@ from zipfile import ZipFile
 from fontTools.ttLib import TTFont
 
 from checks.distribution import verify_package, verify_zip
+from checks.package import inputs
 from release import BUNDLE, FONTS, SITE, download_sizes, release, website
 from tintline.base import ROOT, VERSION
 
@@ -32,10 +33,29 @@ class ReleaseTest(unittest.TestCase):
                 self.assertAlmostEqual(
                     font["head"].fontRevision, float(VERSION), places=4
                 )
-        for filename in ("README.md", "INSTALL.md"):
+        for filename in ("README.md", "INSTALL.md", "PACKAGE.md"):
             self.assertIn(
                 f"{package['name']}-{version}.tgz", (ROOT / filename).read_text()
             )
+
+    def test_package_guide_links_resolve_offline(self):
+        staged = inputs(ROOT)
+        guide = staged["README.md"].decode()
+        self.assertEqual(guide, (ROOT / "PACKAGE.md").read_text(encoding="utf-8"))
+        links = re.findall(r"\]\(([^)]+)\)", guide)
+        self.assertIn("example.html", links)
+        self.assertIn("live.html", links)
+        for link in links:
+            with self.subTest(link=link):
+                path, _, anchor = link.partition("#")
+                self.assertIn(path, BUNDLE)
+                if anchor:
+                    headings = re.findall(
+                        r"^#+ (.+)$", staged[path].decode(), re.MULTILINE
+                    )
+                    self.assertIn(
+                        anchor, [h.lower().replace(" ", "-") for h in headings]
+                    )
 
     def test_live_script_is_current_and_optional(self):
         config = json.loads((ROOT / "package.json").read_text())
