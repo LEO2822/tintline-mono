@@ -3,6 +3,7 @@
 from string import ascii_letters, ascii_uppercase, digits
 
 from tintline.color import IDENT, Role, Rules
+from tintline.vocabulary import exceptions
 
 STRONG = """
 async await catch const debugger enum export extends function implements import instanceof
@@ -170,16 +171,20 @@ def keywords(rules: Rules):
 def allow_words(rules, words, allowed):
     # Reuse the neutral hint glyphs as temporary masks. A single masked
     # initial prevents a match, without storing a second set of colored words.
-    excluded = words.keys() - set(allowed)
+    excluded = []
     body = ["ignore sub [@word @vHint period @vJoin] @initials';", "subtable;"]
-    for word in sorted(allowed, key=lambda w: (-len(w), w)):
+    for word, accept in exceptions(words, set(allowed)):
+        if len(word) == 1:
+            excluded.append(rules.cmap[word])
+            continue
         initial, *rest = [rules.cmap[c] + "'" for c in word]
         tail = " ".join(rest)
-        if any(other.startswith(word) for other in excluded):
-            # For example, Python recognizes int but not int32.
-            body.append(f"sub {initial} lookup toHint {tail} @word;")
-        body.append(f"ignore sub {initial} {tail};")
-    body.append("subtable; sub @initials' lookup toHint;")
+        if accept:
+            body.append(f"ignore sub {initial} {tail};")
+        else:
+            body.append(f"sub {initial} lookup toHint {tail};")
+    if excluded:
+        body.append(f"subtable; sub [{' '.join(excluded)}]' lookup toHint;")
     return "\n".join(body)
 
 
