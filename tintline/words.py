@@ -169,6 +169,7 @@ def keywords(rules: Rules):
             "Words" + tag, allow_words(rules, candidates, vocabulary.split()), tag
         )
     boundaries(rules)
+    rules.scan("LambdaColon", "sub l a m b d a colon' lookup toEndColon;", "ss01")
     # Mark word endings once, instead of storing the same right boundary
     # check for every word. Reuse the call glyphs before call detection.
     rules.scan(

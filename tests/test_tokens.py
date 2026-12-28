@@ -200,6 +200,12 @@ class TokenTest(ShapingTest):
                     )
             self.expect((P, "pass"), **options)
 
+    def test_parameterless_lambda(self):
+        self.expect((P, "f = "), (K, "lambda"), (P, ": x"), ss01=True)
+        self.expect((K, "lambda"), (P, ":"), (N, "2"), ss01=True)
+        self.expect((P, "mylambda: x"), ss01=True)
+        self.expect((P, "{ lambda: x }"), ss02=True, ss09=True)
+
     def test_language_changes_word_meaning(self):
         self.expect((K, "range"), (P, " nums"), ss02=True, ss13=True)
         self.expect((F, "range"), (P, "("), (N, "8"), (P, ")"), ss01=True)
