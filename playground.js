@@ -1,0 +1,225 @@
+const code = document.getElementById("code");
+const panel = document.getElementById("playground");
+const lines = document.getElementById("lines");
+const palette = document.getElementById("palette");
+const weight = document.getElementById("weight");
+const size = document.getElementById("size");
+const highlight = document.getElementById("highlight");
+const notice = document.getElementById("notice");
+const reset = document.getElementById("reset-code");
+const buttons = document.querySelectorAll("[data-example]");
+
+const examples = {
+  js: code.defaultValue,
+  py: `from pathlib import Path
+
+def line_count(path: Path) -> int:
+    text = path.read_text()
+    return len(text.splitlines())
+
+# Read a local file
+total = line_count(Path("notes.txt"))
+print(total)`,
+  rs: `fn main() {
+    let mut total: u32 = 0;
+
+    for n in 1..10 {
+        total += n;
+    }
+
+    println!("Total: {}", total);
+}`,
+  sql: `-- Orders in the last month
+SELECT name, COUNT(*) AS orders
+FROM users
+JOIN purchases USING (user_id)
+WHERE created_at > '2026-01-01'
+GROUP BY name
+HAVING COUNT(*) > 2
+ORDER BY orders DESC
+LIMIT 10;`,
+  ts: `type Pixel = {
+  color: string;
+  opacity: number;
+};
+
+function tint(color: string): Pixel {
+  return { color, opacity: 0.75 };
+}
+
+tint("#9566ed");`,
+};
+
+const swatches = {
+  ink: ["#ff829e", "#89e3ac", "#84bdff"],
+  paper: ["#ac204d", "#06714f", "#005aba"],
+  clay: ["#a03227", "#436422", "#2452a2"],
+  lagoon: ["#f7a1db", "#83decf", "#ffc280"],
+  signal: ["#ffd477", "#70ecb8", "#9dd8ff"],
+  duplex: ["#ce4165", "#17865b", "#2577c9"],
+};
+const drafts = new Map();
+const comments = { js: "c", ts: "c", py: "python", sql: "sql", rs: "c" };
+let current = "js";
+let undo = null;
+let timer;
+let frame = 0;
+let count = 1;
+
+function status(text) {
+  clearTimeout(timer);
+  notice.textContent = text;
+  timer = setTimeout(() => {
+    notice.textContent = "";
+  }, 2500);
+}
+
+function updateGutter() {
+  frame = 0;
+  const step = Number.parseFloat(getComputedStyle(code).lineHeight);
+  const first = Math.max(0, Math.floor(code.scrollTop / step) - 1);
+  const last = Math.min(count, first + Math.ceil(code.clientHeight / step) + 3);
+  const visible = [];
+  for (let i = first; i < last; i++) visible.push(i + 1);
+  lines.textContent = visible.join("\n");
+  lines.style.transform = `translateY(${first * step - code.scrollTop}px)`;
+}
+
+function scheduleGutter() {
+  if (!frame) frame = requestAnimationFrame(updateGutter);
+}
+
+function edited() {
+  const text = code.value;
+  count = 1;
+  for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) count++;
+  scheduleGutter();
+  undo = null;
+  reset.title = "Reset sample";
+  reset.setAttribute("aria-label", reset.title);
+}
+
+function choose(key) {
+  if (current === key) return;
+  drafts.set(current, code.value);
+  current = key;
+  code.dataset.comments = comments[key];
+  code.value = drafts.get(key) ?? examples[key];
+  code.scrollTop = code.scrollLeft = 0;
+  for (const button of buttons) {
+    button.setAttribute("aria-pressed", String(button.dataset.example === current));
+  }
+  edited();
+}
+
+function theme() {
+  panel.dataset.theme = palette.value;
+  code.dataset.palette = palette.value;
+  for (const [i, color] of swatches[palette.value].entries()) {
+    panel.style.setProperty(`--swatch-${i + 1}`, color);
+  }
+}
+
+function typography() {
+  panel.style.setProperty("--fs", `${size.value}px`);
+  code.style.fontWeight = weight.value;
+  document.getElementById("px").value = `${size.value}px`;
+  code.dataset.highlight = highlight.checked ? "on" : "off";
+  scheduleGutter();
+}
+
+async function copy(element) {
+  const text = element.value ?? element.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    status("Copied");
+  } catch {
+    if (element === code) code.select();
+    else window.getSelection().selectAllChildren(element);
+    status("Text selected. Use Copy to finish.");
+  }
+}
+
+for (const button of buttons) {
+  button.addEventListener("click", () => choose(button.dataset.example));
+}
+reset.addEventListener("click", () => {
+  const saved = code.value;
+  const restoring = undo !== null;
+  code.value = undo ?? examples[current];
+  code.scrollTop = code.scrollLeft = 0;
+  edited();
+  if (!restoring && saved !== code.value) {
+    undo = saved;
+    reset.title = "Undo reset";
+    reset.setAttribute("aria-label", reset.title);
+    status("Sample reset. Press again to undo.");
+  } else status(restoring ? "Edits restored" : "Sample reset");
+});
+document.getElementById("copy-code").addEventListener("click", () => copy(code));
+document
+  .getElementById("copy-snippet")
+  .addEventListener("click", () => copy(document.getElementById("snippet")));
+code.addEventListener("input", edited);
+code.addEventListener("scroll", scheduleGutter);
+window.addEventListener("resize", scheduleGutter);
+palette.addEventListener("change", theme);
+size.addEventListener("input", typography);
+highlight.addEventListener("change", typography);
+weight.addEventListener("change", typography);
+
+for (const element of document.querySelectorAll(".js")) element.hidden = false;
+if (window.matchMedia("(max-width:620px)").matches) {
+  size.value = "16";
+  examples.js = `const ink = "#7546ed";
+
+function tint(text) {
+  const size = 16;
+  return { text, ink,
+    size, bold: true };
+}
+
+// Edit this line
+tint("Hello, world!");`;
+  examples.py = `def pages(total, size):
+    # Count full pages
+    return total // size
+
+items = 48
+per_page = 12
+n = pages(
+    items, per_page
+)
+print(n)`;
+  examples.rs = `fn main() {
+    let mut sum = 0;
+
+    for n in 1..10 {
+        sum += n;
+    }
+
+    println!("{sum}");
+}`;
+  examples.sql = `-- Popular colors
+SELECT name, COUNT(*)
+FROM swatches
+WHERE active = TRUE
+GROUP BY name
+HAVING COUNT(*) > 2
+ORDER BY name
+LIMIT 10;`;
+  examples.ts = `type Pixel = {
+  color: string;
+  opacity: number;
+};
+
+const dot: Pixel = {
+  color: "#9566ed",
+  opacity: 0.75,
+};`;
+  code.value = examples.js;
+}
+code.dataset.comments = comments[current];
+theme();
+typography();
+edited();

@@ -1,0 +1,146 @@
+"""Exercise the local playground, including the downloadable result."""
+
+from contextlib import contextmanager
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+from release import BUNDLE
+from tintline.base import ROOT
+
+
+class StaticFiles(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@contextmanager
+def website():
+    with TemporaryDirectory(dir=ROOT) as folder:
+        for source in [
+            *BUNDLE,
+            "index.html",
+            "site.css",
+            "mark.svg",
+            "playground.js",
+            "downloads/TintlineMono.zip",
+        ]:
+            destination = Path(folder) / source
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(ROOT / source, destination)
+        handler = partial(StaticFiles, directory=folder)
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                yield f"http://127.0.0.1:{server.server_port}/"
+            finally:
+                server.shutdown()
+                thread.join()
+
+
+def check(browser, width, url):
+    page = browser.new_page(viewport={"width": width, "height": 850})
+    page.set_default_timeout(8000)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on(
+        "console", lambda msg: errors.append(msg.text) if msg.type == "error" else None
+    )
+    page.on(
+        "request",
+        lambda r: (
+            errors.append(r.url)
+            if r.url.startswith("http") and not r.url.startswith(url)
+            else None
+        ),
+    )
+    page.add_init_script("""Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text) => { window.copied = text; } }
+    })""")
+    page.goto(url)
+    page.evaluate("document.fonts.ready")
+    assert not errors, errors
+    code = page.locator("#code")
+    initial = code.input_value()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    assert page.evaluate("""() => {
+      const a = document.querySelector('.type-controls').getBoundingClientRect();
+      const b = document.querySelector('.switch').getBoundingClientRect();
+      return b.left - a.right >= 5;
+    }"""), (browser.version, width)
+    for key, label in [
+        ("py", "python"),
+        ("rs", "c"),
+        ("sql", "sql"),
+        ("ts", "c"),
+        ("js", "c"),
+    ]:
+        tab = page.locator(f"[data-example={key}]")
+        tab.click()
+        assert tab.get_attribute("aria-pressed") == "true"
+        assert code.get_attribute("data-comments") == label
+        assert code.evaluate("el=>el.scrollWidth <= el.clientWidth + 1"), (width, key)
+    assert initial == code.input_value()
+    changed = 'return "<b>pasted</b>";\n// café'
+    code.fill(changed)
+    page.locator("[data-example=py]").click()
+    page.locator("[data-example=js]").click()
+    assert code.input_value() == changed
+    page.locator("#reset-code").click()
+    assert code.input_value() == initial
+    page.locator("#reset-code").click()
+    assert code.input_value() == changed
+    page.locator("#copy-code").click()
+    assert page.evaluate("window.copied") == changed
+    page.locator("#palette").select_option("lagoon")
+    assert code.get_attribute("data-palette") == "lagoon"
+    page.locator("#weight").select_option("700")
+    page.evaluate("document.fonts.ready")
+    assert code.evaluate("el=>getComputedStyle(el).fontWeight") == "700"
+    page.locator("#size").press("End")
+    assert code.evaluate("el=>getComputedStyle(el).fontSize") == "32px"
+    page.locator("#highlight").uncheck()
+    assert code.get_attribute("data-highlight") == "off"
+    assert code.input_value() == changed
+    code.fill(("const row = 1;\n" * 2000) + "last")
+    code.evaluate("el=>el.scrollTop=el.scrollHeight")
+    page.wait_for_function(
+        "document.querySelector('#lines').textContent.includes('2001')"
+    )
+    page.locator("#copy-snippet").click()
+    assert page.evaluate("window.copied") == page.locator("#snippet").text_content()
+    if width > 800:
+        with page.expect_download() as event:
+            page.locator(".masthead [download]").click()
+        assert (
+            event.value.path().read_bytes()
+            == (ROOT / "downloads/TintlineMono.zip").read_bytes()
+        )
+    assert not errors, errors
+    page.close()
+
+
+def main():
+    with website() as url, sync_playwright() as pw:
+        for engine in (pw.chromium, pw.firefox, pw.webkit):
+            browser = engine.launch()
+            try:
+                for width in (1440, 768, 390, 320):
+                    check(
+                        browser,
+                        width,
+                        url if width > 800 else (ROOT / "index.html").as_uri(),
+                    )
+                    print(f"{engine.name} {width}px passed", flush=True)
+            finally:
+                browser.close()
+
+
+if __name__ == "__main__":
+    main()
