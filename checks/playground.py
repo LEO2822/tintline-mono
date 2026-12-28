@@ -48,6 +48,34 @@ def check(browser, width, url):
     page = browser.new_page(viewport={"width": width, "height": 850})
     page.set_default_timeout(8000)
     errors = []
+    fonts = set()
+
+    def expect_weights(*names):
+        loaded = page.evaluate("""async () => {
+          document.body.getBoundingClientRect()
+          await document.fonts.ready
+          return [...document.fonts]
+            .filter(face => face.status === 'loaded')
+            .map(face => face.family.includes('Variable') ? 'Variable' :
+              face.weight === '700' ? 'Bold' : 'Regular')
+        }""")
+        assert set(loaded) == set(names), loaded
+        if url.startswith("http"):
+            assert fonts == {f"TintlineMono-{name}.woff2" for name in names}, fonts
+
+    def check_spacing():
+        assert page.evaluate("""() => {
+          const a = document.querySelector('.type-controls').getBoundingClientRect();
+          const b = document.querySelector('.switch').getBoundingClientRect();
+          return b.left - a.right >= 5;
+        }"""), (browser.version, width, page.locator("#weight").input_value())
+
+    page.on(
+        "request",
+        lambda r: (
+            fonts.add(r.url.split("/")[-1]) if r.resource_type == "font" else None
+        ),
+    )
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on(
         "console", lambda msg: errors.append(msg.text) if msg.type == "error" else None
@@ -64,16 +92,12 @@ def check(browser, width, url):
       value: { writeText: async (text) => { window.copied = text; } }
     })""")
     page.goto(url)
-    page.evaluate("document.fonts.ready")
+    expect_weights("Regular")
     assert not errors, errors
     code = page.locator("#code")
     initial = code.input_value()
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
-    assert page.evaluate("""() => {
-      const a = document.querySelector('.type-controls').getBoundingClientRect();
-      const b = document.querySelector('.switch').getBoundingClientRect();
-      return b.left - a.right >= 5;
-    }"""), (browser.version, width)
+    check_spacing()
     for key, label in [
         ("py", "python"),
         ("rs", "rust"),
@@ -101,8 +125,13 @@ def check(browser, width, url):
     page.locator("#palette").select_option("lagoon")
     assert code.get_attribute("data-palette") == "lagoon"
     page.locator("#weight").select_option("700")
-    page.evaluate("document.fonts.ready")
+    expect_weights("Regular", "Bold")
     assert code.evaluate("el=>getComputedStyle(el).fontWeight") == "700"
+    page.locator("#weight").select_option("200")
+    expect_weights("Regular", "Bold", "Variable")
+    assert code.evaluate("el=>getComputedStyle(el).fontWeight") == "200"
+    assert code.evaluate("el=>getComputedStyle(el).fontFamily.includes('Variable')")
+    check_spacing()
     page.locator("#size").press("End")
     assert code.evaluate("el=>getComputedStyle(el).fontSize") == "32px"
     page.locator("#highlight").uncheck()

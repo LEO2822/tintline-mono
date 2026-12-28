@@ -134,8 +134,15 @@ paint("Hello, world!", 2);</textarea>
           <div class="type-controls">
             <label class="select">
               <select id="weight" aria-label="Font weight">
-                <option value="400">Regular</option>
+                <option value="100">Thin</option>
+                <option value="200">ExtraLight</option>
+                <option value="300">Light</option>
+                <option value="400" selected>Regular</option>
+                <option value="500">Medium</option>
+                <option value="600">SemiBold</option>
                 <option value="700">Bold</option>
+                <option value="800">ExtraBold</option>
+                <option value="900">Black</option>
               </select>
               <svg class="icon" aria-hidden="true"><use href="#chevron" /></svg>
             </label>
@@ -165,7 +172,7 @@ paint("Hello, world!", 2);</textarea>
       <section class="section" id="glyphs" aria-labelledby="glyph-heading">
         <div class="section-head">
           <h2 id="glyph-heading">Glyphs</h2>
-          <p>889 characters in two weights. Each fixed-width cell is 60% of the font size.</p>
+          <p>889 characters from Thin to Black. Each fixed-width cell is 60% of the font size.</p>
         </div>
         <div class="specimen">
           <span>0O</span><span>1lI</span><span>i!j</span><span>{ }</span><span>[ ]</span
@@ -230,8 +237,8 @@ paint("Hello, world!", 2);</textarea>
             </div>
             <h3>On your computer</h3>
             <p>
-              Install both TTF files. Select Tintline Mono in your app and enable contextual
-              alternates if available.
+              Install the Variable TTF for all nine weights, or choose Regular and Bold. Enable
+              contextual alternates in your app if available.
             </p>
           </div>
           <div class="downloads">
@@ -244,6 +251,9 @@ paint("Hello, world!", 2);</textarea>
               >Regular<span>WOFF2 · 51.7 KB</span></a
             >
             <a href="fonts/TintlineMono-Bold.woff2" download>Bold<span>WOFF2 · 53.0 KB</span></a>
+            <a href="fonts/TintlineMono-Variable.woff2" download
+              >Variable<span>WOFF2 · 81.9 KB</span></a
+            >
             <a href="fonts/TintlineMono-Latin.woff2" download
               >Latin subset<span>WOFF2 · 26.0 KB</span></a
             >

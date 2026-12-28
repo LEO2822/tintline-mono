@@ -14,18 +14,26 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Tintline Mono Variable";
+  src: url("./fonts/TintlineMono-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @font-palette-values --tintline-clay {
-  font-family: "Tintline Mono";
+  font-family: "Tintline Mono", "Tintline Mono Variable";
   base-palette: 3;
 }
 
 @font-palette-values --tintline-lagoon {
-  font-family: "Tintline Mono";
+  font-family: "Tintline Mono", "Tintline Mono Variable";
   base-palette: 4;
 }
 
 @font-palette-values --tintline-signal {
-  font-family: "Tintline Mono";
+  font-family: "Tintline Mono", "Tintline Mono Variable";
   base-palette: 5;
 }
 
@@ -36,6 +44,10 @@
   letter-spacing: normal;
   font-feature-settings: "calt" 1;
   -webkit-font-smoothing: antialiased;
+}
+
+.tintline[data-variable] {
+  font-family: "Tintline Mono Variable", ui-monospace, monospace;
 }
 
 .tintline[data-palette="paper"] {

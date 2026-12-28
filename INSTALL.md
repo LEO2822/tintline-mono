@@ -30,6 +30,12 @@ For a bundled site, import `tintline-mono/tintline.css` from the installed packa
 
 The stylesheet requests a weight only when used. To use a smaller cut, replace the Regular URL in the stylesheet. Choose a single cut per block. Mixing fonts can interrupt a string or comment. Avoid tools that remove layout or color tables.
 
+Add `data-variable` to use the variable font. Set any CSS weight from 100 to 900, including intermediate values.
+
+```html
+<pre class="tintline" data-palette="clay" data-variable style="font-weight: 545">return 42;</pre>
+```
+
 ### Choose colors
 
 The default palette is Duplex. It targets pure white or pure black. Set `data-palette` to `paper`, `ink`, `clay`, `lagoon` or `signal` for a matching background. Use `data-highlight="off"` for plain text or code that already has colors. Print and forced-color modes use plain text.

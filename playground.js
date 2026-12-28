@@ -122,6 +122,7 @@ function theme() {
 
 function typography() {
   panel.style.setProperty("--fs", `${size.value}px`);
+  code.toggleAttribute("data-variable", !["400", "700"].includes(weight.value));
   code.style.fontWeight = weight.value;
   document.getElementById("px").value = `${size.value}px`;
   code.dataset.highlight = highlight.checked ? "on" : "off";
