@@ -10,6 +10,10 @@
     "tintline.css",
     "tintline-live.css",
     "tintline-live.js",
+    "tintline-editor.js",
+    "web/editor.js",
+    "web/background.js",
+    "web/incremental.js",
     "web/live.js",
     "web/paint.js",
     "web/view.js",
@@ -27,6 +31,11 @@
     "./tintline.css": "./tintline.css",
     "./tintline-live.css": "./tintline-live.css",
     "./tintline-live.js": "./tintline-live.js",
+    "./tintline-editor.js": "./tintline-editor.js",
+    "./editor": {
+      "types": "./web/editor.d.ts",
+      "default": "./web/editor.js"
+    },
     "./live": {
       "types": "./web/live.d.ts",
       "default": "./web/live.js"
@@ -39,11 +48,13 @@
   },
   "sideEffects": [
     "*.css",
-    "./tintline-live.js"
+    "./tintline-live.js",
+    "./tintline-editor.js"
   ],
   "scripts": {
     "build:live": "bun build web/auto.js --target browser --format iife --minify --outfile tintline-live.js",
-    "build": "uv run --locked build.py && bun run build:live && uv run --locked release.py",
+    "build:editor": "bun build web/auto-editor.js --target browser --format iife --minify --outfile tintline-editor.js",
+    "build": "uv run --locked build.py && bun run build:live && bun run build:editor && uv run --locked release.py",
     "release": "bun run build && bun run check && bun run test && bun pm pack --ignore-scripts --destination dist && uv run --locked -m checks.distribution",
     "check": "biome check . && uv run --locked ruff check . && uv run --locked ruff format --check .",
     "test": "uv run --locked -m unittest && bun test ./tests",

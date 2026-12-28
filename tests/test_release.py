@@ -44,6 +44,19 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 download_sizes(broken, sizes)
 
+    def test_editor_build_and_size(self):
+        config = json.loads((ROOT / "package.json").read_text())
+        args = config["scripts"]["build:editor"].partition(" --outfile")[0].split()
+        rebuilt = subprocess.run(args, cwd=ROOT, capture_output=True, check=True).stdout
+        self.assertTrue(rebuilt == (ROOT / "tintline-editor.js").read_bytes())
+        self.assertLess(
+            len(gzip.compress(rebuilt))
+            + len(gzip.compress((ROOT / "tintline-live.css").read_bytes())),
+            7_000,
+        )
+        for name in ["example.html", "tintline.css", "tintline-live.js"]:
+            self.assertNotIn("tintline-editor.js", (ROOT / name).read_text())
+
     def test_package_checks_reject_changed_or_unexpected_files(self):
         with tempfile.TemporaryDirectory() as directory:
             package = Path(directory) / "sample.tgz"

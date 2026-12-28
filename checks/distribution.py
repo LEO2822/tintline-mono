@@ -12,6 +12,10 @@ from release import BUNDLE, SITE, checksums, portable_demo
 from tintline.base import ROOT
 
 MODULES = [
+    "web/background.js",
+    "web/editor.d.ts",
+    "web/editor.js",
+    "web/incremental.js",
     "web/live.d.ts",
     "web/live.js",
     "web/paint.js",
@@ -54,15 +58,16 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
         (folder / "page.css").write_text('@import "tintline-mono/tintline.css";')
         (folder / "consumer.js").write_text("""
             import { attach, preview } from "tintline-mono/live";
+            import { attach as editor, sourceText } from "tintline-mono/editor";
             import { renderCode } from "tintline-mono/render";
             const markup = renderCode("/*\\nreturn <a>\\n*/", "javascript");
-            if (typeof attach !== "function" || typeof preview !== "function"
+            if ([attach, preview, editor, sourceText].some(fn => typeof fn !== "function")
                 || !markup.includes('data-tintline="comment"')
                 || !markup.includes('&lt;a&gt;')) throw Error("Invalid package imports");
         """)
         (folder / "editor.js").write_text("""
             import "tintline-mono/tintline-live.css";
-            export { attach, preview } from "tintline-mono/live";
+            export { attach, preview, sourceText } from "tintline-mono/editor";
         """)
         commands = [
             ["add", "--offline", "--ignore-scripts", str(package)],

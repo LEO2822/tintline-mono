@@ -38,7 +38,7 @@ def setup(page, url):
     page.set_default_timeout(6000)
     page.goto(url)
     page.evaluate("""async()=>{
-      window.field=document.querySelector('textarea')
+      window.field=document.querySelector('#source,textarea')
       await document.fonts.ready
       window.ctrl=Tintline.attach(field)
       window.ink=()=>field.previousElementSibling?.firstElementChild
@@ -150,7 +150,7 @@ def check_offline(browser, file):
         "document.body.scrollWidth<=innerWidth && field.scrollWidth<=field.clientWidth+1"
     )
     assert page.locator(".extra").is_visible()
-    field = page.locator("textarea")
+    field = page.get_by_role("textbox", name="Source")
     text = 'value = """First\nreturn "text"\nlast"""'
     field.fill(text)
     page.locator("#language").select_option("python")
@@ -161,7 +161,8 @@ def check_offline(browser, file):
     assert page.locator('[data-tintline="string"]').text_content() == text[8:]
     page.locator("#multi").uncheck()
     page.wait_for_function("!ctrl.active")
-    assert field.input_value() == text and page.locator(".base").is_visible()
+    assert page.evaluate("Tintline.sourceText(field)") == text
+    assert page.locator(".base").is_visible()
     assert not errors, errors
     page.close()
 

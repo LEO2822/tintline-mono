@@ -3,6 +3,7 @@
     "includes": [
       "*.js",
       "!tintline-live.js",
+      "!tintline-editor.js",
       "*.css",
       "*.html",
       "web/*.js",

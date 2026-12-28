@@ -10,6 +10,16 @@ from playwright.sync_api import sync_playwright
 from checks.live import HTML, setup
 from tintline.base import ROOT
 
+FAST_HTML = (
+    HTML.replace("tintline-live.js", "tintline-editor.js")
+    .replace(
+        "textarea{", "pre,textarea{white-space:pre;overflow:auto;overflow-wrap:normal;"
+    )
+    .replace("<form>", "")
+    .replace("</form>", "")
+    .replace('name="source"', 'id="source" data-fast-paste')
+)
+
 
 def headless_shell():
     # Restrict clipboard tests to the dedicated shell with an in-memory clipboard.
@@ -33,17 +43,21 @@ def paste(browser, url, mode, lines):
     try:
         setup(page, url)
         page.wait_for_function("ctrl.active")
-        field = page.locator("textarea")
-        original = field.input_value()
+        fast = mode == "fast"
+        if fast:
+            assert page.evaluate("field.contentEditable === 'plaintext-only'")
+        get = "Tintline.sourceText(field)" if fast else "field.value"
+        original = page.evaluate(get)
         text = (
             "/*\nreturn 42;\n*/\n" + "let x = n / 2 + 1;\n" * (lines - 4) + "return x;"
         )
         page.evaluate(
             """async ([mode, text]) => {
-            if (mode !== "multiline") ctrl.destroy()
+            if (!["multiline", "fast"].includes(mode)) ctrl.destroy()
             if (mode === "plain") field.className = ""
             field.focus()
-            field.select()
+            if (mode === "fast") getSelection().selectAllChildren(field)
+            else field.select()
             await navigator.clipboard.writeText(text)
             await new Promise(requestAnimationFrame)
             field.addEventListener("paste", event => {
@@ -67,18 +81,26 @@ def paste(browser, url, mode, lines):
             "[window.type, inserted-pasted, laidOut-pasted]"
         )
         assert kind == "insertFromPaste", kind
-        assert field.input_value() == text
-        assert page.evaluate(
-            "field.selectionStart===field.textLength && field.selectionEnd===field.textLength"
-        )
-        if mode == "multiline":
+        assert page.evaluate(get) == text
+        if fast:
+            assert page.evaluate(
+                "getSelection().isCollapsed && field.contains(getSelection().anchorNode)"
+            )
+        else:
+            assert page.evaluate(
+                "field.selectionStart===field.textLength && field.selectionEnd===field.textLength"
+            )
+        if mode in {"multiline", "fast"}:
             page.wait_for_function(
                 "ctrl.active && ink().textContent.endsWith('return x;')"
             )
         page.keyboard.press("ControlOrMeta+z")
-        assert field.input_value() == original
+        assert page.evaluate(get) == original
         page.keyboard.press("ControlOrMeta+Shift+z")
-        assert field.input_value() == text
+        assert page.evaluate(get) == text
+        page.keyboard.press("ControlOrMeta+a")
+        page.keyboard.press("ControlOrMeta+c")
+        assert page.evaluate("navigator.clipboard.readText()") == text
         assert not errors, errors
         return {
             "mode": mode,
@@ -95,14 +117,21 @@ def main():
     with TemporaryDirectory(dir=ROOT) as path, sync_playwright() as pw:
         fixture = Path(path) / "paste.html"
         fixture.write_text(HTML)
+        large = Path(path) / "fast.html"
+        large.write_text(FAST_HTML)
         browser = pw.chromium.launch(executable_path=headless_shell())
         try:
             result = {
                 "chromium_headless_shell": browser.version,
                 "measurements": [
-                    paste(browser, fixture.as_uri(), mode, lines)
+                    paste(
+                        browser,
+                        (large if mode == "fast" else fixture).as_uri(),
+                        mode,
+                        lines,
+                    )
                     for lines in (1000, 10000, 25000)
-                    for mode in ("plain", "font_only", "multiline")
+                    for mode in ("plain", "font_only", "multiline", "fast")
                 ],
             }
         finally:

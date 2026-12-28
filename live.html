@@ -89,6 +89,7 @@
       accent-color: #18744d;
     }
     textarea,
+    :where(pre[contenteditable]),
     :where(#preview) {
       margin: 0;
       overflow: auto;
@@ -105,8 +106,10 @@
     textarea:not([hidden]) {
       display: block;
     }
+    pre[contenteditable],
     #preview {
       white-space: pre;
+      overflow-wrap: normal;
     }
     :focus-visible {
       outline: 2px solid #7342c5;
@@ -186,6 +189,8 @@
       </div>
       <div class="tintline-live">
         <textarea
+          id="source"
+          data-fast-paste
           class="tintline"
           data-palette="ink"
           data-language="javascript"
@@ -216,9 +221,9 @@ Line three`;</textarea>
         Copy your edits before closing.
       </small>
     </main>
-    <script src="tintline-live.js"></script>
+    <script src="tintline-editor.js"></script>
     <script>
-    const code = document.querySelector("textarea");
+    const code = document.getElementById("source");
     const language = document.getElementById("language");
     const multi = document.getElementById("multi");
     const theme = document.getElementById("theme");
@@ -234,7 +239,8 @@ Line three`;</textarea>
       const top = from.scrollTop;
       const left = from.scrollLeft;
       if (show) {
-        const output = window.Tintline.preview(code.value, language.value);
+        const text = window.Tintline.sourceText(code);
+        const output = text !== null && window.Tintline.preview(text, language.value);
         if (!output) {
           if (code.hidden) view(false);
           base.textContent = "This sample is too large to preview. The font still works.";
