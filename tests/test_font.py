@@ -34,3 +34,16 @@ class FamilyTest(unittest.TestCase):
                     self.assertIn("GPOS", font)
                     for glyph in font.getBestCmap().values():
                         self.assertIn(font["hmtx"][glyph][0], (0, 600))
+
+    def test_distinct_ambiguous_forms(self):
+        for style in STYLES.values():
+            with TTFont(self.root / f"TintlineMono-{style}.ttf") as font:
+                glyf, cmap = font["glyf"], font.getBestCmap()
+                shapes = set()
+                for ch in "0O1Il|i!.,:;{}[]":
+                    glyph = glyf[cmap[ord(ch)]]
+                    points, _, _ = glyph.getCoordinates(glyf)
+                    self.assertGreater(len(points), 3)
+                    self.assertNotIn(tuple(points), shapes)
+                    self.assertTrue(0 <= glyph.xMin < glyph.xMax <= 600)
+                    shapes.add(tuple(points))

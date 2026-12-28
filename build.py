@@ -4,12 +4,14 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 from tintline.base import ROOT, STYLES, make_base
+from tintline.drawing import redraw
 
 
 def build(output: Path) -> None:
     output.mkdir(exist_ok=True, parents=True)
     for weight, style in STYLES.items():
         font = make_base(weight)
+        redraw(font, weight)
         font["post"].formatType = 3.0
         for fmt in ("ttf", "woff2"):
             file = output / f"TintlineMono-{style}.{fmt}"
