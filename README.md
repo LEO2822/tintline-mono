@@ -14,6 +14,7 @@ The full Regular web font is 51.9 KB. The variable web font is 83.7 KB. See the 
 | Starred documentation comments | Add `data-comments="doc"`. The font handles these lines by itself. |
 | Published multiline code | [Generate HTML once](INSTALL.md#keep-multiline-examples-in-color) in JavaScript or Python. No browser script. |
 | Editable multiline code | [Add the local editor helper](INSTALL.md#edit-across-lines) for desktop text boxes. |
+| Touch screens | Edit normally, then choose [Preview](INSTALL.md#preview-on-touch-screens) to read multiline colors. |
 
 ## Use it
 

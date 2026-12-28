@@ -175,7 +175,9 @@ For large inputs the live layer stops at 524,288 UTF-16 units, 25,000 rows or 8,
 
 ### Preview on touch screens
 
-Keep the normal text box for typing. To show a read-only preview, call `Tintline.preview` on demand. Give the target `pre` the same `tintline` class, language and palette as the text box.
+In the offline editor, tap **Preview** to read multiline colors and **Edit** to return to the same text. The native text box handles the keyboard and text selection.
+
+On your own site, call `Tintline.preview` on demand. Give the target `pre` the same `tintline` class, language and palette as the text box.
 
 ```js
 const preview = Tintline.preview(field.value, field.dataset.language);

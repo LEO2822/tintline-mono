@@ -305,6 +305,7 @@
       gap: 0.5rem 1.25rem;
       margin-bottom: 0.6rem;
     }
+    button,
     select,
     label {
       font:
@@ -313,11 +314,18 @@
       color: inherit;
       cursor: pointer;
     }
+    button,
     select {
       border: 1px solid #d6d6d4;
       border-radius: 0.45rem;
       padding: 0.5rem;
       background: white;
+    }
+    button {
+      margin-left: auto;
+      background: #18191b;
+      color: white;
+      min-width: 5rem;
     }
     label:not([hidden]) {
       display: flex;
@@ -330,8 +338,10 @@
       height: 1rem;
       accent-color: #18744d;
     }
-    textarea {
-      display: block;
+    textarea,
+    :where(#preview) {
+      margin: 0;
+      overflow: auto;
       box-sizing: border-box;
       width: 100%;
       height: clamp(18rem, 52vh, 40rem);
@@ -341,6 +351,12 @@
       border-radius: 0.75rem;
       font: 16px / 26px monospace;
       tab-size: 4;
+    }
+    textarea:not([hidden]) {
+      display: block;
+    }
+    #preview {
+      white-space: pre;
     }
     :focus-visible {
       outline: 2px solid #7342c5;
@@ -366,6 +382,13 @@
     }
     main:has(.tintline-layer:not([hidden])) .extra {
       display: inline;
+    }
+    @media (pointer: coarse) {
+      select,
+      button {
+        min-height: 2.75rem;
+        padding-inline: 0.35rem;
+      }
     }
     @media (max-width: 450px) {
       #settings:not([hidden]) {
@@ -409,6 +432,7 @@
           <option value="auto">System</option>
         </select>
         <label><input type="checkbox" id="multi" checked>Multiline</label>
+        <button hidden type="button" id="read" aria-controls="preview">Preview</button>
       </div>
       <div class="tintline-live">
         <textarea
@@ -433,9 +457,11 @@ function color() {
 const note = `Line one
 return "blue";
 Line three`;</textarea>
+        <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll this code. -->
+        <section id="preview" class="tintline" aria-label="Preview" hidden tabindex="0"></section>
       </div>
       <small>
-        <span class="base">The font is coloring the text on its own.</span>
+        <span class="base" role="status">The font is coloring the text on its own.</span>
         <span class="extra">The helper is keeping strings and comments in color across lines.</span>
         Copy your edits before closing.
       </small>
@@ -548,6 +574,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const theme = document.getElementById("theme");
     const settings = document.getElementById("settings");
     const fine = matchMedia("(pointer: fine)");
+    const read = document.getElementById("read");
+    const preview = document.getElementById("preview");
+    const base = document.querySelector(".base");
+    const fontOnly = base.textContent;
+    function view(show) {
+      const from = preview.hidden ? code : preview;
+      const to = show ? preview : code;
+      const top = from.scrollTop;
+      const left = from.scrollLeft;
+      if (show) {
+        const output = window.Tintline.preview(code.value, language.value);
+        if (!output) {
+          if (code.hidden) view(false);
+          base.textContent = "This sample is too large to preview. The font still works.";
+          return;
+        }
+        preview.replaceChildren(output);
+        Object.assign(preview.dataset, code.dataset);
+      } else preview.replaceChildren();
+      code.hidden = show;
+      preview.hidden = !show;
+      to.scrollTop = top;
+      to.scrollLeft = left;
+      read.textContent = show ? "Edit" : "Preview";
+      base.textContent = show
+        ? "Read-only preview with multiline colors."
+        : read.hidden
+          ? fontOnly
+          : "Choose Preview to see colors across lines.";
+    }
     function sync() {
       code.dataset.language = language.value;
       code.dataset.comments = ["python", "sql", "rust"].includes(language.value)
@@ -556,7 +612,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       code.dataset.palette = theme.value;
       code.dataset.multiline = multi.checked ? "on" : "off";
       multi.parentElement.hidden = !fine.matches || !window.Tintline;
+      read.hidden = fine.matches || !window.Tintline;
+      view(!read.hidden && !preview.hidden);
     }
+    read.addEventListener("click", () => view(preview.hidden));
+    code.addEventListener("input", () => {
+      if (!read.hidden) base.textContent = "Choose Preview to see colors across lines.";
+    });
     settings.hidden = false;
     settings.addEventListener("change", sync);
     fine.addEventListener("change", sync);

@@ -13,6 +13,7 @@ from checks.live_safety import (
     check_limits,
     check_writes,
 )
+from checks.touch import check_touch
 from tintline.base import ROOT
 
 HTML = """<!doctype html><meta charset=utf-8>
@@ -173,6 +174,7 @@ def main():
             browser = engine.launch()
             try:
                 check_font_failure(browser, Path(path))
+                check_touch(browser, ROOT / "downloads/TintlineMono-live.html")
                 check_offline(browser, ROOT / "live.html")
                 check_offline(browser, ROOT / "downloads/TintlineMono-live.html")
                 page = browser.new_page(offline=True)
