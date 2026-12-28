@@ -150,11 +150,13 @@ def verify() -> None:
     ):
         raise ValueError("Stale download checksum")
     verify_zip(website, read_sources(SITE))
-    if (bundle.parent / "TintlineMono-demo.html").read_text() != portable_demo():
+    if (
+        bundle.parent / "TintlineMono-demo.html"
+    ).read_bytes() != portable_demo().encode():
         raise ValueError("Stale portable demo")
-    if (bundle.parent / "TintlineMono-live.html").read_text() != portable_demo(
+    if (bundle.parent / "TintlineMono-live.html").read_bytes() != portable_demo(
         live=True
-    ):
+    ).encode():
         raise ValueError("Stale portable editor")
     verify_consumer(package, files)
     (dist / "SHA256SUMS").write_bytes(

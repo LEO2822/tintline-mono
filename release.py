@@ -81,7 +81,7 @@ def compact_styles(html: str) -> str:
     styles = re.findall(r"<style>(.*?)</style>", html, re.DOTALL)
     with TemporaryDirectory(dir=ROOT) as directory:
         source = Path(directory) / "editor.css"
-        source.write_text("\n".join(styles), encoding="utf-8")
+        source.write_bytes("\n".join(styles).encode())
         css = subprocess.check_output(
             ["bun", "build", "--minify", str(source)], cwd=ROOT
         ).decode("utf-8")
@@ -93,14 +93,16 @@ def compact_styles(html: str) -> str:
 
 
 def portable_demo(*, live=False) -> str:
-    html = (ROOT / ("live.html" if live else "example.html")).read_text()
+    html = (ROOT / ("live.html" if live else "example.html")).read_text(
+        encoding="utf-8"
+    )
     replacements = {
         '<link rel="stylesheet" href="tintline.css">': f"<style>{embedded_css('Regular')}</style>",
         "</main>": f"{license_details()}</main>",
     }
     if live:
-        css = (ROOT / "tintline-live.css").read_text()
-        js = (ROOT / "tintline-editor.js").read_text()
+        css = (ROOT / "tintline-live.css").read_text(encoding="utf-8")
+        js = (ROOT / "tintline-editor.js").read_text(encoding="utf-8")
         if "</script" in js.lower() or "</style" in css.lower():
             raise ValueError("Cannot safely inline editor files")
         replacements['<link rel="stylesheet" href="tintline-live.css">'] = (
@@ -122,10 +124,8 @@ def release(output: Path):
     contents["FILES.sha256"] = checksums(contents)
     archive(bundle, contents)
     (output / "SHA256SUMS").write_bytes(checksums({bundle.name: bundle.read_bytes()}))
-    (output / "TintlineMono-demo.html").write_text(portable_demo(), encoding="utf-8")
-    (output / "TintlineMono-live.html").write_text(
-        portable_demo(live=True), encoding="utf-8"
-    )
+    (output / "TintlineMono-demo.html").write_bytes(portable_demo().encode())
+    (output / "TintlineMono-live.html").write_bytes(portable_demo(live=True).encode())
 
 
 def website(output: Path):
@@ -137,11 +137,11 @@ def website(output: Path):
 
 if __name__ == "__main__":
     index = ROOT / "index.html"
-    source = index.read_text()
+    source = index.read_text(encoding="utf-8")
     updated = download_sizes(
         source, {p: (ROOT / p).stat().st_size for p in FONTS if p.endswith(".woff2")}
     )
     if updated != source:
-        index.write_text(updated)
+        index.write_bytes(updated.encode())
     release(ROOT / "downloads")
     website(ROOT / "dist")
