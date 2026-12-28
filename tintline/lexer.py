@@ -91,10 +91,9 @@ def strings_and_comments(rules: Rules):
     body = [
         "ignore sub [@raw @vClose @vStop] @ordinary';",
         "sub @vLine @raw' lookup toLine;",
-        "sub @vOpen @raw' lookup toBlock;",
         "sub asterisk.Block slash' lookup toStop;",
         "sub asterisk.Block [slash.Start slash.Plain]' by slash.Stop;",
-        "sub @vBlock @raw' lookup toBlock;",
+        "sub [@vOpen @vBlock] @raw' lookup toBlock;",
     ]
     for state, quote in quotes.items():
         rules.variants(state, Role.STRING)
@@ -103,10 +102,10 @@ def strings_and_comments(rules: Rules):
             body.append("sub @vSq quotesingle.Plain' by quotesingle.Close;")
         body.extend(
             [
-                f"sub @v{state}Esc @raw' lookup to{state};",
                 f"sub @v{state} {quote}' lookup toClose;",
                 f"sub @v{state} backslash' lookup to{state}Esc;",
-                f"sub @v{state} @raw' lookup to{state};",
+                # Escaped characters skip the two delimiter checks above.
+                f"sub [@v{state} @v{state}Esc] @raw' lookup to{state};",
             ]
         )
     body.extend(
