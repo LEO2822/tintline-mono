@@ -186,6 +186,12 @@ def keywords(rules: Rules):
     rules.scan("Words", word_rules(rules, words))
     rules.scan("GoWords", word_rules(rules, go), "ss13")
     rules.stage("sub @vCall by @srcCall; sub period.Range by period;")
+    # Whole-word matches mark only the last letter. One reverse pass fills
+    # the rest, stopping at the same non-word boundary used for the match.
+    rules.scan(
+        "FillWord",
+        "\n".join(f"rsub @src{tag}' @v{tag} by @v{tag};" for tag in LEXICON),
+    )
     # A known language can recognize short statements without a punctuation hint.
     rules.stage(
         """
@@ -240,13 +246,14 @@ def word_rules(rules, words, fold=False):
         for i, c in enumerate(word):
             end = ".Call" if i == len(word) - 1 else ""
             seq.append(f"[{c}{end} {c.lower()}{end}]" if fold else rules.cmap[c] + end)
-        paint = " ".join(f"{g}' lookup to{words[word]}" for g in seq)
+        match = " ".join(f"{g}'" for g in seq)
         # After another plain word, defer common verbs to the evidence pass.
         # A statement can still start with "return name" or "from x import y".
         if word in LEADING:
-            tentative = " ".join(f"{g}' lookup toMaybe" for g in seq)
-            body.append(f"sub [@word @vCall @vMaybe @vPossibleType] space {tentative};")
-        body.append(f"sub {paint};")
+            body.append(
+                f"sub [@word @vCall @vMaybe @vPossibleType] space {match} lookup toMaybe;"
+            )
+        body.append(f"sub {match} lookup to{words[word]};")
     return "\n".join(body)
 
 

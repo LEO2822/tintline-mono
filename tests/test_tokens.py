@@ -370,6 +370,22 @@ class TokenTest(ShapingTest):
                         )
                     )
 
+    def test_word_colors_stop_at_each_boundary(self):
+        for name in ("foo", "id1", "π", "café", "$arg", "π0"):
+            self.expect(
+                (P, f"{name} = "),
+                (K, "return"),
+                (P, " ("),
+                (T, "uint32_t"),
+                (P, ") "),
+                (V, "NULL"),
+                (P, f" + {name}"),
+                ss02=True,
+                ss11=True,
+            )
+        self.expect((K, "sElEcT"), (P, " id "), (K, "FrOm"), (P, " jobs"), ss03=True)
+        self.expect((P, "a = myreturn + xfalse + myuint32_t"))
+
     def test_properties_and_overlapping_words(self):
         self.expect(
             (P, "{ return: "), (N, "4"), (P, ", type: "), (S, '"new"'), (P, " }")
