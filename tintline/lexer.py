@@ -68,6 +68,18 @@ def strings_and_comments(rules: Rules):
         "quotesingle.Plain",
     }
     rules.group("ordinary", [g for g in rules.alphabet if g not in openers])
+    # Temporarily mark leading spaces so only the first non-space character
+    # can start a documentation line. Restore spaces before the main scan.
+    rules.option(
+        "ss08",
+        "Documentation comments",
+        """
+        ignore sub @raw [space asterisk]';
+        sub space' lookup toLine;
+        sub asterisk' lookup toBlock [space slash slash.Plain slash.Start];
+        sub space.Line by space;
+    """,
+    )
     rules.option(
         "ss04",
         "Continue block comment",

@@ -23,7 +23,7 @@ WEB_CUTS = {
         0x20AC,
     ),
 }
-VERSION = "0.100"
+VERSION = "0.200"
 COPYRIGHT = (
     "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)\n"
     "Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font)\n"
@@ -84,9 +84,19 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     rest = [name for name in order if name not in {".notdef", space}]
     # Resolve lazy component indices while they still refer to the old order.
     font["glyf"].ensureDecompiled()
-    reorderGlyphs(
-        font, [".notdef", space, *sorted(rest, key=lambda name: font["hmtx"][name][0])]
-    )
+    words = {
+        name
+        for cp, name in font.getBestCmap().items()
+        if chr(cp).isalnum() or chr(cp) in "_$"
+    }
+
+    def group(name):
+        # Contiguous word classes shrink the lookup tables. Grouping accents
+        # by base also lets compression reuse their outlines and deltas.
+        parts = font["glyf"][name].getComponentNames(font["glyf"])
+        return font["hmtx"][name][0], name in words, parts[0] if parts else ""
+
+    reorderGlyphs(font, [".notdef", space, *sorted(rest, key=group)])
     missing = font["glyf"][".notdef"]
     missing.coordinates.translate((50, 0))
     missing.recalcBounds(font["glyf"])

@@ -34,6 +34,7 @@ CASES = {
         "select class, let, count(*) from users limit 10;",
     ],
     "ss04": ["return */ let x = 1;"],
+    "ss02,ss08": [" * return 42;", " */ return 'value';", "count * price"],
     "calt=0,ss06": ["return 3; // string"],
     "calt=0,ss07": ['return 3; "comment"'],
     "calt=0": ["return parseInt('42');"],

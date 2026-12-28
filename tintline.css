@@ -125,6 +125,13 @@
     "ss02" 1;
 }
 
+.tintline[data-comments="doc"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss08" 1;
+}
+
 .tintline[data-comments="rust"] {
   font-feature-settings:
     "calt" 1,

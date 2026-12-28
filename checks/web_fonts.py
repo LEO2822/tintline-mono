@@ -18,6 +18,7 @@ CASES = {
     "c": ("total // 2", "2", Role.COMMENT),
     "sql": ("Select class, n--comment", "m", Role.COMMENT),
     "continue": ("inside */ return", "i", Role.COMMENT),
+    "doc": ("  * return */ x", "r", Role.COMMENT),
     "rust": ("'outer: return", "n", Role.KEYWORD),
 }
 MULTILINE = "/* head\nreturn\nend */\nconst s = `A\nreturn\nB`; return 42;"

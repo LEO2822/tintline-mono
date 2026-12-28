@@ -83,6 +83,18 @@ class ContextTest(ShapingTest):
             self.expect((C, body), (None, " x = "), (S, '"q"'), ss04=True)
         self.expect((C, "right through the end"), ss04=True)
 
+    def test_documentation_lines_are_explicit_and_end_at_the_slash(self):
+        doc = {"ss02": True, "ss08": True}
+        for spaces in ("", " ", " " * 128):
+            self.expect((C, spaces + '* return "ok"; // café'), **doc)
+            self.expect((C, spaces + "*/"), (Role.KEYWORD, " return"), **doc)
+            self.expect((C, spaces + "* a */"), (None, " x"), **doc)
+        for code in ["x * y", "    *ptr", "v = a  * b", "id */ z"]:
+            self.expect((None, code), **doc)
+        self.expect((None, "  * rate"), ss02=True)
+        self.expect((S, '"  * note"'), **doc)
+        self.expect((None, "x "), (C, "/* note */"), (None, " y"), **doc)
+
     def test_rust_lifetimes_and_character_literals(self):
         for line in ["impl<'a, 'b: 'a> X", "Box<dyn Fn() + 'a>", "break 'outer;"]:
             self.assertNotIn(S, self.shape.colors(line))
