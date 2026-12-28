@@ -1,11 +1,16 @@
 import base64
 import json
+import os
 import re
+import subprocess
+import sys
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from codeblock import regions, render, standalone
+from tintline.base import ROOT
 
 
 class Inspect(HTMLParser):
@@ -24,6 +29,30 @@ class Inspect(HTMLParser):
 
 
 class BlockTest(unittest.TestCase):
+    def test_export_stays_utf8_under_a_legacy_console_encoding(self):
+        cmd = [sys.executable, ROOT / "codeblock.py", "--language", "python"]
+        env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+        source = 'value = "café 日本"\n# Здравствуйте\n'
+        expected = (render(source, "python") + "\n").encode("utf-8")
+        pipe = subprocess.run(
+            cmd, env=env, input=source.encode(), capture_output=True, check=True
+        )
+        self.assertEqual(pipe.stdout, expected)
+        with TemporaryDirectory() as temp:
+            code = Path(temp) / "example.py"
+            target = code.with_suffix(".html")
+            code.write_bytes(source.encode())
+            export = subprocess.run(
+                [*cmd, code, "-o", target], env=env, capture_output=True, check=True
+            )
+            self.assertEqual(export.stdout, b"")
+            self.assertEqual(target.read_bytes(), expected)
+            blocked = subprocess.run(
+                [*cmd, code, "-o", code], env=env, capture_output=True, check=False
+            )
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertEqual(code.read_bytes(), source.encode())
+
     def test_shared_regions(self):
         fixtures = Path(__file__).with_name("regions.jsonl")
         for row in fixtures.read_text(encoding="utf-8").splitlines():

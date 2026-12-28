@@ -33,7 +33,7 @@ On the desktop, install the Regular and Bold TTF files or the Variable TTF. Sele
 To share a portable code example, run the following from the font folder. The resulting HTML includes one embedded font, the stylesheet and the license.
 
 ```sh
-uv run codeblock.py --standalone --language python --palette auto example.py > sample.html
+uv run codeblock.py --standalone --language python --palette auto example.py -o sample.html
 ```
 
 ## What ships

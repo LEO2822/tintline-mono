@@ -366,16 +366,28 @@ def main():
     parser.add_argument("--language", "-l", choices=PROFILES, required=True)
     parser.add_argument("--palette", choices=PALETTES, default="ink")
     parser.add_argument(
+        "--output", "-o", type=Path, help="Write UTF-8 HTML directly to this file."
+    )
+    parser.add_argument(
         "--standalone",
         action="store_true",
         help="Include the stylesheet, one embedded web font and its license.",
     )
     args = parser.parse_args()
-    source = (
-        args.source.read_text(encoding="utf-8") if args.source else sys.stdin.read()
-    )
+    if args.source:
+        if args.output and args.output.exists() and args.output.samefile(args.source):
+            parser.error("Choose an output file different from the source.")
+        source = args.source.read_text(encoding="utf-8")
+    else:
+        sys.stdin.reconfigure(encoding="utf-8")
+        source = sys.stdin.read()
     export = standalone if args.standalone else render
-    print(export(source, args.language, args.palette))
+    html = export(source, args.language, args.palette)
+    if args.output:
+        args.output.write_text(html + "\n", encoding="utf-8", newline="\n")
+    else:
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        print(html)
 
 
 if __name__ == "__main__":
