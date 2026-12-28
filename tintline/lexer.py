@@ -11,8 +11,12 @@ def strings_and_comments(rules: Rules):
     rules.variants("Open", Role.COMMENT, "/*")
     rules.variants("Stop", Role.COMMENT, "/")
     rules.variants("Close", Role.STRING, "\"'`")
+    # Most adjacent glyphs in source code cannot open a string or comment.
+    openers = set(rules.names("/#-\"'`"))
+    rules.group("ordinary", [g for g in rules.alphabet if g not in openers])
     body = [
         "sub @vLine @raw' lookup toLine;",
+        "ignore sub [@raw @vClose @vStop] @ordinary';",
         "sub @vOpen @raw' lookup toBlock;",
         "sub asterisk.Block slash' lookup toStop;",
         "sub @vBlock @raw' lookup toBlock;",
