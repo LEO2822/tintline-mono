@@ -89,6 +89,7 @@ class FamilyTest(unittest.TestCase):
                 for name, layers in f["COLR"].ColorLayers.items():
                     self.assertEqual(len(layers), 1)
                     layer = layers[0]
+                    self.assertNotIn(layer.name, f["COLR"].ColorLayers)
                     glyph = f["glyf"][name]
                     self.assertTrue(glyph.isComposite())
                     self.assertEqual(glyph.getComponentNames(f["glyf"]), [layer.name])

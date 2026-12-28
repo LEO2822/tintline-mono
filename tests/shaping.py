@@ -18,6 +18,14 @@ class Shape:
         font.flavor = None
         font.save(data)
         self.font = hb.Font(hb.Face(data.getvalue()))
+        self.outlines = {
+            font.getGlyphID(name): font.getGlyphID(layers[0].name)
+            for name, layers in font["COLR"].ColorLayers.items()
+        }
+        for name in font.getGlyphOrder():
+            if not font["glyf"][name].numberOfContours:
+                self.outlines[font.getGlyphID(name)] = None
+
         self.layers = {
             font.getGlyphID(name): (font.getGlyphID(layers[0].name), layers[0].colorID)
             for name, layers in font["COLR"].ColorLayers.items()

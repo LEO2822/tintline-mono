@@ -68,8 +68,11 @@ class Rules:
         glyf = self.font["glyf"]
         source, target = f"src{tag}", f"v{tag}"
         copies = []
-        for base in bases:
-            name = f"{base}.{tag}"
+        for previous in bases:
+            name = f"{previous}.{tag}"
+            # A delimiter may already be a neutral variant from a language option.
+            # COLR v0 layers should reference the original outline directly.
+            base = self.bases.get(previous, previous)
             self.bases[name] = base
             pen = TTGlyphPen(glyf)
             if glyf[base].numberOfContours:
