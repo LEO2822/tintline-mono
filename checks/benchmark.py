@@ -93,6 +93,11 @@ def main():
         help="Optional comparison TTF. Keep its WOFF2 alongside it to report both sizes.",
     )
     parser.add_argument("--font", type=Path, default=FONT)
+    parser.add_argument(
+        "--variable",
+        action="store_true",
+        help="Include the shipped variable font at its default weight.",
+    )
     parser.add_argument("--samples", type=int, default=25)
     args = parser.parse_args()
     if args.samples < 5:
@@ -107,6 +112,10 @@ def main():
         "plain": run(args.font, args.samples, calt=False),
         "tintline": run(args.font, args.samples),
     }
+    if args.variable:
+        results["variable"] = run(
+            FONT.with_name("TintlineMono-Variable.ttf"), args.samples
+        )
     if args.reference:
         results["reference"] = run(args.reference, args.samples)
     print(json.dumps(results, indent=2))

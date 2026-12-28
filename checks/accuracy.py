@@ -48,6 +48,7 @@ def code_samples(extended):
             yield file.name, "python", file.read_text()
         for file, lang in [
             ("build.py", "python"),
+            ("codeblock.py", "python"),
             ("release.py", "python"),
             ("playground.js", "javascript"),
             ("package.json", "json"),
