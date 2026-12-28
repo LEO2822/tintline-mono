@@ -130,6 +130,7 @@ def release(root=ROOT):
         for args in [
             ["bun", "run", "build"],
             ["bun", "run", "test"],
+            ["bun", "checks/edits.js"],
             ["bun", "run", "test:web"],
             ["bun", "pm", "pack", "--ignore-scripts", "--destination", "dist"],
             [sys.executable, "-m", "checks.distribution"],
