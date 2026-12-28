@@ -49,7 +49,7 @@ def check(browser, width, url):
           await document.fonts.ready
           return [...document.fonts]
             .filter(face => face.status === 'loaded')
-            .map(face => face.family.includes('Variable') ? 'Variable' :
+            .map(face => face.family.includes('Mono VF') ? 'Variable' :
               face.weight === '700' ? 'Bold' : 'Regular')
         }""")
         assert set(loaded) == set(names), loaded
@@ -123,7 +123,7 @@ def check(browser, width, url):
     page.locator("#weight").select_option("200")
     expect_weights("Regular", "Bold", "Variable")
     assert code.evaluate("el=>getComputedStyle(el).fontWeight") == "200"
-    assert code.evaluate("el=>getComputedStyle(el).fontFamily.includes('Variable')")
+    assert code.evaluate("el=>getComputedStyle(el).fontFamily.includes('Mono VF')")
     check_spacing()
     page.locator("#size").press("End")
     assert code.evaluate("el=>getComputedStyle(el).fontSize") == "32px"

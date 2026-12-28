@@ -5,13 +5,14 @@ from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.reorderGlyphs import reorderGlyphs
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "source" / "GeistMono.ttf"
 DIGEST = "87c2aff9723544a9adaea19d92e42a33705c9723624801b6e0224c2206a6af0d"
 FAMILY = "Tintline Mono"
-VARIABLE_FAMILY = f"{FAMILY} Variable"
+VARIABLE_FAMILY = f"{FAMILY} VF"
 STYLES = {400: "Regular", 700: "Bold"}
 WEB_CUTS = {
     "ASCII": range(32, 127),
@@ -49,7 +50,6 @@ def _rename(font: TTFont, weight: int, family: str = FAMILY) -> None:
         14: "https://openfontlicense.org",
     }.items():
         names.setName(value, key, 3, 1, 0x409)
-        names.setName(value, key, 1, 0, 0)
     font["head"].fontRevision = float(VERSION)
     font["head"].macStyle = int(weight == 700)
     os2 = font["OS/2"]
@@ -77,6 +77,16 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
     cut = subset.Subsetter(options)
     cut.populate(unicodes=WEB_CUTS[coverage] if coverage else font.getBestCmap())
     cut.subset(font)
+    # Windows 10 color fonts require a blank GID 1. Group the zero-width
+    # marks before the fixed-width run to compress the horizontal metrics.
+    order = font.getGlyphOrder()
+    space = font.getBestCmap()[32]
+    rest = [name for name in order if name not in {".notdef", space}]
+    # Resolve lazy component indices while they still refer to the old order.
+    font["glyf"].ensureDecompiled()
+    reorderGlyphs(
+        font, [".notdef", space, *sorted(rest, key=lambda name: font["hmtx"][name][0])]
+    )
     missing = font["glyf"][".notdef"]
     missing.coordinates.translate((50, 0))
     missing.recalcBounds(font["glyf"])

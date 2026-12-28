@@ -244,7 +244,7 @@ function showSet(key) {
 }
 for (const button of sets) button.addEventListener("click", () => showSet(button.dataset.set));
 proofWeight.addEventListener("input", () => {
-  proof.style.setProperty("--proof-font", '"Tintline Mono Variable", monospace');
+  proof.style.setProperty("--proof-font", '"Tintline Mono VF", monospace');
   proof.style.setProperty("--proof-weight", proofWeight.value);
   document.getElementById("weight-value").value = proofWeight.value;
 });

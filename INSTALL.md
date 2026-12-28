@@ -98,7 +98,7 @@ Use `data-tintline="string"` for uninterrupted string color. These hints work on
 ## On the desktop
 
 1. Install the Regular and Bold TTF files, or install the Variable TTF for continuous weight control.
-2. Select **Tintline Mono** or **Tintline Mono Variable** in your app.
+2. Select **Tintline Mono** or **Tintline Mono VF** in your app.
 3. Enable contextual alternates (`calt`) if your app offers that setting.
 
 Apps need OpenType color layers and contextual alternates to show the colors. Other apps can display the same outlines in one color. Editors often apply their own syntax colors or split the text. Test a plain text field first.

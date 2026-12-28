@@ -24,8 +24,7 @@ SUPPORTS = {100: (-1, -1, 0), 700: (0, 0.6, 1), 900: (0.6, 1, 1)}
 
 def labels(font):
     prefix = VARIABLE_FAMILY.replace(" ", "")
-    for platform, encoding, language in [(3, 1, 0x409), (1, 0, 0)]:
-        font["name"].setName(prefix, 25, platform, encoding, language)
+    font["name"].setName(prefix, 25, 3, 1, 0x409)
     instances = [
         {
             "location": {"wght": weight},

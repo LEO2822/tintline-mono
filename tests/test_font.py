@@ -54,6 +54,8 @@ class FamilyTest(unittest.TestCase):
                 for i in font["fvar"].instances
             }
             self.assertEqual(labels, NAMES)
+            for label in labels.values():
+                self.assertLessEqual(len(f"{VARIABLE_FAMILY} {label}"), 31)
             shape = Shape(font)
             sample = "const bold = weight(900); // display"
             colors = shape.colors(sample)
@@ -139,18 +141,44 @@ class FamilyTest(unittest.TestCase):
                         all(p.x_advance == 600 for p in buf.glyph_positions)
                     )
 
+    def test_color_font_compatibility(self):
+        for path in self.root.iterdir():
+            with self.subTest(font=path.name), TTFont(path) as font:
+                order = font.getGlyphOrder()
+                self.assertEqual(order[1], font.getBestCmap()[32])
+                self.assertEqual(font["glyf"][order[1]].numberOfContours, 0)
+                self.assertFalse(any(n.platformID == 1 for n in font["name"].names))
+                zero = sum(advance == 0 for advance, _ in font["hmtx"].metrics.values())
+                self.assertLessEqual(font["hhea"].numberOfHMetrics, 3 + zero)
+
     def test_color_glyphs_share_outlines_and_have_a_fallback(self):
-        for path in self.root.glob("*.ttf"):
+        for path in self.root.iterdir():
             with self.subTest(font=path.stem), TTFont(path) as f:
                 self.assertNotIn("Wasm", f)
                 self.assertEqual(f["COLR"].version, 0)
+                outlines = f["glyf"]
                 for name, layers in f["COLR"].ColorLayers.items():
                     self.assertEqual(len(layers), 1)
                     layer = layers[0]
                     self.assertNotIn(layer.name, f["COLR"].ColorLayers)
-                    glyph = f["glyf"][name]
+                    glyph = outlines[name]
                     self.assertTrue(glyph.isComposite())
-                    self.assertEqual(glyph.getComponentNames(f["glyf"]), [layer.name])
+                    for component in glyph.getComponentNames(outlines):
+                        self.assertFalse(outlines[component].isComposite())
+                    base = outlines[layer.name]
+                    if base.isComposite():
+                        self.assertEqual(
+                            [c.getComponentInfo() for c in glyph.components],
+                            [c.getComponentInfo() for c in base.components],
+                        )
+                        if "gvar" in f:
+                            deltas = f["gvar"].variations
+                            self.assertEqual(deltas[name], deltas[layer.name])
+                    else:
+                        self.assertEqual(
+                            [c.getComponentInfo() for c in glyph.components],
+                            [(layer.name, (1, 0, 0, 1, 0, 0))],
+                        )
                     self.assertEqual(f["hmtx"][name], f["hmtx"][layer.name])
                     if layer.colorID != FOREGROUND:
                         self.assertLess(layer.colorID, f["CPAL"].numPaletteEntries)
@@ -163,7 +191,7 @@ class FamilyTest(unittest.TestCase):
             elif "Latin" in path.name:
                 budget = 28_000
             elif "Variable" in path.name:
-                budget = 350_000 if path.suffix == ".ttf" else 85_000
+                budget = 390_000 if path.suffix == ".ttf" else 85_000
             self.assertLess(path.stat().st_size, budget, path.name)
 
     def test_palette_contrast(self):

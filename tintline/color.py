@@ -78,11 +78,20 @@ class Rules:
             self.bases[name] = base
             pen = TTGlyphPen(glyf)
             if glyf[base].numberOfContours:
-                pen.addComponent(base, (1, 0, 0, 1, 0, 0))
                 # Route plain and colored text through the same rasterizer. The
                 # foreground sentinel follows the app's text color, even on selection.
                 self.layers[name] = [(base, FOREGROUND if role is None else int(role))]
-            glyf[name] = pen.glyph()
+            if glyf[base].isComposite():
+                # Reuse the parts rather than nesting accented forms. A monochrome
+                # renderer still needs the original component offsets at every weight.
+                glyf[name] = glyf[base]
+                if "gvar" in self.font:
+                    variations = self.font["gvar"].variations
+                    variations[name] = variations[base]
+            else:
+                if glyf[base].numberOfContours:
+                    pen.addComponent(base, (1, 0, 0, 1, 0, 0))
+                glyf[name] = pen.glyph()
             self.font["hmtx"][name] = self.font["hmtx"][base]
             copies.append(name)
         self.group(source, bases)
@@ -128,6 +137,7 @@ class Rules:
 
     def compile(self):
         font = self.font
+        font.getReverseGlyphMap(rebuild=True)
         source = [
             "languagesystem DFLT dflt; languagesystem latn dflt; languagesystem cyrl dflt;",
             *self.definitions,
@@ -147,3 +157,5 @@ class Rules:
             paletteEntryLabels=[role.name.title() for role in Role],
             nameTable=font["name"],
         )
+        names = font["name"]
+        names.names = [record for record in names.names if record.platformID != 1]

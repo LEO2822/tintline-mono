@@ -15,7 +15,7 @@
 }
 
 @font-face {
-  font-family: "Tintline Mono Variable";
+  font-family: "Tintline Mono VF";
   src: url("./fonts/TintlineMono-Variable.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
@@ -23,17 +23,17 @@
 }
 
 @font-palette-values --tintline-clay {
-  font-family: "Tintline Mono", "Tintline Mono Variable";
+  font-family: "Tintline Mono", "Tintline Mono VF";
   base-palette: 3;
 }
 
 @font-palette-values --tintline-lagoon {
-  font-family: "Tintline Mono", "Tintline Mono Variable";
+  font-family: "Tintline Mono", "Tintline Mono VF";
   base-palette: 4;
 }
 
 @font-palette-values --tintline-signal {
-  font-family: "Tintline Mono", "Tintline Mono Variable";
+  font-family: "Tintline Mono", "Tintline Mono VF";
   base-palette: 5;
 }
 
@@ -47,7 +47,7 @@
 }
 
 .tintline[data-variable] {
-  font-family: "Tintline Mono Variable", ui-monospace, monospace;
+  font-family: "Tintline Mono VF", ui-monospace, monospace;
 }
 
 .tintline[data-palette="paper"] {
