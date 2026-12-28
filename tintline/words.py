@@ -96,6 +96,8 @@ def boundaries(rules: Rules):
     )
     body = [
         """
+        sub asterisk.Plain' by asterisk;
+        sub [space.Indent space.Even space.Plain]' by space;
         sub [period period.Range] period' lookup toRange;
         sub [@word @vHint] hyphen' lookup toJoin [@letters @vHint];
         sub colon' lookup toEndColon colon' lookup toEndColon;
@@ -180,10 +182,18 @@ def keywords(rules: Rules):
     rules.scan("GoWords", word_rules(rules, go), "ss13")
     rules.stage("sub @vCall by @srcCall; sub period.Range by period;")
     # A known language can recognize short statements without a punctuation hint.
-    for tag in ("ss01", *DICTIONARIES):
-        rules.stage("sub @vHint by @srcHint;", tag)
-        rules.stage("sub @vMaybe by @confirmed;", tag)
-        rules.stage("sub @vPossibleType by @vType;", tag)
+    rules.stage(
+        """
+        lookup Confirm {
+            sub @vHint by @srcHint;
+            sub @vMaybe by @confirmed;
+            sub @vPossibleType by @vType;
+        } Confirm;
+        """,
+        "ss01",
+    )
+    for tag in DICTIONARIES:
+        rules.stage("lookup Confirm;", tag)
     # The C family commonly uses SQL names like LIMIT and KEY as constants.
     caps = rules.names(sorted(set(SQL) & set(ascii_uppercase)))
     rules.group("sqlCaps", [f"{name}.Key" for name in caps])

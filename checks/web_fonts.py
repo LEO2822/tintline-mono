@@ -86,6 +86,9 @@ def fixture(dest: Path):
                 f'<pre class="tintline" id="doc-{language}" data-comments="doc" data-language="{language}" '
                 f'data-palette="paper"> * doc */ {keyword} {identifier};</pre>'
             )
+    html.append(
+        '<pre id="continued" class="tintline" data-palette="paper">   * Look here */ return 42;</pre>'
+    )
     path.write_text("".join(html))
     return path.as_uri()
 
@@ -186,6 +189,12 @@ def check(browser, url):
                 image.crop((0, 0, split + names.width, 48)),
             )
             assert all(high <= 1 for _, high in difference.getextrema()), language
+    doc = Image.open(BytesIO(page.locator("#continued").screenshot())).convert("RGB")
+    end = round(len("   * Look here */ ") * 19.2)
+    assert contains(doc.crop((0, 0, end, 48)), PALETTES[1][2].split()[Role.COMMENT])
+    tail = doc.crop((end, 0, doc.width, 48))
+    assert not contains(tail, PALETTES[1][2].split()[Role.COMMENT])
+    assert contains(tail, PALETTES[1][2].split()[Role.KEYWORD])
     area = page.locator("textarea")
     assert area.input_value() == SAMPLE
     area.fill("return 42;")

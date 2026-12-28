@@ -95,6 +95,55 @@ class ContextTest(ShapingTest):
         self.expect((S, '"  * note"'), **doc)
         self.expect((None, "x "), (C, "/* note */"), (None, " y"), **doc)
 
+    def test_automatic_documentation_needs_indent_and_a_cue(self):
+        for run in [
+            " * a note",
+            "   * @param size",
+            " * 1. First item",
+            " *  Example",
+            "     * <code>text</code>",
+        ]:
+            self.expect((C, run))
+            self.expect((C, run + " */"), (None, " x"), ss02=True)
+            for profile in ("ss01", "ss03"):
+                self.assertNotIn(C, self.shape.colors(run, **{profile: True}), run)
+        for indent in (0, 1, 2, 65):
+            self.expect((C, " " * indent + "*/"), (None, " x"))
+        for indent in (2, 4, 128):
+            self.assertNotIn(C, self.shape.colors(" " * indent + "* scale as f64;"))
+        self.expect((S, '" * a note */"'), (None, " x"))
+        self.expect((None, "a * a note"))
+        self.expect((None, " * rate"))
+        self.expect((None, " * (price + tax)"))
+        self.expect((None, " * rate + tax"))
+        self.expect((None, " *ptr = item"))
+        self.assertNotIn(C, self.shape.colors("*/5 * * * *"))
+
+    def test_wildcards_and_padding_do_not_start_documentation(self):
+        for word in ("FROM", "into", "FrOm", "InTO"):
+            for width in (1, 2, 3, 21, 512):
+                text = "       *" + " " * width + word + " users"
+                for features in ({}, {"ss03": True}):
+                    self.assertNotIn(C, self.shape.colors(text, **features), text)
+        for text in (
+            "* quantity AS total,",
+            "* weight for w in ws",
+            "* scale as f64;",
+            "* value if enabled",
+            "* code in rows",
+            "*  42",
+            "*      (rate + tax)",
+            "*  $total",
+        ):
+            for indent in (1, 2, 4, 7):
+                self.assertNotIn(C, self.shape.colors(" " * indent + text), text)
+        self.assertNotIn(C, self.shape.colors("  * @taxrate"))
+        self.assertNotIn(C, self.shape.colors(" * @taxrate", ss03=True))
+        self.expect((C, "#  from here"))
+        self.expect((C, "--  into the next row"))
+        self.expect((S, '"*  INTO x"'))
+        self.expect((C, "/*  FROM users */"), (None, " x"))
+
     def test_rust_lifetimes_and_character_literals(self):
         for line in ["impl<'a, 'b: 'a> X", "Box<dyn Fn() + 'a>", "break 'outer;"]:
             self.assertNotIn(S, self.shape.colors(line))

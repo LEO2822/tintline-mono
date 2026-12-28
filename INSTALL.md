@@ -102,7 +102,9 @@ For the last setting, mark each continuation line separately in preformatted tex
 <span class="tintline" data-comments="continue">*/ return 42;</span></pre>
 ```
 
-The documentation setting works inside the font. You can combine `data-comments="doc"` with `data-language="javascript"`, `typescript`, `c`, `cpp`, `go` or `rust`. It can mistake a line like `* rate` for a comment. Use it only for code with starred comments.
+The font can recognize a closing `*/` and lines like ` * Read this` or `   * @param size`. It looks for an odd number of leading spaces, a star and another clue such as two words. This works best with two or four spaces per indent. A tab can reset the count. A bullet or a line like ` * @taxrate` can still look like a comment. The Python and SQL settings disable the guess for spaced stars.
+
+Choose `data-comments="doc"` for short lines, even indentation or no leading spaces. You can combine it with `data-language="javascript"`, `typescript`, `c`, `cpp`, `go` or `rust`. This setting can mistake a line like `* rate` for a comment. Use it only for code with starred comments.
 
 ### Select language keywords
 

@@ -69,8 +69,9 @@ def share_layers(font: TTFont) -> None:
 
 
 class Rules:
-    def __init__(self, font: TTFont):
+    def __init__(self, font: TTFont, *, labels=True):
         self.font = font
+        self.labels = labels
         self.cmap = {chr(cp): name for cp, name in font.getBestCmap().items()}
         mapped = set(self.cmap.values())
         self.alphabet = [
@@ -134,9 +135,8 @@ class Rules:
         return copies
 
     def option(self, tag, label, body):
-        self.definitions.append(
-            f'feature {tag} {{ featureNames {{ name "{label}"; }}; {body} }} {tag};'
-        )
+        names = f'featureNames {{ name "{label}"; }};' if self.labels else ""
+        self.definitions.append(f"feature {tag} {{ {names} {body} }} {tag};")
 
     def stage(self, body: str, feature: str = "calt"):
         self.passes.append((feature, body))
@@ -185,8 +185,10 @@ class Rules:
         font["CPAL"] = buildCPAL(
             [[rgba(c) for c in row.split()] for _, _, row in PALETTES],
             paletteTypes=[kind for _, kind, _ in PALETTES],
-            paletteLabels=[name for name, _, _ in PALETTES],
-            paletteEntryLabels=[role.name.title() for role in Role],
+            paletteLabels=[name for name, _, _ in PALETTES] if self.labels else None,
+            paletteEntryLabels=[role.name.title() for role in Role]
+            if self.labels
+            else None,
             nameTable=font["name"],
         )
         names = font["name"]

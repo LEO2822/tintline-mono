@@ -16,6 +16,11 @@ CASES = {
         '"Путь" + "данные"',
         "/* déjà vu */ return True",
         'print("hello")',
+        " * Read the next row",
+        "   * @param text",
+        " */ return 42;",
+        " *      FrOm users",
+        " * price + adjustment",
     ],
     "ss01": [
         "return n // size # Python",
@@ -27,12 +32,14 @@ CASES = {
     ],
     "ss02": ["foo // 5", "x-- // --", "int x = 0; /* return */", "SELECT(KEY);"],
     "ss02,ss05": [
+        "    * scale as f64;",
         "break 'outer; return 1;",
         "'outer: for n in 1..4 {",
         "let c = 'a';",
         "0..match x {",
     ],
     "ss03": [
+        "   * quantity AS total,",
         "id--comment",
         "WHERE s LIKE '%\\' AND k = 'b'",
         "Select id FrOm users where active = True;",

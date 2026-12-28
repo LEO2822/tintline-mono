@@ -175,6 +175,9 @@ class FamilyTest(unittest.TestCase):
                 )
                 shape = Shape(font)
                 for sample, settings in (
+                    ("   * more details */ return 1;", {}),
+                    (" *   FROM things", {}),
+                    ("    * scale as f64;", {"ss02": True, "ss05": True}),
                     ("def f() -> None: ...", {"ss01": True}),
                     ("[...new Set(a)]", {"ss02": True, "ss09": True}),
                     ("yield start, end, kind", {"ss01": True}),

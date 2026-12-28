@@ -20,7 +20,9 @@ def build(output: Path) -> None:
         else:
             weight = 700 if style == "Bold" else 400
             font = make_base(weight, cut)
-        highlight(font)
+        # The tiny web cut uses CSS to pick features and palettes. It can
+        # skip the optional menu labels while keeping the same settings.
+        highlight(font, labels=cut != "ASCII")
         if cut == "ASCII":
             # Printable ASCII has no combining marks or positioning lookups.
             del font["GDEF"], font["GPOS"]

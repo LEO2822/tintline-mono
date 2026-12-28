@@ -6,12 +6,12 @@ Tintline Mono colors code as you type. It works in a plain text box or a code bl
 
 This is a public preview, version 0.2.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
-The full Regular web font is 51.9 KB. The variable web font is 83.7 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
+The full Regular web font is 51.7 KB. The variable web font is 84.6 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
 
 | What you need | What to load |
 | --- | --- |
 | Everyday code | One font and `tintline.css` |
-| Starred documentation comments | Add `data-comments="doc"`. The font handles these lines by itself. |
+| Starred documentation comments | The font recognizes common lines like ` * Read this`. Add `data-comments="doc"` for short lines or other indentation. |
 | Published multiline code | [Generate HTML once](INSTALL.md#keep-multiline-examples-in-color) in JavaScript or Python. No browser script. |
 | Editable multiline code | [Add the local editor helper](INSTALL.md#edit-across-lines) for desktop text boxes. |
 | Touch screens | Edit normally, then choose [Preview](INSTALL.md#preview-on-touch-screens) to read multiline colors. |

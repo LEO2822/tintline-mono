@@ -7,13 +7,14 @@ from tintline.words import evidence, keywords
 def comment_options(rules: Rules):
     # These neutral aliases only change which delimiters can start a comment.
     # They remain normal input to the string states, including escaped quotes.
-    rules.alphabet.extend(rules.variants("Plain", None, "/#-'\\"))
+    rules.alphabet.extend(rules.variants("Plain", None, " */#-'\\"))
     rules.alphabet.extend(rules.variants("Start", None, "/#-"))
     rules.group("raw", rules.alphabet)
     rules.option(
         "ss01",
         "Python syntax",
         """
+        sub space asterisk' space by asterisk.Plain;
         sub slash by slash.Plain;
         sub numbersign by numbersign.Start;
         sub hyphen' hyphen by hyphen.Plain;
@@ -35,6 +36,7 @@ def comment_options(rules: Rules):
         "SQL comments and keywords",
         """
         sub numbersign by numbersign.Plain;
+        sub space asterisk' space by asterisk.Plain;
         sub backslash by backslash.Plain;
         sub slash' slash by slash.Plain;
         sub hyphen' hyphen by hyphen.Start;
@@ -48,6 +50,43 @@ def comment_options(rules: Rules):
         sub quotesingle' @word by quotesingle.Plain;
     """,
     )
+
+
+def documentation_lines(rules: Rules):
+    # Protect wildcards, casts and expression continuations from the star
+    # rule. Propagate the mask backwards through SQL alignment padding.
+    rules.stage(
+        """
+        rsub [asterisk space] space' [f F] [r R] [o O] [m M] by space.Plain;
+        rsub [asterisk space] space' [i I] [n N] [t T] [o O] by space.Plain;
+        rsub @word space' [a A] [s S] space by space.Plain;
+        rsub @word space' f o r space by space.Plain;
+        rsub @word space' i f space by space.Plain;
+        rsub @word space' i n space by space.Plain;
+        rsub space space' [@digits dollar hyphen plus parenleft] by space.Plain;
+        rsub [asterisk space] space' space.Plain by space.Plain;
+        """
+    )
+    rules.group(
+        "nonspace", [g for g in rules.alphabet if g not in ("space", "space.Plain")]
+    )
+    rules.variants("Indent", None, " ")
+    rules.variants("Even", None, " ")
+    # In a block indented by two or four spaces the star normally sits one
+    # column to the right of the opening slash. Require another cue as well.
+    start = "sub space.Indent asterisk' lookup toBlock space"
+    return [
+        "sub space.Indent space' lookup toEven;",
+        f"{start} @digits period space;",
+        "sub space' lookup toIndent;",
+        "ignore sub asterisk' slash @nonspace;",
+        "sub asterisk' lookup toBlock slash;",
+        f"{start} [at less] @word;",
+        f"{start} space [@word space less at];",
+        # Match two words with bounded lookahead. A single operand after
+        # a multiplication sign is too ambiguous without explicit ss08.
+        *(f"{start} {'@word ' * n}space @word;" for n in range(1, 15)),
+    ]
 
 
 def strings_and_comments(rules: Rules):
@@ -88,6 +127,7 @@ def strings_and_comments(rules: Rules):
         sub @raw' lookup toBlock;
     """,
     )
+    documentation = documentation_lines(rules)
     body = [
         "ignore sub [@raw @vClose @vStop] @ordinary';",
         "sub @vLine @raw' lookup toLine;",
@@ -110,8 +150,9 @@ def strings_and_comments(rules: Rules):
         )
     body.extend(
         [
-            # At the start of a run there is no preceding glyph for the fast
-            # path. A non-opener can still bypass all the delimiter rules.
+            # The fast path and the quote and comment states above have
+            # consumed all spaces and stars except at the start of a run.
+            *documentation,
             "ignore sub @ordinary';",
             "sub @vStart' lookup toLine;",
             "ignore sub colon slash' slash;",
@@ -190,8 +231,8 @@ def calls(rules: Rules):
     )
 
 
-def highlight(font):
-    rules = Rules(font)
+def highlight(font, *, labels=True):
+    rules = Rules(font, labels=labels)
     comment_options(rules)
     strings_and_comments(rules)
     keywords(rules)
