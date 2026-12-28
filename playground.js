@@ -9,6 +9,7 @@ const notice = document.getElementById("notice");
 const reset = document.getElementById("reset-code");
 const snippet = document.getElementById("snippet");
 const buttons = document.querySelectorAll("[data-example]");
+const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
 
 const examples = {
   js: code.defaultValue,
@@ -141,9 +142,11 @@ function choose(key) {
 }
 
 function theme() {
-  panel.dataset.theme = palette.value;
+  const system = darkMode.matches ? "ink" : "paper";
+  const active = palette.value === "auto" ? system : palette.value;
+  panel.dataset.theme = active;
   code.dataset.palette = palette.value;
-  for (const [i, color] of swatches[palette.value].entries()) {
+  for (const [i, color] of swatches[active].entries()) {
     panel.style.setProperty(`--swatch-${i + 1}`, color);
   }
   updateSnippet();
@@ -195,6 +198,7 @@ code.addEventListener("input", edited);
 code.addEventListener("scroll", scheduleGutter);
 window.addEventListener("resize", scheduleGutter);
 palette.addEventListener("change", theme);
+darkMode.addEventListener("change", theme);
 size.addEventListener("input", typography);
 highlight.addEventListener("change", typography);
 weight.addEventListener("change", typography);

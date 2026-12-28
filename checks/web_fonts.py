@@ -60,6 +60,7 @@ def fixture(dest: Path):
             "<style>.multi pre{height:auto}.multi code{font-size:inherit}</style><div class=multi>",
             render(MULTILINE, "javascript", "paper"),
             "</div>",
+            f'<pre class="tintline" data-palette="auto">{SAMPLE}</pre>',
         ]
     )
     path = dest / "check.html"
@@ -128,6 +129,12 @@ def check(browser, url):
     assert contains(rendered, PALETTES[2][2].split()[Role.KEYWORD])
     # Keep the system's colored focus ring outside the text-color check.
     area.blur()
+    automatic = page.locator('[data-palette="auto"]')
+    for scheme, palette in [("light", 1), ("dark", 2)]:
+        page.emulate_media(color_scheme=scheme)
+        rendered = Image.open(BytesIO(automatic.screenshot())).convert("RGB")
+        for ink in PALETTES[palette][2].split():
+            assert contains(rendered, ink), (scheme, ink)
     for mode in [{"media": "print"}, {"media": "screen", "forced_colors": "active"}]:
         page.emulate_media(**mode)
         picture = Image.open(BytesIO(page.screenshot())).convert("RGB")

@@ -40,6 +40,8 @@ Add `data-variable` to use the variable font. Set any CSS weight from 100 to 900
 
 ### Choose colors
 
+Set `data-palette="auto"` to follow the device theme. The stylesheet switches between Paper and Ink without a script.
+
 The default palette is Duplex. It targets pure white or pure black. Set `data-palette` to `paper`, `ink`, `clay`, `lagoon` or `signal` for a matching background. Use `data-highlight="off"` for plain text or code that already has colors. Print and forced-color modes use plain text.
 
 Palette slots 0 through 6 control keywords, strings, comments, numbers, calls, types and literal values, in that order. For a custom theme, use CSS.

@@ -16,7 +16,7 @@ PROFILES = {
     "go": "c",
     "json": "c",
 }
-PALETTES = ("duplex", "ink", "paper", "clay", "lagoon", "signal")
+PALETTES = ("auto", "duplex", "ink", "paper", "clay", "lagoon", "signal")
 
 
 def _end_string(text, start, quote, language):

@@ -129,6 +129,13 @@ def check(browser, width, url):
         "el=>document.activeElement===el && !el.selectionStart && el.selectionEnd===el.value.length"
     )
     page.evaluate("window.denyCopy = false")
+    page.locator("#palette").select_option("auto")
+    assert 'data-palette="auto"' in snippet.text_content()
+    for scheme, theme in [("dark", "ink"), ("light", "paper")]:
+        page.emulate_media(color_scheme=scheme)
+        page.wait_for_function(
+            f'document.querySelector("#playground").dataset.theme === "{theme}"'
+        )
     page.locator("#palette").select_option("lagoon")
     assert code.get_attribute("data-palette") == "lagoon"
     page.locator("#weight").select_option("700")

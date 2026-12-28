@@ -50,7 +50,8 @@
   font-family: "Tintline Mono VF", ui-monospace, monospace;
 }
 
-.tintline[data-palette="paper"] {
+.tintline[data-palette="paper"],
+.tintline[data-palette="auto"] {
   font-palette: light;
   background-color: #fff;
   color: #24232a;
@@ -60,6 +61,14 @@
   font-palette: dark;
   background-color: #17191d;
   color: #eeedf1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tintline[data-palette="auto"] {
+    font-palette: dark;
+    background-color: #17191d;
+    color: #eeedf1;
+  }
 }
 
 .tintline[data-palette="clay"] {
