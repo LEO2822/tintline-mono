@@ -6,6 +6,7 @@
       "!tintline-editor.js",
       "*.css",
       "*.html",
+      "checks/*.js",
       "web/*.js",
       "web/*.d.ts",
       "tests/*.js",
