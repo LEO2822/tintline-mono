@@ -3,14 +3,14 @@
   "samples": 41,
   "language": "javascript",
   "measurements": [
-    {"lines": 1000, "position": "start", "characters": 14957, "max_rescanned": 2049, "complete": {"median_ms": 0.398, "p95_ms": 0.682}, "incremental": {"median_ms": 0.072, "p95_ms": 0.092}},
-    {"lines": 1000, "position": "middle", "characters": 14957, "max_rescanned": 2049, "complete": {"median_ms": 0.33, "p95_ms": 0.362}, "incremental": {"median_ms": 0.125, "p95_ms": 0.156}},
-    {"lines": 1000, "position": "end", "characters": 14957, "max_rescanned": 620, "complete": {"median_ms": 0.323, "p95_ms": 0.369}, "incremental": {"median_ms": 0.043, "p95_ms": 0.055}},
-    {"lines": 10000, "position": "start", "characters": 149957, "max_rescanned": 2049, "complete": {"median_ms": 3.353, "p95_ms": 3.549}, "incremental": {"median_ms": 0.144, "p95_ms": 0.177}},
-    {"lines": 10000, "position": "middle", "characters": 149957, "max_rescanned": 2049, "complete": {"median_ms": 3.372, "p95_ms": 4.258}, "incremental": {"median_ms": 0.157, "p95_ms": 0.252}},
-    {"lines": 10000, "position": "end", "characters": 149957, "max_rescanned": 440, "complete": {"median_ms": 3.363, "p95_ms": 3.612}, "incremental": {"median_ms": 0.104, "p95_ms": 0.124}},
-    {"lines": 25000, "position": "start", "characters": 374957, "max_rescanned": 2049, "complete": {"median_ms": 8.486, "p95_ms": 8.799}, "incremental": {"median_ms": 0.292, "p95_ms": 0.391}},
-    {"lines": 25000, "position": "middle", "characters": 374957, "max_rescanned": 2049, "complete": {"median_ms": 8.36, "p95_ms": 8.51}, "incremental": {"median_ms": 0.279, "p95_ms": 0.339}},
-    {"lines": 25000, "position": "end", "characters": 374957, "max_rescanned": 140, "complete": {"median_ms": 8.365, "p95_ms": 8.61}, "incremental": {"median_ms": 0.233, "p95_ms": 0.312}}
+    {"lines": 1000, "position": "start", "characters": 14957, "max_rescanned": 2049, "complete": {"median_ms": 0.394, "p95_ms": 0.594}, "incremental": {"median_ms": 0.069, "p95_ms": 0.079}},
+    {"lines": 1000, "position": "middle", "characters": 14957, "max_rescanned": 2049, "complete": {"median_ms": 0.336, "p95_ms": 0.371}, "incremental": {"median_ms": 0.122, "p95_ms": 0.14}},
+    {"lines": 1000, "position": "end", "characters": 14957, "max_rescanned": 620, "complete": {"median_ms": 0.327, "p95_ms": 0.353}, "incremental": {"median_ms": 0.044, "p95_ms": 0.053}},
+    {"lines": 10000, "position": "start", "characters": 149957, "max_rescanned": 2049, "complete": {"median_ms": 3.368, "p95_ms": 3.518}, "incremental": {"median_ms": 0.144, "p95_ms": 0.16}},
+    {"lines": 10000, "position": "middle", "characters": 149957, "max_rescanned": 2049, "complete": {"median_ms": 3.399, "p95_ms": 4.076}, "incremental": {"median_ms": 0.155, "p95_ms": 0.222}},
+    {"lines": 10000, "position": "end", "characters": 149957, "max_rescanned": 440, "complete": {"median_ms": 3.391, "p95_ms": 3.565}, "incremental": {"median_ms": 0.106, "p95_ms": 0.124}},
+    {"lines": 25000, "position": "start", "characters": 374957, "max_rescanned": 2049, "complete": {"median_ms": 8.533, "p95_ms": 8.811}, "incremental": {"median_ms": 0.288, "p95_ms": 0.329}},
+    {"lines": 25000, "position": "middle", "characters": 374957, "max_rescanned": 2049, "complete": {"median_ms": 8.407, "p95_ms": 8.582}, "incremental": {"median_ms": 0.278, "p95_ms": 0.315}},
+    {"lines": 25000, "position": "end", "characters": 374957, "max_rescanned": 140, "complete": {"median_ms": 8.424, "p95_ms": 8.641}, "incremental": {"median_ms": 0.222, "p95_ms": 0.253}}
   ]
 }
