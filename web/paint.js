@@ -130,7 +130,12 @@ export function painter(field) {
       height: px(height),
     });
     if (layer.nextSibling !== field) field.before(layer);
-    return true;
+    // A site's stronger color rule must never leave two copies of the text.
+    layer.hidden = false;
+    return (
+      getComputedStyle(field).color === "rgba(0, 0, 0, 0)" &&
+      getComputedStyle(layer).display !== "none"
+    );
   }
   return { layer, draw };
 }
