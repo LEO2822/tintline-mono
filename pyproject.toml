@@ -1,0 +1,15 @@
+[project]
+name = "tintline-mono"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fonttools[woff]==4.69.1",
+]
+
+[dependency-groups]
+dev = [
+    "pillow==13.0.0",
+    "playwright==1.66.1",
+    "ruff==0.17.8",
+    "uharfbuzz==0.57.0",
+]
