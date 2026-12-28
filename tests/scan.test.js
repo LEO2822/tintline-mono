@@ -35,6 +35,23 @@ test("large nesting does not require recursion", () => {
   expect(tokens.at(-1)[1]).toBe(nested.length);
 });
 
+test("the editor interval limit leaves published examples unrestricted", () => {
+  for (const text of ['"é"', `\`start \${name}\``, "/token/"]) {
+    const source = `${text};\n`.repeat(33);
+    const all = regions(source, "javascript");
+    expect(regions(source, "javascript", all.length)).toEqual(all);
+    expect(regions(source, "javascript", all.length - 1)).toBeNull();
+  }
+});
+
+test("the delimiter scan agrees after a late change of context", () => {
+  const prefix = 'say("/*"); // a slash /\\n\n/* 開\n end */\n'.repeat(200);
+  for (const suffix of ["", "if (x) /[/*]/.test(a);", "a / b", `\`a \${\`\${b}\`}\``, "</p>"]) {
+    const text = prefix + suffix;
+    expect(regions(text, "typescript")).toEqual(regions(text, "typescript", Infinity, true));
+  }
+});
+
 test("incomplete text always makes progress and produces disjoint intervals", () => {
   const alphabet = Array.from("a ₹ 🦀 b¹ 123\\'/`*{}$\n\t#-");
   let seed = 73;

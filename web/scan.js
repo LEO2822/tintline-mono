@@ -24,8 +24,7 @@ const operandWord =
   /^(return|throw|case|yield|await|void|typeof|delete|new|in|of|instanceof|else|do|default)$/;
 const controlWord = /^(if|while|for|with|switch|catch)$/;
 const blockWord = /^(else|do|try|finally)$/;
-// Skip stretches of code that cannot open a protected token. JavaScript
-// needs the intervening operators to tell division from a regular expression.
+// Skip stretches of code that cannot open a protected token.
 const nextToken = {
   python: /["'#]/g,
   rust: /["'/rbc]/g,
@@ -62,7 +61,7 @@ function regexEnd(text, start) {
 
 // Only emit intervals that can lose context in a separate shaping run.
 // Offsets use UTF-16, the same units as textarea selectionStart and slice.
-export function regions(text, language) {
+export function regions(text, language, limit = Infinity, full = false) {
   if (!Object.hasOwn(profiles, language)) throw new RangeError("Unknown language");
   const script = language === "javascript" || language === "typescript";
   const cFamily = language === "c" || language === "cpp";
@@ -71,7 +70,9 @@ export function regions(text, language) {
   const python = language === "python";
   const json = language === "json";
   const opener = raw[language];
-  const next = nextToken[language];
+  // Most code needs only delimiters. If an expression needs operator context,
+  // restart once with the full scanner, including everything before it.
+  const next = script && !full && !text.startsWith("#!") ? nextToken.go : nextToken[language];
   const comment = python ? "#" : sql ? "--" : "//";
   const ranges = [];
   const templates = [];
@@ -141,6 +142,7 @@ export function regions(text, language) {
         if (c === "\\") i = Math.min(i + 1, text.length);
         else if (c === "`") break;
         else if (c === "$" && text[i] === "{") {
+          if (next) return regions(text, language, limit, true);
           operand = true;
           templates.push(0);
           i++;
@@ -149,6 +151,8 @@ export function regions(text, language) {
       }
       force = operand || ch === "}";
       statement = member = control = false;
+    } else if (script && next && ch === "/") {
+      return regions(text, language, limit, true);
     } else if (script && operand && ch === "/" && !at(closingTag, text, i)) {
       i = regexEnd(text, i);
       force = true;
@@ -211,7 +215,10 @@ export function regions(text, language) {
         continue;
       }
     }
-    if (force || /[\n\t\u0080-\uffff]/.test(text.slice(start, i))) ranges.push([start, i, kind]);
+    if (force || /[\n\t\u0080-\uffff]/.test(text.slice(start, i))) {
+      if (ranges.length >= limit) return null;
+      ranges.push([start, i, kind]);
+    }
   }
   return ranges;
 }

@@ -19,8 +19,8 @@ export function model(text, language) {
     start = end + 1;
     starts.push(start);
   }
-  const ranges = regions(text, language);
-  return ranges.length ? { text, starts, ranges } : null;
+  const ranges = regions(text, language, 25000);
+  return ranges?.length ? { text, starts, ranges } : null;
 }
 
 // Both line and token intervals are half-open. A range may begin long before

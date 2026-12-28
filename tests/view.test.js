@@ -13,6 +13,7 @@ test("only activate the extra layer when it can help", () => {
     `/*\n${"x".repeat(8193)}`,
     `/*\n${"\n".repeat(25000)}`,
     `/*\n${"text ".repeat(105000)}`,
+    `${'"é" '.repeat(1000)}\n`.repeat(26),
   ]) {
     expect(model(source, "javascript")).toBeNull();
   }
