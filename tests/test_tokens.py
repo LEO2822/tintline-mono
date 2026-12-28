@@ -287,6 +287,36 @@ class TokenTest(ShapingTest):
             self.expect((P, "x = "), (N, n), (P, ";"))
         self.expect((P, "v1 v1.2.3 api2 abc12 f32x x_42 $x2"))
 
+    def test_c_suffixes_finish_at_a_token_boundary(self):
+        for feature in ("ss11", "ss12"):
+            options = {"ss02": True, feature: True}
+            for number in (
+                "1u",
+                "42U",
+                "9l",
+                "6LL",
+                "1UL",
+                "1lu",
+                "2ULL",
+                "3llu",
+                "0xBEEFu",
+                "0b101UL",
+                "0.f",
+                "2.",
+                "3.0F",
+                "0.1e+2f",
+                ".25L",
+                "4.L",
+            ):
+                with self.subTest(feature=feature, literal=number):
+                    self.expect((P, "x = "), (N, number), (P, ";"), **options)
+            self.expect((P, "a1ULL b0LU c2f"), **options)
+            self.expect((N, "1"), (P, ".field"), **options)
+            self.expect((N, "1"), (P, "unit"), **options)
+            self.expect((S, '"32ULL"'), (P, " "), (C, "// 42u"), **options)
+        self.expect((N, "1"), (P, "ul"), ss02=True, ss09=True)
+        self.expect((N, "1"), (P, ".."), (N, "5"), ss02=True, ss05=True)
+
     def test_all_words_and_identifier_boundaries(self):
         for tag, group in LEXICON.items():
             for token in group.split():

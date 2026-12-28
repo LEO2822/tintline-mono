@@ -223,6 +223,31 @@ def numbers(rules: Rules):
     """,
     )
 
+    rules.variants("Suffix", Role.NUMBER, "uUlLfF")
+    rules.group("integer", ["@vNum", "@vHex", "@vBin", "@vOct"])
+    rules.group("unsigned", ["u", "U"])
+    rules.group("long", ["l", "L"])
+    body = []
+    # Try the longest endings first, and leave the next identifier untouched.
+    for suffix in ("ull", "llu", "ll", "lu", "ul", "u", "l"):
+        letters = ["@unsigned" if ch == "u" else "@long" for ch in suffix]
+        guard = " ".join(g + "'" for g in letters)
+        paint = " ".join(g + "' lookup toSuffix" for g in letters)
+        body.append(f"ignore sub @integer {guard} @word;")
+        body.append(f"sub @integer {paint};")
+    body.extend(
+        [
+            "ignore sub @vNum period' [f F l L]' @word;",
+            "sub @vNum period' lookup toNum [f F l L]' lookup toSuffix;",
+            "ignore sub @vNum period' [@word period];",
+            "sub @vNum period' lookup toNum;",
+            "ignore sub @vNum [f F]' @word;",
+            "sub @vNum [f F]' lookup toSuffix;",
+        ]
+    )
+    rules.scan("CNumbers", "\n".join(body), "ss11")
+    rules.stage("lookup CNumbers;", "ss12")
+
 
 def calls(rules: Rules):
     rules.scan(
