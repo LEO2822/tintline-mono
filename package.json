@@ -1,0 +1,28 @@
+{
+  "name": "tintline-mono",
+  "version": "0.1.0",
+  "description": "A self-hosted monospaced color font for code. No script or tokenizer required.",
+  "license": "OFL-1.1",
+  "style": "./tintline.css",
+  "files": [
+    "fonts",
+    "tintline.css",
+    "OFL.txt",
+    "INSTALL.md",
+    "example.html"
+  ],
+  "exports": {
+    ".": "./tintline.css",
+    "./tintline.css": "./tintline.css",
+    "./fonts/*": "./fonts/*"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "uv run --locked build.py",
+    "check": "biome check . && uv run --locked ruff check . && uv run --locked ruff format --check .",
+    "test": "uv run --locked -m unittest",
+    "test:web": "uv run --locked -m checks.web_fonts"
+  }
+}

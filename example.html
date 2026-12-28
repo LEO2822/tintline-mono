@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tintline Mono / No-script example</title>
+    <link rel="stylesheet" href="tintline.css">
+    <style>
+    body {
+      margin: 8vh auto;
+      width: min(46rem, 90%);
+      font:
+        100% / 1.6 system-ui,
+        sans-serif;
+      color: #202124;
+      background: #f8f7f2;
+    }
+    h1 {
+      font:
+        400 clamp(2rem, 6vw, 4rem) / 1.1 "Tintline Mono",
+        monospace;
+      letter-spacing: -0.07em;
+    }
+    pre,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 1.25rem;
+      font-size: 1rem;
+      line-height: 1.65;
+      overflow: auto;
+      border: 1px solid #d6d6d4;
+      border-radius: 0.5rem;
+    }
+    textarea {
+      display: block;
+      margin-top: 0.5rem;
+      resize: vertical;
+    }
+    textarea:focus-visible {
+      outline: 3px solid #7552dc;
+      outline-offset: 3px;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tintline Mono</h1>
+      <p>This example uses one stylesheet and local fonts. It works with scripts disabled.</p>
+      <label for="example">Try editing this JavaScript</label>
+      <textarea
+        id="example"
+        class="tintline"
+        data-palette="ink"
+        rows="7"
+        wrap="off"
+        autocapitalize="off"
+        autocomplete="off"
+        spellcheck="false"
+      >function greet(name) {
+  const count = 42;
+  return "Hello " + name; // return a string
+}
+
+greet("Mira");</textarea>
+      <p>In this Python example, the comment setting keeps integer division visible.</p>
+      <pre class="tintline" data-palette="paper" data-comments="python">def pages(total, size):
+    return total // size  # whole pages</pre>
+      <p>
+        Color depends on your app's font support. Some text stays plain when a line breaks or a font
+        changes.
+      </p>
+    </main>
+  </body>
+</html>
