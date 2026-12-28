@@ -16,7 +16,7 @@ SAMPLE = 'const ok: int = read(42, "text", true); // note'
 CASES = {
     "python": ("total // count #comment", "#", Role.COMMENT),
     "c": ("total // 2", "2", Role.COMMENT),
-    "sql": ("n--comment", "m", Role.COMMENT),
+    "sql": ("Select n--comment", "m", Role.COMMENT),
     "continue": ("inside */ return", "i", Role.COMMENT),
     "rust": ("'outer: return", "n", Role.KEYWORD),
 }
@@ -102,6 +102,10 @@ def check(browser, url):
         assert contains(
             row(i).crop((x, 0, x + 19, 48)), PALETTES[0][2].split()[role]
         ), text
+        if text.startswith("Select"):
+            assert contains(
+                row(i).crop((0, 0, 19, 48)), PALETTES[0][2].split()[Role.KEYWORD]
+            )
     off = len(PALETTES) + len(CASES)
     assert all(r == g == b for _, (r, g, b) in row(off).getcolors(65536))
     for index, palette in enumerate([2, 0, 0, 3, 4, 5], off + 1):

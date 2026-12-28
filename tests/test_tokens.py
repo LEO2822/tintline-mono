@@ -1,6 +1,6 @@
 from tests.shaping import ShapingTest
 from tintline.color import Role
-from tintline.words import LEXICON
+from tintline.words import LEXICON, SQL
 
 K, S, C, N, F, T, V = Role
 P = None
@@ -96,6 +96,26 @@ class TokenTest(ShapingTest):
             (P, " "),
             (C, "-- today"),
         )
+
+    def test_sql_mode_preserves_case_and_token_boundaries(self):
+        for word in SQL.split():
+            for form in (word.lower(), word.title()):
+                with self.subTest(token=form):
+                    self.expect((K, form), ss03=True)
+                    self.expect(
+                        (P, f"_{form} col.{form} {form}_id pre{form}"), ss03=True
+                    )
+        self.expect(
+            (K, "Select"),
+            (P, " "),
+            (S, "'where'"),
+            (P, ", "),
+            (V, "fALSe"),
+            (P, " "),
+            (C, "-- from"),
+            ss03=True,
+        )
+        self.expect((P, "Select a name from the list"))
 
     def test_numeric_forms(self):
         for n in [

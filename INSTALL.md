@@ -62,7 +62,7 @@ The default rules need no language setting. For a known language, set one of the
 | `data-comments="python"` | `ss01` | Treat `#` as a comment and `//` as division. |
 | `data-comments="c"` | `ss02` | Treat `//` and `/*` as comments. Keep `#` and `--` as code. |
 | `data-comments="rust"` | `ss02` and `ss05` | Use C comments. Distinguish lifetimes and loop labels from character literals. |
-| `data-comments="sql"` | `ss03` | Treat `--` and `/*` as comments. Use standard SQL quoting without backslash escapes. |
+| `data-comments="sql"` | `ss03` | Recognize keywords in any case. Use `--` and `/*` comments and standard SQL quoting without backslash escapes. |
 | `data-comments="continue"` | `ss04` | Start this line inside a block comment until the first `*/`. |
 
 For the last setting, mark each continuation line separately in preformatted text. It works even if the app shapes lines independently.

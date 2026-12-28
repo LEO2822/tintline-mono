@@ -32,7 +32,7 @@ def comment_options(rules: Rules):
     )
     rules.option(
         "ss03",
-        "SQL comments",
+        "SQL comments and keywords",
         """
         sub numbersign by numbersign.Plain;
         sub backslash by backslash.Plain;

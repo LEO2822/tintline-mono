@@ -104,19 +104,26 @@ def keywords(rules: Rules):
     ):
         rules.variants(tag, role, sorted(set("".join(text.split()))))
     boundaries(rules)
+    sql = dict.fromkeys(SQL.split(), "Key")
+    sql.update(dict.fromkeys(("NULL", "TRUE", "FALSE"), "Value"))
+    rules.scan("SqlWords", word_rules(rules, sql, fold=True), "ss03")
+    rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
+    rules.scan("Words", word_rules(rules, words))
 
+
+def word_rules(rules, words, fold=False):
     # Keep the left guard separate. The remaining rules share one class-indexed
     # subtable, so the shaper can jump straight to the matching initial letter.
-    rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
-    body = ["ignore sub [@word period @vJoin] @initials';", "subtable;"]
+    initials = "letters" if fold else "initials"
+    body = [f"ignore sub [@word period @vJoin] @{initials}';", "subtable;"]
     for word in sorted(words, key=lambda w: (-len(w), w)):
-        seq = [rules.cmap[c] for c in word]
+        seq = [f"[{c} {c.lower()}]" if fold else rules.cmap[c] for c in word]
         guard = " ".join(f"{g}'" for g in seq)
         paint = " ".join(f"{g}' lookup to{words[word]}" for g in seq)
         # A label or object key may have the same spelling as a reserved word.
         body.append(f"ignore sub {guard} [@word colon @vJoin];")
         body.append(f"sub {paint};")
-    rules.scan("Words", "\n".join(body))
+    return "\n".join(body)
 
 
 def evidence(rules: Rules):

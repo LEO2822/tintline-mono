@@ -20,7 +20,11 @@ CASES = {
     "ss01": ["return n // size # Python", "if x is None:  # skip"],
     "ss02": ["foo // 5", "x-- // --", "int x = 0; /* return */"],
     "ss02,ss05": ["break 'outer; return 1;", "'outer: for n in 1..4 {", "let c = 'a';"],
-    "ss03": ["id--comment", "WHERE s LIKE '%\\' AND k = 'b'"],
+    "ss03": [
+        "id--comment",
+        "WHERE s LIKE '%\\' AND k = 'b'",
+        "Select id FrOm users where active = True;",
+    ],
     "ss04": ["return */ let x = 1;"],
     "calt=0,ss06": ["return 3; // string"],
     "calt=0,ss07": ['return 3; "comment"'],
