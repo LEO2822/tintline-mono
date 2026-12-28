@@ -4,6 +4,7 @@ import { type Language, type Palette, renderCode } from "tintline-mono/render";
 
 const field = document.createElement("textarea");
 const pre = document.createElement("pre");
+pre.contentEditable = "plaintext-only";
 const smallEditor: LiveEditor = attach(field);
 const active: boolean = smallEditor.active && smallEditor.refresh();
 smallEditor.destroy();

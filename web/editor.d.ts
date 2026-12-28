@@ -2,7 +2,7 @@ import type { LiveEditor } from "./live.js";
 
 export { preview } from "./live.js";
 
-/** Attach the editor with incremental scans and idle work for large inputs. */
+/** Attach a textarea, or a plaintext-only pre in a supported Chromium context. */
 export function attach(field: HTMLTextAreaElement | HTMLPreElement): LiveEditor;
 
 /** Read an enhanced editor, or return null for unsupported markup. */

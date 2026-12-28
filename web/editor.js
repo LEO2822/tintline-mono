@@ -7,7 +7,12 @@ export { preview } from "./live.js";
 // Pasted newlines may instead be literal characters in a text node.
 export function sourceText(field) {
   if (field instanceof HTMLTextAreaElement) return field.value;
-  if (!(field instanceof HTMLPreElement) || field.contentEditable !== "plaintext-only") return null;
+  if (
+    !(field instanceof HTMLPreElement) ||
+    field.contentEditable !== "plaintext-only" ||
+    !navigator.userAgentData?.brands?.some(({ brand }) => brand === "Chromium")
+  )
+    return null;
   let text = "";
   for (const child of field.childNodes) {
     if (child.nodeType === Node.TEXT_NODE) text += child.data;

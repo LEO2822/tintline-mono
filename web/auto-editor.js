@@ -4,20 +4,21 @@ import { attach, preview, sourceText } from "./editor.js";
 // control, move focus, or switch editing surfaces while someone is typing.
 function surface(field) {
   if (
-    !field.hasAttribute("data-fast-paste") ||
+    !field.matches('textarea[data-fast-paste][wrap="off"]') ||
+    field.matches(
+      ":disabled,[readonly],[form],[autofocus],[minlength],[maxlength],[required],[contenteditable]",
+    ) ||
     field.form ||
     field.name ||
-    field.disabled ||
-    field.readOnly ||
+    field.labels.length ||
     field === document.activeElement ||
     field.defaultValue !== field.value ||
-    !matchMedia("(pointer: fine)").matches ||
-    !navigator.userAgentData?.brands?.some(({ brand }) => brand === "Chromium")
+    !matchMedia("(pointer: fine)").matches
   )
     return field;
   const editor = document.createElement("pre");
   editor.setAttribute("contenteditable", "plaintext-only");
-  if (editor.contentEditable !== "plaintext-only") return field;
+  if (sourceText(editor) === null) return field;
   for (const { name, value } of field.attributes) editor.setAttribute(name, value);
   editor.setAttribute("role", "textbox");
   editor.setAttribute("aria-multiline", "true");

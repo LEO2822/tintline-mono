@@ -11,6 +11,73 @@ from checks.paste import FAST_HTML, headless_shell, paste
 from tintline.base import ROOT
 
 
+def check_controls(browser, root, chromium):
+    """Fast paste must preserve native controls with form or label behavior."""
+    sample = FAST_HTML[FAST_HTML.index('<div class="tintline-live"') :]
+    controls = []
+    for n, attr in enumerate(
+        (
+            "disabled",
+            "readonly",
+            "name=code",
+            "form=future",
+            "required",
+            "maxlength=100",
+            "minlength=1",
+            "autofocus",
+            "contenteditable=false",
+        )
+    ):
+        controls.append(sample.replace('id="source"', f'id="field{n}" {attr}'))
+    controls.extend(
+        [
+            sample.replace('id="source" data-fast-paste', 'id="regular"'),
+            sample.replace('id="source"', 'id="wrapped"').replace(
+                'wrap="off"', 'wrap="soft"'
+            ),
+            '<label for="labelled">Label</label>'
+            + sample.replace('id="source"', 'id="labelled"'),
+            "<fieldset disabled>"
+            + sample.replace('id="source"', 'id="inherited"')
+            + "</fieldset>",
+            "<form>" + sample.replace('id="source"', 'id="inForm"') + "</form>",
+            sample.replace('id="source"', 'id="changed"')
+            + '<script>document.getElementById("changed").value="draft"</script>',
+        ]
+    )
+    path = root / "controls.html"
+    path.write_text(FAST_HTML + "".join(controls))
+    page = browser.new_page(offline=True)
+    errors = []
+    page.on("pageerror", errors.append)
+    try:
+        page.goto(path.as_uri())
+        assert page.locator("textarea:not(#source)").count() == len(controls)
+        assert page.locator("#changed").input_value() == "draft"
+        assert page.evaluate("labelled.labels[0].control===labelled")
+        assert page.locator("#inherited").is_disabled()
+        assert page.locator("pre#source").count() == int(chromium)
+        assert (
+            page.evaluate("""() => {
+          const el = document.createElement('pre')
+          el.contentEditable = 'plaintext-only'
+          el.textContent = 'text'
+          try {
+            const instance = Tintline.attach(el)
+            instance.destroy()
+            return Tintline.sourceText(el) === 'text'
+          } catch (e) {
+            if (!(e instanceof TypeError) || Tintline.sourceText(el) !== null) throw e
+            return false
+          }
+        }""")
+            == chromium
+        )
+        assert not errors, errors
+    finally:
+        page.close()
+
+
 def check_clipboard(browser, file):
     page = browser.new_page(permissions=["clipboard-write", "clipboard-read"])
     errors = []
@@ -235,6 +302,7 @@ def main():
                 executable_path=headless_shell() if engine.name == "chromium" else None
             )
             try:
+                check_controls(browser, root, engine.name == "chromium")
                 if engine.name == "chromium":
                     check_clipboard(browser, fast)
                     check_clipboard(browser, ROOT / "downloads/TintlineMono-live.html")
