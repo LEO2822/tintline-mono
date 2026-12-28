@@ -1,6 +1,8 @@
 """Shared monochrome outlines, palette indices and OpenType substitutions."""
 
 from enum import IntEnum
+from itertools import groupby
+from operator import itemgetter
 from string import ascii_letters, digits
 
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
@@ -95,9 +97,12 @@ class Rules:
             f'feature {tag} {{ featureNames {{ name "{label}"; }}; {body} }} {tag};'
         )
 
-    def scan(self, name: str, body: str):
-        self.passes.append(
-            f"lookup {name} {{ lookupflag IgnoreMarks; {body} }} {name};"
+    def stage(self, body: str, feature: str = "calt"):
+        self.passes.append((feature, body))
+
+    def scan(self, name: str, body: str, feature: str = "calt"):
+        self.stage(
+            f"lookup {name} {{ lookupflag IgnoreMarks; {body} }} {name};", feature
         )
 
     def _extend_anchors(self):
@@ -123,16 +128,15 @@ class Rules:
 
     def compile(self):
         font = self.font
-        source = "\n".join(
-            [
-                "languagesystem DFLT dflt; languagesystem latn dflt; languagesystem cyrl dflt;",
-                *self.definitions,
-                "feature calt {",
-                *self.passes,
-                "} calt;",
-            ]
-        )
-        addOpenTypeFeaturesFromString(font, source, tables=["GSUB", "name"])
+        source = [
+            "languagesystem DFLT dflt; languagesystem latn dflt; languagesystem cyrl dflt;",
+            *self.definitions,
+        ]
+        for tag, group in groupby(self.passes, key=itemgetter(0)):
+            source.append(f"feature {tag} {{")
+            source.extend(body for _, body in group)
+            source.append(f"}} {tag};")
+        addOpenTypeFeaturesFromString(font, "\n".join(source), tables=["GSUB", "name"])
         self._extend_anchors()
         font["OS/2"].usMaxContext = maxCtxFont(font)
         font["COLR"] = buildCOLR(self.layers, version=0)
