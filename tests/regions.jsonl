@@ -1,4 +1,5 @@
 ["cpp","auto n = 1'000; ",{"comment":"/* values\nreturn */"}," return n;"]
+["cpp","٠",{"string":"'é'"}," + 1'000"]
 ["cpp","auto x = 0xAB'CD; ",{"comment":"// a\\\nreturn 2;"},"\nreturn 3;"]
 ["c","char c = 'x'; ",{"comment":"// line \\\nreturn \\\nstill hidden"},"\nreturn c;"]
 ["sql","SELECT ",{"string":"E'it\\'s -- a string'"}," AS v, ",{"comment":"/* a\nb */"}," 42;"]

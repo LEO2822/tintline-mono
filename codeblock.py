@@ -24,7 +24,7 @@ RAW = {
     "cpp": (re.compile(r'(?<!\w)(?:u8|[uUL])?R"([^\s()\\]{0,16})\('), '){}"'),
     "sql": (re.compile(r"(?<![\w$])(\$(?:[^\W\d]\w*)?\$)"), "{}"),
 }
-CPP_NUMBER = re.compile(r"(?:0[xX][\da-fA-F']+|\d[\d']*)")
+CPP_NUMBER = re.compile(r"(?:0[xX][0-9a-fA-F']+|[0-9][0-9']*)")
 JS_WORD = re.compile(r"[\w$]+")
 OPERAND = frozenset(
     [
