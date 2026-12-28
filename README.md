@@ -80,6 +80,7 @@ The release command rebuilds the fonts, checks formatting and lint, runs the tes
 | --- | --- |
 | `downloads/TintlineMono.zip` | Fonts, stylesheets, license, guide, no-script demo, optional helper and Python exporter |
 | `downloads/TintlineMono-demo.html` | Shareable, editable offline demo with the full Regular font |
+| `downloads/TintlineMono-live.html` | One-file editor with multiline colors on desktop and a preview on touch screens |
 | `downloads/SHA256SUMS` | Checksum for the download |
 | `dist/TintlineMono-site.zip` | Static website with a playground and local download links |
 | `dist/tintline-mono-0.2.0.tgz` | Local package with editor and static rendering modules plus TypeScript declarations |
@@ -97,11 +98,14 @@ uv run --locked playwright install --only-shell chromium firefox webkit
 bun run test:web
 uv run --locked -m checks.benchmark
 uv run --locked -m checks.layout
+uv run --locked -m checks.live_benchmark
 uv run --locked -m checks.accuracy --project --blocks
 uv run --locked -m checks.accuracy --library
 ```
 
 On macOS, run `uv run --locked -m checks.coretext` with a Core Text enabled `hb-shape` on the path. Browser tests use local files and a temporary loopback server, which closes when the tests finish.
+
+The [test report](BENCHMARKS.md#reproduce) has the commands for comparing local fonts and testing additional source files. These checks keep the comparison fonts and sample code out of the release.
 
 ## License and credits
 
