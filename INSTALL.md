@@ -71,6 +71,28 @@ For the last setting, mark each continuation line separately in preformatted tex
 <span class="tintline" data-comments="continue">*/ return 42;</span></pre>
 ```
 
+### Keep multiline examples in color
+
+The optional `codeblock.py` tool prepares static HTML before you publish. It needs Python 3.12 or later and no external packages.
+
+```sh
+uv run codeblock.py --language python --palette ink example.py > example-fragment.html
+```
+
+Include the fragment in a page with `tintline.css`. The tool escapes HTML and adds one span per string or comment that crosses a tab or line break. The font handles the rest. There is no client script.
+
+Use `--language` with `python`, `javascript`, `typescript`, `rust`, `go`, `sql`, `c`, `cpp` or `json`. The scanner handles common line and block comments, Python triple quotes and JavaScript template strings. Complex interpolation, custom delimiters and regular expressions can confuse it. Use a parser if you need exact results.
+
+You can also add the spans directly inside a `tintline` element.
+
+```html
+<pre class="tintline" data-palette="paper"><span data-tintline="comment">/* headline
+   return here is a comment */</span>
+return 42;</pre>
+```
+
+Use `data-tintline="string"` for uninterrupted string color. These hints work on static HTML. A native text box cannot contain spans.
+
 ## On the desktop
 
 1. Install the Regular and Bold TTF files, or install the Variable TTF for continuous weight control.

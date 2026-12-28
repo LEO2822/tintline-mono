@@ -67,9 +67,19 @@ greet("Mira");</textarea>
       <pre class="tintline" data-palette="paper" data-comments="python">def pages(total, size):
     return total // size  # whole pages</pre>
       <p>
-        Color depends on your app's font support. Some text stays plain when a line breaks or a font
-        changes.
+        For published examples, a single span can keep a whole comment or string in color across
+        lines. The optional codeblock.py tool adds those spans before you publish.
       </p>
+      <pre
+        class="tintline"
+        data-palette="lagoon"
+        data-comments="c"
+      ><code><span data-tintline="comment">/* A comment
+   return stays gray here. */</span>
+const message = <span data-tintline="string">`Shown as text
+return stays green here.`</span>;
+return message;</code></pre>
+      <p>Support varies by app. A line break or a font change can reset the automatic colors.</p>
     </main>
   </body>
 </html>

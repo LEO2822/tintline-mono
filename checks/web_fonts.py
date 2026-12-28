@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+from codeblock import render
 from tintline.base import ROOT
 from tintline.color import PALETTES, Role
 
@@ -19,6 +20,7 @@ CASES = {
     "continue": ("inside */ return", "i", Role.COMMENT),
     "rust": ("'outer: return", "n", Role.KEYWORD),
 }
+MULTILINE = "/* head\nreturn\nend */\nconst s = `A\nreturn\nB`; return 42;"
 
 
 def fixture(dest: Path):
@@ -53,6 +55,13 @@ def fixture(dest: Path):
         html.append(
             f'<pre class="tintline" data-variable data-palette="{name}" style="font-weight:{weight}">{SAMPLE}</pre>'
         )
+    html.extend(
+        [
+            "<style>.multi pre{height:auto}.multi code{font-size:inherit}</style><div class=multi>",
+            render(MULTILINE, "javascript", "paper"),
+            "</div>",
+        ]
+    )
     path = dest / "check.html"
     path.write_text("".join(html))
     return path.as_uri()
@@ -69,7 +78,7 @@ def contains(im, hex_code):
 def check(browser, url):
     errors = []
     page = browser.new_page(
-        java_script_enabled=False, viewport={"width": 960, "height": 960}
+        java_script_enabled=False, viewport={"width": 960, "height": 1200}
     )
     page.on("requestfailed", lambda request: errors.append(request.url))
     page.on(
@@ -97,6 +106,15 @@ def check(browser, url):
     assert all(r == g == b for _, (r, g, b) in row(off).getcolors(65536))
     for index, palette in enumerate([2, 0, 0, 3, 4, 5], off + 1):
         expect_palette(index, palette)
+    block = off + 7
+    assert page.locator(".multi code").text_content() == MULTILINE
+    for delta, role in [
+        (1, Role.COMMENT),
+        (4, Role.STRING),
+        (5, Role.KEYWORD),
+        (5, Role.NUMBER),
+    ]:
+        assert contains(row(block + delta), PALETTES[1][2].split()[role]), (delta, role)
     area = page.locator("textarea")
     assert area.input_value() == SAMPLE
     area.fill("return 42;")

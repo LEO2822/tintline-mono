@@ -1,0 +1,72 @@
+import unittest
+from html.parser import HTMLParser
+
+from codeblock import regions, render
+
+
+class Inspect(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.tags = []
+        self.text = ""
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append(tag)
+
+    def handle_data(self, data):
+        self.text += data
+
+
+class BlockTest(unittest.TestCase):
+    def test_minimal_markup_and_html_escaping(self):
+        source = '\nreturn "</code></pre><script>bad</script> & <";\n// <i>text</i>'
+        doc = Inspect(render(source, "javascript"))
+        self.assertEqual(doc.text, source)
+        self.assertEqual(doc.tags, ["pre", "code"])
+        with self.assertRaises(ValueError):
+            render("a", "sql", '" onclick="do()')
+
+    def test_multiline_spans(self):
+        for language, source, spans in [
+            (
+                "javascript",
+                "const s = `abc\n// a\nb`; return 0;",
+                [("`abc\n// a\nb`", "string")],
+            ),
+            (
+                "typescript",
+                '"/*"; /* x\nlet y = 0; */ alarm()',
+                [("/* x\nlet y = 0; */", "comment")],
+            ),
+            (
+                "python",
+                'x = """a\n# example\nb""" + y',
+                [('"""a\n# example\nb"""', "string")],
+            ),
+            ("c", "/* */ // ignored /*\n  x = 2;", []),
+            (
+                "rust",
+                "fn f<'a>() { /* a\n/* b */ c */ }",
+                [("/* a\n/* b */ c */", "comment")],
+            ),
+            ("go", "x := `a\\\nb`", [("`a\\\nb`", "string")]),
+            ("sql", "SELECT 'it''s\nopen' -- quote", [("'it''s\nopen'", "string")]),
+            ("python", "# note\treturn", [("# note\treturn", "comment")]),
+        ]:
+            with self.subTest(language=language):
+                actual = [
+                    (source[start:end], kind)
+                    for start, end, kind in regions(source, language)
+                ]
+                self.assertEqual(actual, spans)
+                doc = Inspect(render(source, language))
+                self.assertEqual(doc.text, source)
+                self.assertEqual(doc.tags, ["pre", "code"] + ["span"] * len(spans))
+
+    def test_incomplete_and_adjacent_regions(self):
+        text = "/* ...\r\n*/`x\n</span>\n"
+        doc = Inspect(render(text, "javascript"))
+        self.assertEqual(doc.tags, ["pre", "code", "span", "span"])
+        self.assertEqual(doc.text, text.replace("\r\n", "\n"))

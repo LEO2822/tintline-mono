@@ -1,5 +1,6 @@
 """Compare the shipped font with independent Pygments lexers on local code."""
 
+import re
 from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
@@ -9,6 +10,7 @@ from pygments.lexers import get_lexer_by_name
 from pygments.token import Comment, Keyword, Name, Number, Operator, String
 
 from checks.benchmark import FONT, MIXED
+from codeblock import regions
 from tests.shaping import Shape
 from tintline.base import ROOT
 from tintline.color import Role
@@ -67,19 +69,46 @@ def category(token, language):
     return None
 
 
-def score(shape, language, source, auto, verbose):
+def predictions(shape, language, source, auto, blocks):
+    normal = {} if auto else PROFILES[language]
+    hints = list(regions(source, language)) if blocks else []
+    pos = 0
+    predicted = []
+
+    def append(text, features):
+        for part in re.split(r"([\n\r\t])", text):
+            if not part:
+                continue
+            if part in {"\n", "\r", "\t"}:
+                predicted.append(None)
+                continue
+            colors = shape.colors(part, **features)
+            if len(colors) != len(part):
+                raise ValueError(f"Expected one character per glyph in {part!r}")
+            predicted.extend(colors)
+
+    for start, end, kind in hints:
+        append(source[pos:start], normal)
+        append(
+            source[start:end],
+            {"calt": False, "ss06" if kind == "string" else "ss07": True},
+        )
+        pos = end
+    append(source[pos:], normal)
+    return predicted
+
+
+def score(shape, language, source, auto, verbose, blocks):
     lexer = get_lexer_by_name(language)
     expected = [None] * len(source)
     for offset, kind, text in lexer.get_tokens_unprocessed(source):
         expected[offset : offset + len(text)] = [category(kind, language)] * len(text)
-    features = {} if auto else PROFILES[language]
+    predicted = predictions(shape, language, source, auto, blocks)
     counts = Counter()
     pos = 0
     for line_number, line in enumerate(source.splitlines(keepends=True), 1):
         text = line.rstrip("\r\n")
-        actual = shape.colors(text, **features)
-        if len(actual) != len(text):
-            raise ValueError(f"Expected one character per glyph in {text!r}")
+        actual = predicted[pos : pos + len(text)]
         mismatches = []
         for i, (ch, got) in enumerate(zip(text, actual, strict=True)):
             if ch.isspace():
@@ -114,6 +143,11 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--font", type=Path, default=FONT)
     parser.add_argument(
+        "--blocks",
+        action="store_true",
+        help="Measure the optional script-free HTML hints.",
+    )
+    parser.add_argument(
         "--auto",
         action="store_true",
         help="Use the default font without comment profiles.",
@@ -133,7 +167,7 @@ def main():
         shape = Shape(font)
     total = Counter()
     for _, language, text in code_samples(args.project):
-        total.update(score(shape, language, text, args.auto, args.verbose))
+        total.update(score(shape, language, text, args.auto, args.verbose, args.blocks))
     print(f"{sum(total.values()):,} non-space characters")
     for category, (correct, predicted, reference) in summarize(total).items():
         print(

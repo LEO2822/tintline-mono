@@ -13,7 +13,14 @@ FONTS = [
         for s in [*STYLES.values(), "Variable", *WEB_CUTS]
     ),
 ]
-BUNDLE = [*FONTS, "tintline.css", "INSTALL.md", "OFL.txt", "example.html"]
+BUNDLE = [
+    *FONTS,
+    "tintline.css",
+    "INSTALL.md",
+    "OFL.txt",
+    "example.html",
+    "codeblock.py",
+]
 
 
 def archive(path: Path, files: list[str]):
