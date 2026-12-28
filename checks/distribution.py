@@ -1,8 +1,11 @@
 """Verify every release archive before producing its public checksum."""
 
 import json
+import os
+import subprocess
 import tarfile
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from release import BUNDLE, SITE, checksums
@@ -32,6 +35,42 @@ def verify_package(path: Path, expected: dict[str, bytes]) -> None:
                 raise ValueError(f"Invalid {name} in {path.name}")
 
 
+def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
+    with TemporaryDirectory(dir=ROOT) as temp:
+        folder = Path(temp)
+        (folder / "package.json").write_text(
+            '{"name":"local-font-test","private":true}'
+        )
+        (folder / "page.css").write_text('@import "tintline-mono/tintline.css";')
+        commands = [
+            ["add", "--offline", "--ignore-scripts", str(package)],
+            [
+                "build",
+                "page.css",
+                "--outdir",
+                "web",
+                "--minify",
+                "--loader",
+                ".woff2:copy",
+            ],
+        ]
+        for args in commands:
+            subprocess.run(
+                ["bun", *args],
+                cwd=folder,
+                env={**os.environ, "BUN_INSTALL_CACHE_DIR": str(folder / "cache")},
+                check=True,
+            )
+        web = folder / "web"
+        css = (web / "page.css").read_text()
+        fonts = list(web.glob("*.woff2"))
+        expected = [data for name, data in sources.items() if name.endswith(".woff2")]
+        if "data:" in css or any(font.name not in css for font in fonts):
+            raise ValueError("Bundled CSS must reference separate web fonts")
+        if sorted(font.read_bytes() for font in fonts) != sorted(expected):
+            raise ValueError("Bundled web fonts differ from the release")
+
+
 def verify() -> None:
     config = json.loads((ROOT / "package.json").read_text())
     dist = ROOT / "dist"
@@ -46,10 +85,11 @@ def verify() -> None:
     ):
         raise ValueError("Stale download checksum")
     verify_zip(website, read_sources(SITE))
+    verify_consumer(package, files)
     (dist / "SHA256SUMS").write_bytes(
         checksums({path.name: path.read_bytes() for path in [website, package]})
     )
-    print("Verified the font bundle, static site and package.")
+    print("Verified the font bundle, static site, package and offline installation.")
 
 
 if __name__ == "__main__":

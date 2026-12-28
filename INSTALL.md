@@ -18,6 +18,28 @@ To check the download, save `SHA256SUMS` next to the ZIP. Run `shasum -a 256 -c 
 
 For a bundled site, import `tintline-mono/tintline.css` from the installed package. Keep the font paths relative to the CSS file. Serve WOFF2 files as `font/woff2`.
 
+### Keep font downloads separate
+
+Some bundlers embed every font inside the stylesheet. With Bun 1.5, use the `copy` loader to keep separate, cacheable files.
+
+```sh
+bun add ./tintline-mono-0.1.0.tgz
+```
+
+Add the following line to `page.css`.
+
+```css
+@import "tintline-mono/tintline.css";
+```
+
+Build the stylesheet and keep the generated web fonts beside it.
+
+```sh
+bun build page.css --outdir web --minify --loader .woff2:copy
+```
+
+The ZIP already contains a standalone stylesheet. You can link it directly without a package manager.
+
 ### Pick a file
 
 | File | Best for |
