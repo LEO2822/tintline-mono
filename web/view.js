@@ -5,7 +5,7 @@ export function model(text, language) {
   if (
     !text ||
     text.length > 524288 ||
-    /[\u0590-\u08ff\u200e\u200f\u202a-\u202e\u2066-\u2069\ufb1d-\ufdff\ufe70-\ufeff]/.test(text)
+    /[\u0590-\u08ff\u200e\u200f\u2028-\u202e\u2066-\u2069\ufb1d-\ufdff\ufe70-\ufeff]/.test(text)
   )
     return null;
   const starts = [0];

@@ -8,6 +8,8 @@ test("only activate the extra layer when it can help", () => {
     'let x = "ok";\n// return',
     "/*\na אב\n*/",
     "/*\n\u202e\n*/",
+    "/*\n\u2028\n*/",
+    "/*\n\u2029\n*/",
     `/*\n${"x".repeat(8193)}`,
     `/*\n${"\n".repeat(25000)}`,
     `/*\n${"text ".repeat(105000)}`,
