@@ -224,3 +224,28 @@ code.dataset.comments = comments[current];
 theme();
 typography();
 edited();
+
+const proof = document.getElementById("glyphs");
+const alphabet = proof.querySelector(".alphabet");
+const proofWeight = document.getElementById("proof-weight");
+const sets = document.querySelectorAll("[data-set]");
+const samples = {
+  latin: "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 &@#$%/?!*+-_=()<>",
+  accents: "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÜ\nàáâãäåæçèéêëìíîïñòóôõöøùúü\nŁł Ïï İı Ğğ Œœ Šš Ÿÿ Žž ß",
+  cyrillic: "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧ\nабвгдеёжзийклмнопрстуфхцч\nШш Щщ Ъъ Ыы Ьь Ээ Юю Яя Її",
+  symbols: "←↑→↓↔↕↖↗↘↙↩↪↰↱↳↴↵⇤⇥⇧\n∂∆∏∑−√∞∫≈≠≤≥ ⅓⅔⅕⅛⅜⅝⅞\n₹€$£¥₽₱₪₴ ©®™ № ⌦⌧⌫⏎",
+  boxes: "┌─────┬─────┬─────┬─────┐\n│ ░░░ │ ▒▒▒ │ ▓▓▓ │ ███ │\n└─────┴─────┴─────┴─────┘",
+};
+function showSet(key) {
+  for (const button of sets)
+    button.setAttribute("aria-pressed", String(button.dataset.set === key));
+  alphabet.dataset.set = key;
+  alphabet.textContent = samples[key];
+}
+for (const button of sets) button.addEventListener("click", () => showSet(button.dataset.set));
+proofWeight.addEventListener("input", () => {
+  proof.style.setProperty("--proof-font", '"Tintline Mono Variable", monospace');
+  proof.style.setProperty("--proof-weight", proofWeight.value);
+  document.getElementById("weight-value").value = proofWeight.value;
+});
+showSet("latin");

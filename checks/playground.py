@@ -135,6 +135,22 @@ def check(browser, width, url):
     page.wait_for_function(
         "document.querySelector('#lines').textContent.includes('2001')"
     )
+    for key in ["accents", "cyrillic", "symbols", "boxes", "latin"]:
+        button = page.locator(f"#sets [data-set={key}]")
+        button.click()
+        assert button.get_attribute("aria-pressed") == "true"
+        alphabet = page.locator(".alphabet")
+        assert alphabet.get_attribute("data-set") == key
+        assert alphabet.evaluate("el=>el.scrollWidth <= el.clientWidth + 1"), (
+            width,
+            key,
+        )
+    page.locator("#proof-weight").press("End")
+    assert (
+        page.locator(".specimen").evaluate("el=>getComputedStyle(el).fontWeight")
+        == "900"
+    )
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.locator("#copy-snippet").click()
     assert page.evaluate("window.copied") == page.locator("#snippet").text_content()
     if width > 800:

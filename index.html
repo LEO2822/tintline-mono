@@ -178,7 +178,21 @@ paint("Hello, world!", 2);</textarea>
           <span>0O</span><span>1lI</span><span>i!j</span><span>{ }</span><span>[ ]</span
           ><span>.,;</span>
         </div>
-        <p class="alphabet">
+        <div class="proof-controls js" hidden>
+          <fieldset id="sets" aria-label="Character samples">
+            <button type="button" data-set="latin" aria-pressed="true">Latin</button>
+            <button type="button" data-set="accents" aria-pressed="false">Accents</button>
+            <button type="button" data-set="cyrillic" aria-pressed="false">Cyrillic</button>
+            <button type="button" data-set="symbols" aria-pressed="false">Symbols</button>
+            <button type="button" data-set="boxes" aria-pressed="false">Boxes</button>
+          </fieldset>
+          <label for="proof-weight">
+            Weight
+            <input type="range" min="100" max="900" value="400" id="proof-weight">
+            <output for="proof-weight" id="weight-value">400</output>
+          </label>
+        </div>
+        <p class="alphabet" aria-live="polite">
           ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789
           &amp;@#$%/?!*+-_=()&lt;&gt;
         </p>
