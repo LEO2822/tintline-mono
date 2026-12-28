@@ -41,43 +41,47 @@
   font-family: "Tintline Mono VF", ui-monospace, monospace;
 }
 
+.tintline[data-palette] {
+  color: var(--tintline-ink, inherit);
+}
+
 .tintline[data-palette="paper"],
 .tintline[data-palette="auto"] {
   font-palette: light;
   background-color: #fff;
-  color: #24232a;
+  --tintline-ink: #24232a;
 }
 
 .tintline[data-palette="ink"] {
   font-palette: dark;
   background-color: #17191d;
-  color: #eeedf1;
+  --tintline-ink: #eeedf1;
 }
 
 @media (prefers-color-scheme: dark) {
   .tintline[data-palette="auto"] {
     font-palette: dark;
     background-color: #17191d;
-    color: #eeedf1;
+    --tintline-ink: #eeedf1;
   }
 }
 
 .tintline[data-palette="clay"] {
   font-palette: --tintline-clay;
   background-color: #f8f7f2;
-  color: #342822;
+  --tintline-ink: #342822;
 }
 
 .tintline[data-palette="lagoon"] {
   font-palette: --tintline-lagoon;
   background-color: #172236;
-  color: #ecf3ff;
+  --tintline-ink: #ecf3ff;
 }
 
 .tintline[data-palette="signal"] {
   font-palette: --tintline-signal;
   background-color: #0b1118;
-  color: #fff;
+  --tintline-ink: #fff;
 }
 
 .tintline[data-comments="python"] {
