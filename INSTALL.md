@@ -246,6 +246,33 @@ import { renderCode } from "tintline-mono/render";
 const html = renderCode(source, "javascript", "auto");
 ```
 
+### Parse difficult code
+
+Download `tintline-precision.mjs` separately from the site. It runs locally during a site build. Include `tintline.css` and `tintline-tokens.css` on the published page. Readers only need the HTML, CSS and font.
+
+```js
+import { parseCode, renderTokens } from "./tintline-precision.mjs";
+
+function codeBlock(source, language) {
+  let tokens;
+  try {
+    tokens = parseCode(source, language);
+  } catch (error) {
+    if (!(error instanceof SyntaxError || error instanceof RangeError)) throw error;
+    tokens = []; // Keep incomplete or overly complex examples plain.
+  }
+  return renderTokens(source, tokens, "auto");
+}
+```
+
+Choose `javascript`, `typescript`, `jsx`, `tsx`, `python` or `rust`. Use `typescript` for angle-bracket casts. Use `tsx` for typed components.
+
+The parser understands nested expressions and multiline strings. It does not check types or resolve names. A successful parse cannot guarantee every color.
+
+It accepts up to 65,536 UTF-16 units and 10,000 colored ranges. The default time budget is 300 ms. Deep nesting, including repeated brackets inside strings, can trigger an earlier stop. For interactive use, run the parser in a worker with a timeout.
+
+The parser module bundles Lezer. Keep the license notices in the file if you redistribute it.
+
 ### Use an existing parser
 
 If your tools already identify words and strings, pass their colors to `renderTokens`. Load `tintline.css` and `tintline-tokens.css` on the page.

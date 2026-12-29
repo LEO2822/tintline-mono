@@ -156,13 +156,23 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(editor.count("data:font/woff2;base64,"), 1)
             self.assertEqual(editor.count("<script>"), 2)
             self.assertLess(len(editor.encode()), 100_000)
+            parser = (output / "tintline-precision.mjs").read_bytes()
+            self.assertLess(len(gzip.compress(parser)), 100_000)
+            self.assertNotIn(b"sourceMappingURL", parser)
+            self.assertIn(b"@lezer/rust", parser)
+            self.assertIn(b"MIT License", parser)
+            self.assertNotIn(b"@lezer", editor.encode())
+            self.assertNotIn(b"@lezer", (ROOT / "tintline-editor.js").read_bytes())
             original = bundle.read_bytes()
             release(output)
             self.assertEqual(original, bundle.read_bytes())
-            self.assertEqual(
-                (output / "SHA256SUMS").read_text(),
-                f"{sha256(original).hexdigest()}  TintlineMono.zip\n",
-            )
+            self.assertEqual(parser, (output / "tintline-precision.mjs").read_bytes())
+            manifest = [
+                f"{sha256(path.read_bytes()).hexdigest()}  {path.name}"
+                for path in sorted(output.iterdir())
+                if path.name != "SHA256SUMS"
+            ]
+            self.assertEqual((output / "SHA256SUMS").read_text().splitlines(), manifest)
             with ZipFile(bundle) as zf:
                 self.assertIsNone(zf.testzip())
                 self.assertEqual(sorted([*BUNDLE, "FILES.sha256"]), zf.namelist())

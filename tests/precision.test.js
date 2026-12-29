@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import * as shipped from "../downloads/tintline-precision.mjs";
 import { parseCode } from "../web/parse.js";
 import { renderTokens } from "../web/render.js";
 
@@ -13,7 +14,9 @@ for (const [i, line] of cases.entries()) {
     .join("");
   test(`precision ${i + 1} ${language} ${JSON.stringify(source)}`, () => {
     const tokens = parseCode(source, language);
-    renderTokens(source, tokens);
+    const exported = shipped.parseCode(source, language);
+    expect(exported).toEqual(tokens);
+    expect(shipped.renderTokens(source, exported)).toBe(renderTokens(source, tokens));
     const actual = Array(source.length).fill("plain");
     for (const [a, b, role] of tokens) actual.fill(role, a, b);
     let index = 0;

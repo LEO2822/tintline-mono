@@ -9,6 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from codeblock import embedded_css, license_details
 from tintline.base import ROOT, STYLES, WEB_CUTS
+from tintline.precision import parser_module
 
 FONTS = [
     *(f"fonts/TintlineMono-{s}.ttf" for s in [*STYLES.values(), "Variable"]),
@@ -48,6 +49,7 @@ SITE = [
     "downloads/TintlineMono.zip",
     "downloads/TintlineMono-demo.html",
     "downloads/TintlineMono-live.html",
+    "downloads/tintline-precision.mjs",
     "downloads/SHA256SUMS",
 ]
 
@@ -125,9 +127,16 @@ def release(output: Path):
     contents = {name: (ROOT / name).read_bytes() for name in BUNDLE}
     contents["FILES.sha256"] = checksums(contents)
     archive(bundle, contents)
-    (output / "SHA256SUMS").write_bytes(checksums({bundle.name: bundle.read_bytes()}))
-    (output / "TintlineMono-demo.html").write_bytes(portable_demo().encode())
-    (output / "TintlineMono-live.html").write_bytes(portable_demo(live=True).encode())
+    extras = {
+        "TintlineMono-demo.html": portable_demo().encode(),
+        "TintlineMono-live.html": portable_demo(live=True).encode(),
+        "tintline-precision.mjs": parser_module().encode(),
+    }
+    for filename, data in extras.items():
+        (output / filename).write_bytes(data)
+    (output / "SHA256SUMS").write_bytes(
+        checksums({bundle.name: bundle.read_bytes(), **extras})
+    )
 
 
 def website(output: Path):

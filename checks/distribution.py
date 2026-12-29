@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 from release import BUNDLE, SITE, checksums, portable_demo
 from tintline.base import ROOT
+from tintline.precision import parser_module
 
 MODULES = [
     "web/background.js",
@@ -149,9 +150,12 @@ def verify() -> None:
     packaged["README.md"] = (ROOT / "PACKAGE.md").read_bytes()
     verify_package(package, packaged)
     verify_zip(bundle, files | {"FILES.sha256": checksums(files)})
-    if (bundle.parent / "SHA256SUMS").read_bytes() != checksums(
-        {bundle.name: bundle.read_bytes()}
-    ):
+    downloads = {
+        path.name: path.read_bytes()
+        for path in (ROOT / name for name in SITE)
+        if path.parent == bundle.parent and path.name != "SHA256SUMS"
+    }
+    if (bundle.parent / "SHA256SUMS").read_bytes() != checksums(downloads):
         raise ValueError("Stale download checksum")
     verify_zip(website, read_sources(SITE))
     if (
@@ -162,6 +166,8 @@ def verify() -> None:
         live=True
     ).encode():
         raise ValueError("Stale portable editor")
+    if downloads["tintline-precision.mjs"] != parser_module().encode():
+        raise ValueError("Stale parser module")
     verify_consumer(package, files)
     (dist / "SHA256SUMS").write_bytes(
         checksums({path.name: path.read_bytes() for path in [website, package]})
