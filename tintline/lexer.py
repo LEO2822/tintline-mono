@@ -306,6 +306,11 @@ def numbers(rules: Rules):
     rules.variants("NumHint", Role.NUMBER, decimal)
     rules.variants("Suffix", Role.NUMBER, "uUlLfFijJsze")
     rules.group("integer", ["@vNum", "@vHex", "@vBin", "@vOct"])
+    # Mark a potential exponent in 1.e-3. The number scan below confirms
+    # both the left context and exponent digits before coloring the point.
+    rules.scan("ExponentPoint", "sub @digits period' [e E] by period.Range;", "ss01")
+    for tag in ("ss03", "ss09", "ss10"):
+        rules.stage("lookup ExponentPoint;", tag)
     # In C and Go a hexadecimal fractional part may start with a letter.
     # In Rust the same dot can introduce a field or a method.
     rules.scan(
@@ -325,6 +330,8 @@ def numbers(rules: Rules):
         sub zero.Num [o O]' lookup toOct [zero one two three four five six seven underscore];
         sub @vHex [@hexDigits underscore]' lookup toHex;
         sub @vHex period.Range' by period.Hex;
+        sub @vNum period.Range' [e E] @digits by period.Num;
+        sub @vNum period.Range' [e E] [plus hyphen] @digits by period.Num;
         sub period.Range' by period;
         sub @vHex period' lookup toHex @digits;
         sub @vHex [p P]' lookup toNum @digits;
@@ -348,6 +355,17 @@ def numbers(rules: Rules):
     """,
     )
 
+    # A trailing dot can finish a decimal, start a range or access a field.
+    rules.scan(
+        "Point",
+        """
+        ignore sub @vNum period' [@word period];
+        sub @vNum period' lookup toNum;
+        """,
+        "ss01",
+    )
+    for tag in ("ss02", "ss03"):
+        rules.stage("lookup Point;", tag)
     rules.scan("Imaginary", "\n".join(suffixes(rules, [["[j J]"]])), "ss01")
     rules.scan("Complex", "\n".join(suffixes(rules, ["i"])), "ss13")
     widths = [["[i u f]", *w] for w in ("32", "64")]
@@ -367,8 +385,6 @@ def numbers(rules: Rules):
         [
             "ignore sub @vNum period' [f F l L]' @word;",
             "sub @vNum period' lookup toNum [f F l L]' lookup toSuffix;",
-            "ignore sub @vNum period' [@word period];",
-            "sub @vNum period' lookup toNum;",
             "ignore sub @vNum [f F]' @word;",
             "sub @vNum [f F]' lookup toSuffix;",
         ]

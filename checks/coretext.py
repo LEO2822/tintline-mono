@@ -28,6 +28,7 @@ CASES = {
         " * price + adjustment",
     ],
     "ss01": [
+        "coeff = (2.E-2, 1.e3, 4.)",
         "return n // size # Python",
         "if x is None:  # skip",
         "x = LIMIT",
@@ -40,6 +41,7 @@ CASES = {
     ],
     "ss02": ["foo // 5", "x-- // --", "int x = 0; /* return */", "SELECT(KEY);"],
     "ss02,ss05": [
+        "let t = (1..4, 3., 1.e2, 4.abs());",
         "    * scale as f64;",
         "break 'outer; return 1;",
         "'outer: for n in 1..4 {",
@@ -49,6 +51,8 @@ CASES = {
         "let n: usize = 1_000usize;",
     ],
     "ss03": [
+        "CREATE MATERIALIZED VIEW v AS SELECT t.id, 1.e-3 FROM t;",
+        "COPY t FROM stdin; CREATE SCHEMA sales;",
         "   * quantity AS total,",
         "id--comment",
         "WHERE s LIKE '%\\' AND k = 'b'",
@@ -71,6 +75,7 @@ CASES = {
         "**ptr",
     ],
     "ss02,ss09": [
+        "const n = [1.e3, 1.E-2, 3.];",
         "function fn() { const string = str; }",
         "async function get() {}",
         "[...new Set(a)]",
@@ -102,6 +107,7 @@ CASES = {
         "template <typename T> requires C<T> auto f(T x) { return 0x1.8p-3; }",
     ],
     "ss02,ss13": [
+        "v := 1.e+32i + 0x1.e3p-1",
         "for _, val := range nums {",
         "type Set map[string]bool",
         "const index = iota",

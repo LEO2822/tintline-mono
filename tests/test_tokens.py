@@ -147,6 +147,22 @@ class TokenTest(ShapingTest):
             (P, "Okra, class, xyzID"), (P, " "), (K, "FROM"), (P, " jobs"), ss03=True
         )
 
+    def test_sql_commands_and_qualified_names(self):
+        self.expect(
+            (K, "Create Materialized View"),
+            (P, " public.copy "),
+            (K, "as select"),
+            (P, " t.id, "),
+            (N, ".5"),
+            (P, " "),
+            (K, "from"),
+            (P, " t "),
+            (K, "for update"),
+            ss03=True,
+        )
+        self.expect((K, "COPY"), (P, " t "), (K, "FROM"), (P, " stdin;"), ss03=True)
+        self.expect((K, "create schema"), (P, " public"), ss03=True)
+
     def test_uppercase_constants_in_language_profiles(self):
         for profile in ({"ss01": True}, {"ss02": True}, {"ss02": True, "ss05": True}):
             self.expect(
@@ -345,6 +361,37 @@ class TokenTest(ShapingTest):
         ]:
             self.expect((P, "x = "), (N, n), (P, ";"))
         self.expect((P, "v1 v1.2.3 api2 abc12 f32x x_42 $x2"))
+
+    def test_decimal_points_follow_the_language(self):
+        for mode in ("ss01", "ss03", "ss09", "ss10", "ss11", "ss12", "ss13"):
+            with self.subTest(mode=mode):
+                settings = {mode: True, "ss02": mode not in ("ss01", "ss03")}
+                self.expect(
+                    (N, "1.e-3 2.E+9 3.e0 4."),
+                    (P, ", "),
+                    (N, ".625"),
+                    (P, " x1.e4 v2.3"),
+                    **settings,
+                )
+        self.expect(
+            (N, "1"),
+            (P, ".."),
+            (N, "4"),
+            (P, " "),
+            (N, "3."),
+            (P, " "),
+            (N, "1"),
+            (P, ".e2 "),
+            (N, "2"),
+            (P, "."),
+            (F, "abs"),
+            (P, "()"),
+            ss02=True,
+            ss05=True,
+        )
+        for mode in ("ss11", "ss12", "ss13"):
+            self.expect((N, "0x1.e3p-1"), ss02=True, **{mode: True})
+        self.expect((N, "3"), (P, ". End"))
 
     def test_c_suffixes_finish_at_a_token_boundary(self):
         for feature in ("ss11", "ss12"):
