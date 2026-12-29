@@ -31,6 +31,11 @@ test("TypeScript declarations, typed catches and optional tuple members", () => 
   }
 });
 
+test("large shorthand object exports stay expressions", () => {
+  const names = Array.from({ length: 50 }, (_, i) => `item${i}`).join(", ");
+  expect(ts.parse(`export default {${names}};`).toString()).toContain("ObjectExpression");
+});
+
 test("modern Python strings, type defaults, empty patterns and bare yield", () => {
   const py = python.configure({ strict: true });
   for (const prefix of ["t", "T", "rt", "Tr", "tR", "RT", "f", "Fr"]) {

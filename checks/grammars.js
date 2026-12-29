@@ -41,7 +41,24 @@ const additions = {
       'kw<"import"> "(" expressionNoComma ")"',
       'kw<"import"> "(" expressionNoComma ("," expressionNoComma?)? ")"',
     ],
-    ["ExportDeclaration {\n", '$&  Decorator+ kw<"export"> kw<"default">? ClassDeclaration |\n'],
+    [
+      "ExportDeclaration {\n",
+      '$&  Decorator+ kw<"export"> kw<"default">? ClassDeclaration |\n' +
+        '  kw<"export"> ckw<"as"> tskw<"namespace"> VariableName semi |\n' +
+        '  kw<"export"> kw<"import"> VariableDefinition "=" expression semi |\n',
+    ],
+    ["CallSignature { ParamTypeList", "CallSignature { TypeParamList? ParamTypeList"],
+    [
+      '@extend[@name=new]<word, "new"> ParamTypeList',
+      '@extend[@name=new]<word, "new"> TypeParamList? ParamTypeList',
+    ],
+    ["classPropName\n  functionSignature", "classPropName Optional?\n  functionSignature"],
+    // Avoid interpreting a long list of shorthand properties as an assignment.
+    ["PatternProperty {", "PatternProperty[@dynamicPrecedence=-1] {"],
+    [
+      "(VariableName | MemberExpression | ArrayPattern | ObjectPattern) ~assign",
+      "(VariableName | MemberExpression | ArrayPattern | ObjectPattern | ArrayExpression) ~assign",
+    ],
     ['kw<"class"> VariableDefinition TypeParamList?\n  (', 'kw<"class"> classHeader\n  ('],
     [
       "\nClassDeclaration {\n",
