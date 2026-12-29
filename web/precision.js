@@ -43,7 +43,13 @@ let sample = null;
 let dirty = false;
 let fastFrame;
 let savedTokens;
-const load = () => (program ??= workerBlob(byId("engine").textContent));
+function load() {
+  program ??= workerBlob(byId("engine").textContent).catch((error) => {
+    program = null;
+    throw error;
+  });
+  return program;
+}
 const runner = createRunner(load, publish);
 enableCheck(load, checks);
 
@@ -88,6 +94,12 @@ field.addEventListener("scroll", followSource);
 function publish({ html, reason, tokens }) {
   if (!pending || pending.text !== field.value || pending.language !== language.value) return;
   if (dirty) {
+    if (reason === "worker") {
+      toggle.checked = false;
+      syncColors();
+      state("editing", "Editing", "Live color stopped. Turn it on to retry.");
+      return;
+    }
     if (editing() && enabled()) paint(tokens);
     return;
   }
@@ -144,8 +156,7 @@ function refresh(delay = 0) {
   if (composing) return;
   pending = { text, language: language.value };
   timer = setTimeout(
-    () =>
-      runner.run(text, language.value, enabled() && text.length <= editLimit ? "view" : undefined),
+    () => runner.run(text, language.value, paint && text.length <= editLimit ? "view" : undefined),
     delay,
   );
 }

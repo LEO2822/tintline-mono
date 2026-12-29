@@ -222,3 +222,35 @@ def check_worker_failure(browser, start, errors, wait):
             assert page.locator("#save").is_disabled()
         finally:
             page.close()
+
+    init = """window.goodWorker = Worker;
+      window.starts = 0;
+      window.Worker = class {
+        constructor() { window.starts++; throw new Error('unavailable'); }
+      }"""
+    page = start(browser, errors, init=init, mobile=True)
+    try:
+        wait(page, "worker")
+        page.tap("#edit")
+        live = page.locator("#live")
+        if not live.is_visible():
+            return
+        page.locator("#status", has_text="Turn it on to retry").wait_for()
+        assert not live.is_checked()
+        field = page.locator("#source")
+        for n in range(8):
+            field.fill(f"const value = {n};")
+        page.evaluate("() => new Promise(r => setTimeout(r, 300))")
+        assert page.evaluate("window.starts") == 2
+        assert field.input_value() == "const value = 7;"
+        assert page.locator("#save").is_disabled()
+        page.evaluate("() => { window.Worker = window.goodWorker }")
+        page.tap("#preview")
+        wait(page)
+        page.tap("#edit")
+        assert not live.is_checked()
+        live.check()
+        assert page.locator("#save").is_enabled()
+        assert field.input_value() == "const value = 7;"
+    finally:
+        page.close()

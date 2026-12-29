@@ -115,16 +115,26 @@ test("discarding an edit also drops its queued follow-up", async () => {
   expect(workers[0].sent).toEqual({ source: "ready", language: "jsx" });
 });
 
-test("new drafts never keep a stalled worker alive", async () => {
+test("a stalled typing job drops all queued work until a manual retry", async () => {
   const next = Promise.withResolvers();
   runner = createRunner(() => new Blob([""]), next.resolve, 20);
   await runner.run("stalled", "javascript", "check");
   runner.run("obsolete", "javascript", "draft");
   runner.run("last", "python", "draft");
-  expect(await next.promise).toEqual({ reason: "time" });
-  expect(workers).toHaveLength(2);
-  expect(workers[1].sent.source).toBe("last");
-  for (const worker of workers) expect(worker.closed).toBe(true);
+  expect(await next.promise).toEqual({ reason: "worker" });
+  expect(workers).toHaveLength(1);
+  expect(workers[0].closed).toBe(true);
+  await runner.run("retry", "python", "view");
+  expect(workers[1].sent.source).toBe("retry");
+});
+
+test("a discarded worker failure never suspends a later session", async () => {
+  await runner.run("first", "javascript", "draft");
+  runner.cancel(true);
+  workers[0].onerror();
+  await runner.run("new", "python", "check");
+  workers[1].onmessage({ data: { tokens: [] } });
+  expect(outcomes).toEqual([{ tokens: [] }]);
 });
 
 test("a preview cuts ahead of queued edits even during worker startup", async () => {

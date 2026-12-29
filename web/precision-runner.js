@@ -50,7 +50,15 @@ export function createRunner(load, show, timeout = 1500) {
       revision++;
       clearTimeout(timer);
       busy = false;
-      if (failed) stop();
+      if (failed) {
+        stop();
+        // A queued keystroke cannot repair a failed worker. Let the editor
+        // suspend live checks until the user explicitly retries.
+        if (queued || (!obsolete && (mode === "draft" || mode === "check"))) {
+          queued = null;
+          return show({ reason: "worker" });
+        }
+      }
       if (queued) run(...queued);
       else if (!obsolete) show(result);
     }
