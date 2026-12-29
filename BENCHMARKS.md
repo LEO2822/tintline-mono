@@ -3,12 +3,13 @@
 **Use the font alone for short snippets. Use [Precision](INSTALL.md#parse-difficult-code) for complicated examples in its six supported modes.**
 
 - Regular costs 47,952 bytes on the web. It requires no script.
-- For multiline editing, the optional small helper adds 4,961 compressed bytes. The large helper adds 6,976.
+- For multiline editing, the optional small helper adds 4,952 compressed bytes. The large helper adds 6,998.
 - For a finished page, run the [parser during the build](INSTALL.md#use-the-parser-in-a-site-build). Readers download no parser.
 - See [device coverage](reports/devices.md) for what ran on Android, macOS and desktop browsers.
 
-Measurements used an Apple M4 Max on macOS 27.3 arm64 on 29 December 2026 local time. The release source is revision `618a6e6`.
-The results cover these files, settings and machine.
+Measurements used an Apple M4 Max on macOS 27.3 arm64 on 29 December 2026 local time.
+The phone layout tests and download sizes use the files in `3fa26f7`. The earlier desktop benchmarks used `618a6e6`.
+The font files and parser module are unchanged. The syntax comparison also passed on the new build.
 
 ## Difficult syntax
 
@@ -82,13 +83,36 @@ The new rules raised Regular from 45,856 bytes in 0.3.0 to 47,952. Its median mi
 | Web option | Script bytes | Extra style bytes | Total added bytes |
 | --- | ---: | ---: | ---: |
 | Font only | 0 | 0 | 0 |
-| Live text box | 4,476 | 485 | 4,961 |
-| Large editor | 6,491 | 485 | 6,976 |
+| Live text box | 4,479 | 473 | 4,952 |
+| Large editor | 6,525 | 473 | 6,998 |
 | Precision during a site build | 0 | 711 | 711 |
 
 These are separate gzip level 6 sizes, beyond one web font and the 921-byte base stylesheet. Choose one editing helper at most.
 Build-time output includes extra HTML spans. The optional parser module costs 99,365 bytes with gzip if delivered to the browser.
-The standalone live editor is 94,703 bytes. The standalone Precision editor is 226,197 bytes. Each includes Regular and works offline.
+The standalone live editor is 94,877 bytes. The standalone Precision editor is 228,570 bytes. Each includes Regular and works offline.
+
+## Typing at phone width
+
+The [test](checks/mobile_benchmark.py) used offline Chromium 161.0.8219.4 on the Mac at 390 by 850 CSS pixels with touch enabled.
+It verified paste, undo, redo and copy using an isolated clipboard. It then typed inside a multiline comment.
+Each row covers 64 keystrokes after warm-up. The test checked the text after every four keys.
+
+| Editor | Lines | Input, p95 | First frame layout, p95 | Draft result, p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Precision, colors off | 43 | 1.0 ms | 16.7 ms | N/A |
+| Precision, native colors | 43 | 0.9 ms | 17.0 ms | 19.2 ms |
+| Precision, separate layer | 43 | 1.6 ms | 16.6 ms | 17.2 ms |
+| Live | 43 | 0.8 ms | 18.2 ms | N/A |
+| Precision, colors off | 403 | 1.9 ms | 16.9 ms | N/A |
+| Precision, native colors | 403 | 0.9 ms | 17.6 ms | 24.0 ms |
+| Precision, separate layer | 403 | 4.1 ms | 16.3 ms | 19.1 ms |
+| Live | 403 | 1.4 ms | 18.0 ms | N/A |
+
+The 95th percentile (p95) describes the slower end of each set. Input measures `beforeinput` to the last `input` handler.
+Frame layout measures keydown to the first animation frame after reading the field height.
+Draft time measures keydown to the background reply. All 256 Precision drafts covered exactly the comment.
+Live uses a different helper with no background replies. The timings overlap and exclude physical display latency.
+The [raw results](reports/mobile.json) include medians and file hashes. They cannot predict phone speed or battery life.
 
 ## Large pastes
 
@@ -227,6 +251,7 @@ uv run --locked -m checks.benchmark --variable --samples 41 --reference .work/Ge
 uv run --locked -m checks.layout --samples 41 --reference .work/GeistMonoHighlight.woff2
 uv run --locked -m checks.live_benchmark --division
 uv run --locked -m checks.live_benchmark --large
+uv run --locked -m checks.mobile_benchmark --cycles 16
 uv run --locked -m checks.paste --samples 3
 bun checks/incremental.js
 bun checks/parser_benchmark.js

@@ -8,12 +8,31 @@ The [test report](../BENCHMARKS.md) gives the hardware, browser versions, accura
 | Environment | Result |
 | --- | --- |
 | macOS, Chromium, Firefox and WebKit | Fonts, playground, live editing, Precision and exported pages passed in all three test engines. |
-| Android 17, Pixel 10 emulator, Chrome | Verified the live editor in SQL and MySQL. Precision loaded its font and passed the six built-in parser checks. |
+| Android 17, Pixel 10 emulator, Chrome | Both editors kept JavaScript comments and strings colored while editing. Precision loaded its font and passed the six built-in parser checks. |
+| Physical OnePlus, Chrome | Screenshots from the earlier build show font colors, six passing checks, a correct Preview and an opened HTML export. The new typing mode still needs a hardware test. |
 | macOS Core Text | Glyphs and positions matched HarfBuzz on 1,620 runs. Regular, Bold and ten variable weights covered 135 cases each. |
-| Windows, iPhone, iPad and physical Android | No hardware run. WebKit on macOS does not establish mobile Safari support. |
+| Windows, iPhone and iPad | No hardware run. WebKit on macOS does not establish mobile Safari support. |
 | Assistive technology | Inspected Android control labels and keyboard behavior in automated browser tests. No real screen reader or physical input method session. |
 
-### Android details
+### Android typing check
+
+The first OnePlus test showed the bug. The same line appeared as code inside a comment and a multiline string.
+Tapping Preview fixed both colors. The new editors also apply the helper while typing.
+
+The [Live screenshot](android-live-typing.png) and [Precision screenshot](android-precision-typing.png) show the same line in three places on the emulator.
+Both fields had focus in Edit. No switch to Preview was needed.
+
+| Where `return "blue";` appears | Expected in Ink | Observed |
+| --- | --- | --- |
+| Multiline comment | All gray | Both passed |
+| Function body | Pink keyword and green string | Both passed |
+| Unfinished multiline string | All green | Both passed |
+
+After the closing backtick, Precision completed Preview and enabled Save HTML.
+The emulator received automated input. A physical keyboard app could behave differently during suggestions, selection or word composition.
+These screenshots predate the final changes to background work and status text.
+
+### Additional Android checks
 
 Chrome opened a loopback-only copy of the 25 files in the site ZIP. The test used the Ink palette and a virtual device.
 It did not use a physical phone, public URL or sync service.
@@ -24,25 +43,30 @@ It did not use a physical phone, public URL or sync service.
   Backtick names stayed plain. A separate `#` comment and a spaced `--` comment turned gray.
 - An earlier Precision pass used a template string containing Japanese text, an expression, a regular expression and an accented comment.
   After editing and switching views, all six lines remained intact. We repeated the built-in checks with the final download.
-- Desktop automation verified downloaded pages. Mobile saving, opening a local file from a phone's file manager and screen reader speech remain unverified.
+- The earlier OnePlus export opened from the phone's downloads. The latest build's download path passed desktop automation.
 
 ## Automatic release checks
 
 `bun run release` builds inside a temporary folder, runs the checks and installs the results locally. It never publishes.
 
-- 126 Python tests and 330 JavaScript tests passed. The text scanners also agreed on 10,000 generated inputs.
+- 136 Python tests and 335 JavaScript tests passed. The text scanners also agreed on 10,000 generated inputs.
 - [30,000 completed random edits](../checks/edits.js) matched fresh scans, including cases with interrupted work and non-ASCII text.
 - The [playground](../checks/playground.py) passed at widths of 320, 390, 768 and 1,440 CSS pixels in all three engines.
 - The [font checks](../checks/web_fonts.py) cover scripts disabled, missing fonts, print, forced colors, palettes and subsets.
 - [Live checks](../checks/live.py) cover selection, scrolling, form reset, composition events, teardown and failed drawing.
 - [Large editor checks](../checks/large.py) include isolated clipboard, drag, cut, undo, composition and oversized input cases. Faster paste tests use Chromium only.
 - [Precision checks](../checks/precision.py) cover export, palette colors, failed workers, recovery after reload and touch layouts at five widths from 320 to 768 CSS pixels.
+- [Phone editing tests](../checks/precision_touch.py) cover Japanese composition, rotation, selection, wrapping, scrolling, broken browser support and a hidden tab.
+  Chromium received composition updates through its input API. Firefox and WebKit received simulated composition events.
+- In all three engines, 100 changes within one frame sent only the latest draft.
+  After settling, the editor requested no new frames or jobs during a 350 ms check. Simulated tab hiding stopped the worker.
+- The [phone layout benchmark](mobile.json) ran separately on the Mac. It verified paste, undo, redo, copy and 512 keystrokes across eight cases.
 - [Parser limits](../tests/parser_limits.test.js) exercise all six modes near 65,536 units. Inputs must finish with valid ranges or an explicit fallback.
 - The [distribution checks](../checks/distribution.py) compare archive contents and install the package offline in a temporary consumer project.
 
-A clean source archive of `618a6e6` built offline using Python 3.12.16, Bun 1.5.0, local dependency caches and installed test browsers.
-All 21 outputs matched the Python 3.15.3 build byte for byte. Explicit compression settings keep the embedded parser stable across these Python versions.
-We checked all six download hashes, the two distribution hashes and the 18 file hashes inside the font ZIP.
+A separate clean copy of the release inputs at `3fa26f7` built offline with Python 3.12.16, Bun 1.5.0 and local dependency caches.
+It passed the unit tests and the package installation check. All 21 outputs matched the Python 3.15.3 build byte for byte.
+We checked all six download hashes, both distribution hashes, all 18 font ZIP files and all 25 site ZIP files.
 
 ## Font review
 
@@ -74,6 +98,8 @@ uv run --no-project --python 3.13 --with 'fontbakery[googlefontsalwayslatest]==1
 - The font can lose context at line, tab and fallback font boundaries. The helper covers many multiline cases. It cannot validate code.
 - Precision supports six modes. Unsupported or unfinished code, deeply nested text or a timeout can lead to basic colors or a plain preview.
 - The [comparison](precision.txt) covers comments, strings and numbers. It cannot prove every other color is correct.
+- Quick colors can differ from the finished preview. The [typing limits](../INSTALL.md#parse-difficult-code) bound the work during editing.
+- A physical phone still needs checks for the composition underline, wrapped caret placement, screen reader speech and battery use.
 - At 24,999 lines, middle edits with the large helper took a median 54 ms in WebKit. The font alone took 54 ms.
 - The live layer falls back to the font beyond [its limits](../INSTALL.md#edit-across-lines). A plain browser text box can still stall during huge pastes.
 - WebKit's simulated `keyboard.insert_text` took about 54 seconds for 10,000 lines. A 100,000-line run stalled and was stopped.
@@ -86,10 +112,10 @@ Use a disposable sample. Record the operating system, app version, input method 
 
 In the [Precision editor](../downloads/TintlineMono-precision.html), choose **Check this browser**, then **Run checks**. Save and reopen a sample with the device offline.
 
-1. Open the [portable editor](../downloads/TintlineMono-live.html) offline. Confirm readable text with color disabled and at 200% zoom.
+1. Open the [portable editor](../downloads/TintlineMono-live.html) and edit the three sample lines with Multiline on. Compare with the table above.
 2. Paste tabs, emoji and multiline comments. Copy a partial selection and compare the result in a plain text editor.
 3. Enter text using a local input method. Check composition, selection, cut, undo and redo.
 4. Try a large file. Confirm the original text stays editable above the live layer limits.
 5. Enable the device screen reader. Verify each control has a name and the text is spoken once.
-6. Test light, dark and high contrast settings. Confirm the caret, selected text and focus indicators stay visible.
+6. Test light, dark and high contrast settings. Check the caret, selection and focus indicators at 200% zoom.
 7. On desktop, install a single font family. Check regular and bold, then repeat in a second editor.

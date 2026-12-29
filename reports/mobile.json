@@ -1,0 +1,17 @@
+{
+  "chromium_headless_shell": "161.0.8219.4",
+  "viewport": [390, 850],
+  "keys": ["a", "Backspace", "Enter", "Backspace"],
+  "samples_per_case": 64,
+  "files": {"precision": {"bytes": 228570, "sha256": "8504e0744d93be8217e1f286793e3719af81a2135e5e267ed514ea9e4fdaeeb4"}, "live": {"bytes": 94877, "sha256": "0ca3d39629fe3fc809ec04cfe7bf328b32a9613e302fd00a42447c7320ca82a3"}},
+  "measurements": [
+    {"mode": "off", "lines": 43, "characters": 497, "one_paste_to_layout_ms": 10.6, "beforeinput_to_input": {"p50_ms": 0.7, "p95_ms": 1}, "completed_drafts": 0, "keydown_to_draft_result": null, "keydown_to_frame_layout": {"p50_ms": 14.7, "p95_ms": 16.7}},
+    {"mode": "ranges", "lines": 43, "characters": 497, "one_paste_to_layout_ms": 16.5, "beforeinput_to_input": {"p50_ms": 0.7, "p95_ms": 0.9}, "completed_drafts": 64, "keydown_to_draft_result": {"p50_ms": 16.7, "p95_ms": 19.2}, "keydown_to_frame_layout": {"p50_ms": 14.8, "p95_ms": 17}},
+    {"mode": "layer", "lines": 43, "characters": 497, "one_paste_to_layout_ms": 14.3, "beforeinput_to_input": {"p50_ms": 1.0, "p95_ms": 1.6}, "completed_drafts": 64, "keydown_to_draft_result": {"p50_ms": 15.55, "p95_ms": 17.2}, "keydown_to_frame_layout": {"p50_ms": 14.7, "p95_ms": 16.6}},
+    {"mode": "live", "lines": 43, "characters": 497, "one_paste_to_layout_ms": 1.5, "beforeinput_to_input": {"p50_ms": 0.6, "p95_ms": 0.8}, "completed_drafts": 0, "keydown_to_draft_result": null, "keydown_to_frame_layout": {"p50_ms": 15.75, "p95_ms": 18.2}},
+    {"mode": "off", "lines": 403, "characters": 4817, "one_paste_to_layout_ms": 12.2, "beforeinput_to_input": {"p50_ms": 1.1, "p95_ms": 1.9}, "completed_drafts": 0, "keydown_to_draft_result": null, "keydown_to_frame_layout": {"p50_ms": 14.4, "p95_ms": 16.9}},
+    {"mode": "ranges", "lines": 403, "characters": 4817, "one_paste_to_layout_ms": 13, "beforeinput_to_input": {"p50_ms": 0.5, "p95_ms": 0.9}, "completed_drafts": 64, "keydown_to_draft_result": {"p50_ms": 21.4, "p95_ms": 24}, "keydown_to_frame_layout": {"p50_ms": 14.95, "p95_ms": 17.6}},
+    {"mode": "layer", "lines": 403, "characters": 4817, "one_paste_to_layout_ms": 14.5, "beforeinput_to_input": {"p50_ms": 2.85, "p95_ms": 4.1}, "completed_drafts": 64, "keydown_to_draft_result": {"p50_ms": 16.5, "p95_ms": 19.1}, "keydown_to_frame_layout": {"p50_ms": 14.5, "p95_ms": 16.3}},
+    {"mode": "live", "lines": 403, "characters": 4817, "one_paste_to_layout_ms": 8.7, "beforeinput_to_input": {"p50_ms": 1.0, "p95_ms": 1.4}, "completed_drafts": 0, "keydown_to_draft_result": null, "keydown_to_frame_layout": {"p50_ms": 15.9, "p95_ms": 18}}
+  ]
+}
