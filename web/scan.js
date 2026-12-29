@@ -19,7 +19,7 @@ const digits = /(?<![\p{L}\p{N}_])(?:0[xX][\da-fA-F']+|0[bB][01']+|\d[\d']*)/uy;
 const escapeSQL = /(?<![\p{L}\p{N}_$])[Ee]'/uy;
 const lifetime = /'[\p{L}\p{N}_](?!')/uy;
 const word = /[\p{L}\p{N}_$]+/uy;
-const jsxSlash = /(?<=<)\/[\p{L}\p{N}_$.:-]*\s*>|(?<=>)\/(?=<\/)/uy;
+const jsxSlash = /(?<=<)\/[\p{L}\p{N}_$.:-]*\s*>|(?<=[^=]>\s*)\/(?=>|<\/)/uy;
 const contraction = /(?<=\p{L})'(?=\p{L})/uy;
 const operandWord =
   /^(return|throw|case|yield|await|void|typeof|delete|new|in|of|instanceof|else|do|default)$/;
@@ -48,8 +48,7 @@ function regexEnd(text, start) {
   while (i < text.length && !line.test(text[i])) {
     const c = text[i++];
     if (c === "\\") {
-      if (i === text.length || line.test(text[i])) break;
-      i++;
+      if (i < text.length && !line.test(text[i])) i++;
     } else if (c === "[") bracket = true;
     else if (c === "]") bracket = false;
     else if (c === "/" && !bracket) {
@@ -180,7 +179,7 @@ export function regions(text, language, limit = Infinity, full = false, task) {
         const quote = triple ? ch.repeat(3) : text[i];
         const character = rust && ch === "'";
         i += quote.length;
-        force = triple || !!escaped;
+        force = triple || escaped;
         while (i < text.length) {
           if (text.startsWith(quote, i)) {
             i += quote.length;

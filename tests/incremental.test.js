@@ -74,6 +74,14 @@ test("bounded steps and cancellation never expose unread or stale text", () => {
   verify('"é" '.repeat(24000), "json", dense);
 });
 
+test("edits before long JSX whitespace invalidate the closing slash", () => {
+  const gap = "\n  ".repeat(1800);
+  const suffix = `>${gap}/>/; /* a\nb */\n${"item();\n".repeat(600)}`;
+  const expression = verify(`x =${suffix}`, "typescript");
+  const component = verify(`<List<T${suffix}`, "typescript", expression);
+  verify(`x =${suffix}`, "typescript", component);
+});
+
 test("seeded replacements and partial scans match a complete scan", () => {
   let seed = 848;
   const random = (n) => {

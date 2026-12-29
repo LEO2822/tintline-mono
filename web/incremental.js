@@ -25,6 +25,9 @@ function changed(before, after) {
   // the preceding nonempty row, even when the edit is after blank lines.
   while (first && /\s/.test(before[first - 1])) first--;
   const start = first ? before.lastIndexOf("\n", first - 1) + 1 : 0;
+  // A self-closing slash can look back over blank lines to a generic
+  // component or an arrow. Do not reuse a checkpoint inside that gap.
+  while (same && /[\s>]/.test(after[after.length - same])) same--;
   const line = after.indexOf("\n", after.length - same);
   return [start, line < 0 ? Infinity : line + 1];
 }

@@ -47,3 +47,6 @@
 ["javascript","<h1>L'été arrive</h1>; ",{"comment":"/* ok\nreturn */"}]
 ["javascript","return",{"string":"'école'"},"; import",{"string":"'mód'"},"; export {x} from",{"string":"'á'"},";"]
 ["typescript","type A = T extends",{"string":"'éléphant'"}," ? true : false; x as",{"string":"'é'"},";"]
+["typescript","return <List<Item> />; ",{"comment":"/* next\nline */"}]
+["typescript","const node = <Menu<List<Item>>\n  />; ",{"string":"/ok/"},".test(item);"]
+["javascript","const gt = x => ",{"string":"/>/"},".test(x); ",{"comment":"/* next\nline */"}]

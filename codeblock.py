@@ -26,7 +26,7 @@ RAW = {
 }
 CPP_NUMBER = re.compile(r"(?:0[xX][0-9a-fA-F']+|0[bB][01']+|[0-9][0-9']*)")
 JS_WORD = re.compile(r"[\w$]+")
-JSX_SLASH = re.compile(r"(?<=<)/[\w$.:-]*\s*>|(?<=>)/(?=</)")
+JSX_SLASH = re.compile(r"(?<=<)/[\w$.:-]*\s*>")
 OPERAND = frozenset(
     [
         "return",
@@ -137,6 +137,19 @@ def _template_end(text, start):
     return len(text), False
 
 
+def _jsx_slash(text, i):
+    if JSX_SLASH.match(text, i):
+        return True
+    # A generic component can end in <List<Item> />. An arrow expression
+    # such as x => />/.test(x) still starts a regex.
+    if not text.startswith(("/>", "/</"), i):
+        return False
+    j = i
+    while j and text[j - 1].isspace():
+        j -= 1
+    return j >= 2 and text[j - 1] == ">" and text[j - 2] != "="
+
+
 def _script_tokens(text, language):
     # Numeric depths, rather than recursion, handle nested template expressions.
     templates, parentheses, blocks = [], [], []
@@ -190,7 +203,7 @@ def _script_tokens(text, language):
             if operand:
                 templates.append(0)
             yield start, i, "string", operand or ch == "}"
-        elif ch == "/" and operand and not JSX_SLASH.match(text, i):
+        elif ch == "/" and operand and not _jsx_slash(text, i):
             i = _regex_end(text, i)
             yield start, i, "string", True
             operand = False
