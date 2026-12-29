@@ -64,6 +64,7 @@
     "test:web": "uv run --locked -m checks.web_fonts && uv run --locked -m checks.playground && uv run --locked -m checks.live && uv run --locked -m checks.large && uv run --locked -m checks.precision"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.21",
     "@biomejs/biome": "2.6.11",
     "@lezer/generator": "1.8.1",
     "@lezer/highlight": "1.2.5",
