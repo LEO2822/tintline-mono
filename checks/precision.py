@@ -1,0 +1,180 @@
+"""Exercise the shipped editor and its generated pages without network access."""
+
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+from checks.precision_safety import check_edits, check_no_script, check_worker_failure
+from checks.web_fonts import contains
+from tintline.base import ROOT
+from tintline.color import PALETTES, Role
+
+EDITOR = (ROOT / "downloads/TintlineMono-precision.html").as_uri()
+
+
+def open_editor(browser, errors, *, mobile=False, init=None):
+    page = browser.new_page(
+        offline=True,
+        has_touch=mobile,
+        viewport={"width": 390 if mobile else 1280, "height": 850},
+    )
+    page.set_default_timeout(6000)
+    page.on("pageerror", errors.append)
+    page.on(
+        "request",
+        lambda req: errors.append(req.url) if req.url.startswith("http") else None,
+    )
+    if init:
+        page.add_init_script(init)
+    page.goto(EDITOR)
+    page.evaluate("document.fonts.ready")
+    return page
+
+
+def state(page, expected="ready"):
+    page.locator(f'#status[data-state="{expected}"]').wait_for()
+    assert page.locator("#save").is_enabled() == (expected == "ready")
+    if expected == "ready":
+        assert (
+            page.locator("#result code").text_content()
+            == page.locator("#source").input_value()
+        )
+
+
+def check_palettes(page):
+    text = 'const value = new Map(); /* note */ log("ok", true, 42);'
+    page.locator("#source").fill(text)
+    state(page)
+    page.add_style_tag(content="#result pre {font-size:28px}")
+    for index in range(1, len(PALETTES)):
+        name, _, colors = PALETTES[index]
+        page.select_option("#palette", name.lower())
+        image = Image.open(BytesIO(page.locator("#result").screenshot())).convert("RGB")
+        for role, color in zip(Role, colors.split(), strict=True):
+            assert contains(image, color), (name, role)
+    page.select_option("#palette", "auto")
+    for scheme, index in [("dark", 2), ("light", 1)]:
+        page.emulate_media(color_scheme=scheme)
+        image = Image.open(BytesIO(page.locator("#result").screenshot())).convert("RGB")
+        for color in PALETTES[index][2].split():
+            assert contains(image, color), (scheme, color)
+    for mode in [{"media": "print"}, {"media": "screen", "forced_colors": "active"}]:
+        page.emulate_media(**mode)
+        assert page.locator("#result").evaluate("""e => {
+          const ink = getComputedStyle(e.firstElementChild).color;
+          return [...e.querySelectorAll("span")].every(s => getComputedStyle(s).color === ink);
+        }"""), mode
+    page.emulate_media(media="screen", forced_colors="none")
+
+
+def check_download(page, directory):
+    field = page.locator("#source")
+    source = (
+        "\n/* <img src=x onerror=alert(1)> & </pre></code> */\n"
+        "const t = `🌱 ${n+1} </script><script>window.bad=true</script>`;\n"
+        "// العربية 𝒙\n\n"
+    )
+    field.fill(source)
+    page.select_option("#palette", "lagoon")
+    state(page)
+    with page.expect_download() as download:
+        page.locator("#save").click()
+    path = directory / "saved.html"
+    download.value.save_as(path)
+    html = path.read_text(encoding="utf-8")
+    assert len(html.encode()) < 90_000
+    assert "<script" not in html.lower() and "<img" not in html.lower()
+    assert "SIL OPEN FONT LICENSE" in html and "@lezer" not in html
+    assert html.count("data:font/woff2;base64,") == 1
+    page.goto(path.as_uri())
+    page.evaluate("document.fonts.ready")
+    assert page.locator("code").text_content() == source
+    assert not page.locator("script, img, iframe, link").count()
+    assert page.locator("pre.tintline").get_attribute("data-palette") == "lagoon"
+    assert page.locator('[data-token="number"]').text_content() == "1"
+    assert page.evaluate("document.fonts.check('16px \"Tintline Mono\"')")
+
+
+def check_desktop(browser, directory, errors):
+    page = open_editor(browser, errors)
+    try:
+        state(page)
+        assert page.evaluate("""[...document.fonts].some(f =>
+          f.status==="loaded" && f.family.includes("Tintline Mono"))""")
+        assert not page.locator(".tabs").is_visible()
+        samples = set()
+        for language in ("javascript", "typescript", "jsx", "tsx", "python", "rust"):
+            page.select_option("#language", language)
+            state(page)
+            samples.add(page.locator("#source").input_value())
+            assert page.locator("#result span").count() > 5, language
+        assert len(samples) == 6
+        page.select_option("#language", "javascript")
+        state(page)
+        check_edits(page, state)
+        page.select_option("#language", "javascript")
+        check_palettes(page)
+        check_download(page, directory)
+    finally:
+        page.close()
+
+
+def check_phone(browser, errors):
+    page = open_editor(browser, errors, mobile=True)
+    try:
+        state(page)
+        field = page.locator("#source")
+        assert not field.is_visible() and page.locator("#result").is_visible()
+        for width in (320, 360, 390, 412, 768):
+            page.set_viewport_size({"width": width, "height": 840})
+            assert page.evaluate(
+                "document.documentElement.scrollWidth <= innerWidth"
+            ), width
+            for control in ("#language", "#palette", "#save", "#edit", "#preview"):
+                box = page.locator(control).bounding_box()
+                assert box["height"] >= 44, (width, control, box)
+        page.set_viewport_size({"width": 412, "height": 880})
+        page.tap("#edit")
+        assert field.is_visible() and not page.locator("#result").is_visible()
+        text = 's = f"""{row["label"]}\n{value + 7} days"""\n# 🌱'
+        field.fill(text)
+        page.select_option("#language", "python")
+        field.evaluate("e => e.setSelectionRange(3, 13)")
+        page.tap("#preview")
+        state(page)
+        assert page.locator('[data-token="number"]').text_content() == "7"
+        assert page.locator("#result").is_visible()
+        page.tap("#edit")
+        assert field.input_value() == text
+        assert field.evaluate("e => [e.selectionStart, e.selectionEnd]") == [3, 13]
+        page.set_viewport_size({"width": 1050, "height": 700})
+        assert field.is_visible() and page.locator("#result").is_visible()
+    finally:
+        page.close()
+
+
+def main():
+    with TemporaryDirectory(dir=ROOT / ".work") as folder, sync_playwright() as pw:
+        for engine in (pw.chromium, pw.firefox, pw.webkit):
+            browser = engine.launch()
+            errors = []
+            try:
+                check_desktop(browser, Path(folder), errors)
+                check_phone(browser, errors)
+                check_no_script(browser, EDITOR)
+                check_worker_failure(browser, open_editor, errors, state)
+                assert not errors, errors
+                print(
+                    engine.name,
+                    "precision editor and offline export passed",
+                    flush=True,
+                )
+            finally:
+                browser.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -61,7 +61,7 @@
     "release": "bun run check && uv run --locked -m checks.package",
     "check": "biome check . && uv run --locked ruff check . && uv run --locked ruff format --check .",
     "test": "bun run build:grammars && uv run --locked -m unittest && bun test ./tests",
-    "test:web": "uv run --locked -m checks.web_fonts && uv run --locked -m checks.playground && uv run --locked -m checks.live && uv run --locked -m checks.large"
+    "test:web": "uv run --locked -m checks.web_fonts && uv run --locked -m checks.playground && uv run --locked -m checks.live && uv run --locked -m checks.large && uv run --locked -m checks.precision"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
