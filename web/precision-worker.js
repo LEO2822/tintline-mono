@@ -15,12 +15,13 @@ self.onmessage = ({ data: { source, language, mode } }) => {
       source.length <= editLimit && tokens.length <= rangeLimit
         ? { text: source, language, tokens }
         : null;
-    if (editing) return self.postMessage({ tokens: previous?.tokens });
+    if (editing) return self.postMessage(previous ? { tokens } : rough());
     const html = renderTokens(source, tokens);
-    self.postMessage(mode === "view" ? { html, tokens: previous?.tokens } : { html });
+    self.postMessage(mode === "view" ? { html, ...(previous ? { tokens } : rough()) } : { html });
   } catch (error) {
     const reason = error instanceof SyntaxError ? "syntax" : error.message;
-    if (editing && reason === "syntax") return self.postMessage(rough());
+    if (editing && ["syntax", "time", "tokens", "complexity"].includes(reason))
+      return self.postMessage(rough());
     self.postMessage({ reason });
   }
 };

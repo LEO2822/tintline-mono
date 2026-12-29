@@ -14,13 +14,15 @@ class DraftTest(unittest.TestCase):
     def setUpClass(cls):
         cls.worker = bundle_script("precision-worker")
 
-    def send(self, *messages):
+    def send(self, *messages, slow=False):
         script = (
             """
 globalThis.self = {postMessage:result=>console.log(JSON.stringify(result))};
 """
             + self.worker
         )
+        if slow:
+            script += "\nlet ms=0;performance.now=()=>ms+=100;\n"
         script += f"\nconst messages={json.dumps(messages)};\n"
         script += """
 for (const [source,language,mode] of messages) {
@@ -110,3 +112,22 @@ for (const [source,language,mode] of messages) {
         self.assertIsNone(bad["tokens"])
         self.assertEqual(unicode["tokens"][1], [6, 11, "keyword"])
         self.assertIn([23, 24, "number"], unicode["tokens"])
+
+    def test_a_slow_or_dense_parse_cannot_erase_a_useful_draft(self):
+        for source in (
+            "".join(f"let v{i}: Foo<Bar> = z;\n" for i in range(340)),
+            "const v = " + "[" * 200 + "1" + "]" * 200,
+        ):
+            fast, settled = self.send(
+                (source, "typescript", "draft"),
+                (source, "typescript", "check"),
+            )
+            self.assertTrue(fast["tokens"])
+            self.assertEqual(fast, settled)
+            self.assertNotIn("html", settled)
+        source = "const count = 3;\n"
+        fast, timed_out = self.send(
+            (source, "javascript", "draft"), (source, "javascript", "check"), slow=True
+        )
+        self.assertTrue(fast["tokens"])
+        self.assertEqual(fast, timed_out)
