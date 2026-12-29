@@ -1,0 +1,95 @@
+ASCII, both scanners agree
+528 files {'c': 39, 'cpp': 41, 'go': 64, 'javascript': 64, 'json': 64, 'python': 64, 'rust': 64, 'sql': 64, 'typescript': 64}
+Content SHA-256 f8c45b347bc0204870374da47f13396cddb368e49ddd58d91bf341d9cc0e8c50
+
+Geist Mono Highlight c615ddc52e1d5af6b2e8cb4e6f984ab309ddbe6cd4e98615c227da8a53e84ab8
+
+Mode default font settings
+language      characters    strings      comments      numbers      keywords
+Each pair is precision and recall (%). A dash means no predicted or reference characters.
+c              501,353   85.9/ 97.8   94.7/ 64.1   74.8/ 72.0   57.0/ 83.4
+cpp            141,430   81.5/ 99.4   84.6/ 98.7   97.5/ 76.2   58.6/ 71.7
+go             218,260   94.8/ 97.5   98.9/ 90.1   85.7/ 93.1   69.0/ 69.6
+javascript      42,156   99.4/ 91.3   97.8/ 90.3   77.9/ 99.6   87.2/ 96.8
+json            16,262   99.7/ 99.8   90.5/ 75.3      -/    -   99.1/100.0
+python         357,163   99.4/ 52.9   94.0/ 99.9   89.4/ 95.8   41.1/ 73.4
+rust           594,957   88.6/ 63.9   98.5/ 96.2   59.5/ 80.2   43.8/ 75.3
+sql             48,877   90.3/ 89.1   94.0/ 96.6   91.1/ 48.6   90.6/ 42.6
+typescript     210,659   96.0/ 87.7   97.2/ 90.9   63.7/ 92.0   81.8/ 72.3
+total        2,131,117   94.4/ 71.1   96.5/ 84.8   77.4/ 76.8   58.1/ 71.5
+Group      match  predicted  reference
+string    228,467    242,043    321,125
+comment   508,380    526,839    599,203
+number    10,669     13,778     13,898
+keyword   116,861    201,157    163,511
+
+Tintline Mono Regular e2019369d9a5dd929a6a7821fbd9f7150dfcf1a875197c8db19972504b094587
+
+Mode default font settings
+language      characters    strings      comments      numbers      keywords
+Each pair is precision and recall (%). A dash means no predicted or reference characters.
+c              501,353   95.2/100.0   97.1/ 59.8   77.1/ 94.7   71.8/ 96.3
+cpp            141,430   89.7/ 99.5   86.1/100.0   97.7/ 93.6   87.3/ 96.8
+go             218,260   96.4/100.0  100.0/ 90.2   87.6/100.0   96.4/ 95.1
+javascript      42,156   99.2/ 91.3  100.0/ 95.7   83.4/ 99.6   77.5/ 99.0
+json            16,262   99.9/100.0  100.0/ 80.5      -/    -   98.5/100.0
+python         357,163   98.5/ 53.5   99.7/ 98.5   85.5/ 99.8   59.3/ 97.6
+rust           594,957   97.7/ 60.2   99.8/ 96.2   54.9/ 97.1   53.0/ 96.8
+sql             48,877   90.7/ 91.2  100.0/ 97.9   99.3/ 57.9   90.5/ 46.1
+typescript     210,659   92.3/ 88.8   99.7/ 90.6   68.4/ 98.8   92.1/ 80.2
+total        2,131,117   96.5/ 71.3   98.6/ 83.3   77.7/ 94.5   71.9/ 86.9
+Group      match  predicted  reference
+string    229,031    237,393    321,125
+comment   499,234    506,276    599,203
+number    13,138     16,907     13,898
+keyword   142,056    197,458    163,511
+
+Mode font with language profile
+language      characters    strings      comments      numbers      keywords
+Each pair is precision and recall (%). A dash means no predicted or reference characters.
+c              501,353   94.5/100.0  100.0/ 59.4   76.8/ 95.7   85.3/ 98.3
+cpp            141,430   89.2/ 99.5  100.0/100.0   96.8/ 94.9   93.4/ 98.9
+go             218,260   96.4/100.0  100.0/ 90.2   87.6/100.0   98.1/100.0
+javascript      42,156   99.2/ 92.2  100.0/ 95.7   83.7/ 99.6   97.0/ 99.1
+json            16,262   99.9/100.0  100.0/ 80.5      -/    -   98.5/100.0
+python         357,163   98.6/ 53.5   99.5/100.0   85.7/ 99.8   73.2/100.0
+rust           594,957   97.7/ 60.2   99.8/ 96.1   54.9/ 97.1   59.9/ 97.6
+sql             48,877   96.0/ 89.4  100.0/ 98.9   99.3/ 57.9   88.1/ 62.3
+typescript     210,659   92.3/ 97.8   99.7/ 90.6   78.8/ 98.8   93.9/ 80.6
+total        2,131,117   96.5/ 72.3   99.8/ 83.3   77.6/ 95.2   80.6/ 90.6
+Group      match  predicted  reference
+string    232,207    240,657    321,125
+comment   499,021    499,774    599,203
+number    13,237     17,052     13,898
+keyword   148,063    183,626    163,511
+
+Mode multiline hints
+language      characters    strings      comments      numbers      keywords
+Each pair is precision and recall (%). A dash means no predicted or reference characters.
+c              501,353   95.3/100.0  100.0/100.0   92.6/ 95.7   90.6/ 98.3
+cpp            141,430   89.2/ 99.5  100.0/100.0   96.8/ 94.9   93.4/ 98.9
+go             218,260  100.0/100.0  100.0/100.0  100.0/100.0  100.0/100.0
+javascript      42,156  100.0/100.0  100.0/100.0  100.0/100.0   97.4/ 99.1
+json            16,262   99.9/100.0  100.0/ 80.5      -/    -   98.5/100.0
+python         357,163   99.3/ 99.9  100.0/100.0  100.0/ 99.8   85.4/100.0
+rust           594,957  100.0/ 99.6  100.0/100.0   95.4/ 97.1   61.3/ 97.6
+sql             48,877   79.7/ 99.3  100.0/100.0  100.0/ 56.6   88.6/ 61.0
+typescript     210,659   99.6/100.0  100.0/100.0   84.8/100.0   94.9/ 80.7
+total        2,131,117   98.6/ 99.9  100.0/100.0   94.6/ 95.2   84.0/ 90.4
+Group      match  predicted  reference
+string    320,693    325,228    321,125
+comment   599,117    599,117    599,203
+number    13,234     13,985     13,898
+keyword   147,811    176,005    163,511
+
+UTF-8 parser sample, includes JSX and TSX
+404 files {'javascript': 96, 'jsx': 9, 'python': 96, 'rust': 94, 'tsx': 13, 'typescript': 96}
+Content SHA-256 b8fd3d7586252600b58a6f3b0d22fabd66256e7ce04c638b694e537868a783b1
+Language Files Parsed Unscored Rejected Visible Marked FontWrong FontMissed HelperWrong HelperMissed ParserWrong ParserMissed
+javascript 96 96 0 0 121638 56162 1053 3272 69 44 0 0
+jsx 9 9 0 0 4036 1355 1 107 18 0 0 0
+python 96 96 0 0 504837 267407 3253 75856 2780 193 62 0
+rust 94 94 0 0 914430 441197 4162 52563 128 526 2 100
+Total 404 404 0 0 1904998 886657 13735 139175 4032 816 64 100
+tsx 13 13 0 0 4635 1280 12 0 5 0 0 0
+typescript 96 96 0 0 355422 119256 5254 7377 1032 53 0 0

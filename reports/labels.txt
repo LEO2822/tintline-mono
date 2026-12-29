@@ -1,0 +1,50 @@
+brotli-1.2.1.tar.gz sha256:02b2f7b5a83485efe448a44ddf7983def05c3bb1dcf917d4f7154070260e13de
+cffi-2.1.1.tar.gz sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be
+playwright-1.66.1.tar.gz sha256:c9a5b33627171be1ad3c917b3712d6fa6d0a8bc18b43159c362da115ee79c231
+ruff-0.17.8.tar.gz sha256:8e95a0096bebf3ac5d6eb70e10ec8c72be80d33591d6edd1c5c6bc999650f248
+uharfbuzz-0.57.0.tar.gz sha256:55136df18a9dd09fec36d1ceb77965f3108de6d86c338b3825feedb0730d84b7
+sqlc-1.29.0.zip sha256:c7e715fb5d4053d0c685b8955d642a89f10bdd9990cbe9476361f7e7385158a6
+zod-4.1.12.tgz sha256:2ef9d7a7d822b059c9bd21f87caa4fdc48220d437353678984df942fb67b43fa
+Precision and recall are percentages. Neither view changes the reference colors.
+
+First, 352 files, language and multiline helper
+Exclusions {'builtin_or_constant': 16980, 'preprocessor': 44633, 'property_keyword': 2961}
+Sample     Group      Matches Predicted Reference Precision Recall
+all 1,360,094 non-space characters
+all        string     170,754   182,692   170,849     93.5    99.9
+all        comment    192,029   192,029   192,072    100.0   100.0
+all        number      33,594    34,075    33,708     98.6    99.7
+all        keyword    117,054   131,522   124,741     89.0    93.8
+subset 1,295,520 non-space characters
+subset     string     170,754   171,875   170,849     99.3    99.9
+subset     comment    192,029   192,029   192,072    100.0   100.0
+subset     number      33,594    33,821    33,708     99.3    99.7
+subset     keyword    117,054   119,021   121,780     98.3    96.1
+
+Reserve using explicit MySQL, 240 files, language and multiline helper
+Exclusions {'builtin_or_constant': 12841, 'preprocessor': 12774, 'property_keyword': 2603}
+Sample     Group      Matches Predicted Reference Precision Recall
+all 1,154,872 non-space characters
+all        string     209,378   211,941   209,524     98.8    99.9
+all        comment    149,843   149,843   149,843    100.0   100.0
+all        number       8,071     8,246     8,145     97.9    99.1
+all        keyword     99,893   110,427   112,092     90.5    89.1
+subset 1,126,654 non-space characters
+subset     string     209,378   210,921   209,524     99.3    99.9
+subset     comment    149,843   149,843   149,843    100.0   100.0
+subset     number       8,071     8,191     8,145     98.5    99.1
+subset     keyword     99,893   102,205   109,489     97.7    91.2
+
+Eight additional projects, 528 files, language and multiline helper
+Exclusions {'builtin_or_constant': 34591, 'lexer_error': 29, 'preprocessor': 42710, 'property_keyword': 207}
+Sample     Group      Matches Predicted Reference Precision Recall
+all 2,131,117 non-space characters
+all        string     320,693   325,228   321,125     98.6    99.9
+all        comment    599,117   599,117   599,203    100.0   100.0
+all        number      13,234    13,985    13,898     94.6    95.2
+all        keyword    147,811   176,005   163,511     84.0    90.4
+subset 2,053,580 non-space characters
+subset     string     320,693   322,822   321,125     99.3    99.9
+subset     comment    599,117   599,117   599,203    100.0   100.0
+subset     number      13,234    13,323    13,898     99.3    95.2
+subset     keyword    147,811   149,486   163,304     98.9    90.5

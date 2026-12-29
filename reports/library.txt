@@ -13,8 +13,8 @@ Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
 3,346,824 non-space characters
    string  465,184 match  474,419 predicted  902,610 reference   precision 98.05%  recall 51.54%
   comment  394,136 match  411,333 predicted  398,572 reference   precision 95.82%  recall 98.89%
-   number  47,932 match  69,575 predicted  47,960 reference   precision 68.89%  recall 99.94%
-  keyword  197,526 match  235,672 predicted  197,625 reference   precision 83.81%  recall 99.95%
+   number  47,932 match  69,592 predicted  47,960 reference   precision 68.88%  recall 99.94%
+  keyword  197,526 match  239,940 predicted  197,625 reference   precision 82.32%  recall 99.95%
 
 $ uv run --locked -m checks.accuracy --library --blocks
 fontTools 4.69.1, 360 Python files
@@ -22,5 +22,5 @@ Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
 3,346,824 non-space characters
    string  901,422 match  909,339 predicted  902,610 reference   precision 99.13%  recall 99.87%
   comment  398,569 match  398,569 predicted  398,572 reference   precision 100.00%  recall 100.00%
-   number  47,932 match  47,932 predicted  47,960 reference   precision 100.00%  recall 99.94%
-  keyword  197,532 match  213,807 predicted  197,625 reference   precision 92.39%  recall 99.95%
+   number  47,932 match  47,949 predicted  47,960 reference   precision 99.96%  recall 99.94%
+  keyword  197,532 match  216,650 predicted  197,625 reference   precision 91.18%  recall 99.95%
