@@ -158,9 +158,8 @@ def main():
     for style, weight in [
         ("Regular", None),
         ("Bold", None),
-        ("Variable", 100),
+        *(("Variable", weight) for weight in range(100, 901, 100)),
         ("Variable", 545),
-        ("Variable", 900),
     ]:
         path = ROOT / f"fonts/TintlineMono-{style}.ttf"
         for features, lines in CASES.items():
