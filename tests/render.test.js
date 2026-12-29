@@ -61,6 +61,8 @@ test("reject invalid ranges, overlaps and broken characters", () => {
   for (const invalid of [null, "text", [null], [[0, 1]], [[0, 1, "type", 2]]])
     expect(() => renderTokens("x", invalid)).toThrow(TypeError);
   expect(renderTokens("u128", [head, tail])).toContain('>u1</span><span data-token="number">28');
-  for (const bad of ["\0", "\ud800", "\udfff"])
+  for (const bad of ["\0", "\ud800", "\udfff"]) {
     expect(() => renderTokens(bad, [])).toThrow(RangeError);
+    expect(() => renderCode(bad, "javascript")).toThrow(RangeError);
+  }
 });

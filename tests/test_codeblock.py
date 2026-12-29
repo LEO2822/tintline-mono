@@ -29,6 +29,32 @@ class Inspect(HTMLParser):
 
 
 class BlockTest(unittest.TestCase):
+    def test_unrepresentable_text_never_overwrites_a_valid_export(self):
+        for bad in ["a\0b", "\ud800", "\udfff"]:
+            for export in (render, standalone):
+                with self.assertRaisesRegex(ValueError, "HTML cannot preserve"):
+                    export(bad, "javascript")
+        with TemporaryDirectory() as temp:
+            target = Path(temp) / "previous.html"
+            target.write_bytes(b"previous")
+            for data in (b"n = 3\0", b"\xf0\x80\xa1"):
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        ROOT / "codeblock.py",
+                        "-l",
+                        "python",
+                        "-o",
+                        target,
+                    ],
+                    input=data,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertNotIn(b"Traceback", result.stderr)
+                self.assertEqual(target.read_bytes(), b"previous")
+
     def test_export_stays_utf8_under_a_legacy_console_encoding(self):
         cmd = [sys.executable, ROOT / "codeblock.py", "--language", "python"]
         env = {**os.environ, "PYTHONIOENCODING": "cp1252"}

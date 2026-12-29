@@ -8,6 +8,11 @@ function escapeText(text) {
   return text.replace(/[&<>]/g, (ch) => entities[ch]);
 }
 
+function checkText(source) {
+  if (source.includes("\0") || /[\ud800-\udfff]/u.test(source))
+    throw new RangeError("Source contains NUL or an unpaired surrogate");
+}
+
 function splitsCharacter(text, offset) {
   const unit = text.charCodeAt(offset);
   return (unit >= 0xdc00 && unit < 0xe000) || (unit === 10 && text[offset - 1] === "\r");
@@ -19,8 +24,7 @@ export function renderTokens(source, tokens, palette = "ink") {
   if (typeof source !== "string" || !Array.isArray(tokens))
     throw new TypeError("Expected text and an array of tokens");
   if (!palettes.includes(palette)) throw new RangeError("Unsupported palette");
-  if (source.includes("\0") || /[\ud800-\udfff]/u.test(source))
-    throw new RangeError("Source contains NUL or an unpaired surrogate");
+  checkText(source);
   const parts = [`<pre class="tintline" data-highlight="tokens" data-palette="${palette}"><code>`];
   let at = 0;
   for (const token of tokens) {
@@ -54,6 +58,7 @@ export function renderCode(source, language, palette = "ink") {
     throw new TypeError("Expected source and language strings");
   if (!Object.hasOwn(profiles, language) || !palettes.includes(palette))
     throw new RangeError("Unsupported language or palette");
+  checkText(source);
   const text = source.replace(/\r\n?/g, "\n");
   const parts = [
     `<pre class="tintline" data-comments="${profiles[language]}" data-language="${language}" data-palette="${palette}"><code>`,

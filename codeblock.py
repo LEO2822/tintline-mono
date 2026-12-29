@@ -302,6 +302,8 @@ def regions(text, language):
 def render(source, language, palette="ink"):
     if language not in PROFILES or palette not in PALETTES:
         raise ValueError("Unsupported language or palette")
+    if "\0" in source or re.search(r"[\ud800-\udfff]", source):
+        raise ValueError("HTML cannot preserve NUL or an unpaired surrogate.")
     text = source.replace("\r\n", "\n").replace("\r", "\n")
     profile = PROFILES[language]
     output = [
@@ -412,15 +414,22 @@ def main():
         help="Include the stylesheet, one embedded web font and its license.",
     )
     args = parser.parse_args()
-    if args.source:
-        if args.output and args.output.exists() and args.output.samefile(args.source):
-            parser.error("Choose an output file different from the source.")
-        source = args.source.read_text(encoding="utf-8")
-    else:
-        sys.stdin.reconfigure(encoding="utf-8")
-        source = sys.stdin.read()
-    export = standalone if args.standalone else render
-    html = export(source, args.language, args.palette)
+    try:
+        if args.source:
+            if (
+                args.output
+                and args.output.exists()
+                and args.output.samefile(args.source)
+            ):
+                parser.error("Choose an output file different from the source.")
+            source = args.source.read_text(encoding="utf-8")
+        else:
+            sys.stdin.reconfigure(encoding="utf-8", errors="strict")
+            source = sys.stdin.read()
+        export = standalone if args.standalone else render
+        html = export(source, args.language, args.palette)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     if args.output:
         args.output.write_text(html + "\n", encoding="utf-8", newline="\n")
     else:
