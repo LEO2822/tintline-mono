@@ -20,6 +20,10 @@ from tintline.base import ROOT, VERSION
 from tintline.color import PALETTES, Role
 
 
+def gzip_size(data):
+    return len(gzip.compress(data, compresslevel=6, mtime=0))
+
+
 class ReleaseTest(unittest.TestCase):
     def test_optional_token_colors_match_the_font(self):
         css = (ROOT / "tintline-tokens.css").read_text()
@@ -29,7 +33,7 @@ class ReleaseTest(unittest.TestCase):
                 key = role.name.lower()
                 self.assertIn(f"--tl-{key}: #{color};", block)
                 self.assertIn(f' [data-token="{key}"]', css)
-        self.assertLess(len(gzip.compress(css.encode())), 768)
+        self.assertLess(gzip_size(css.encode()), 768)
 
     def test_release_identifiers_agree(self):
         package = json.loads((ROOT / "package.json").read_text())
@@ -78,8 +82,8 @@ class ReleaseTest(unittest.TestCase):
         )
         # Both files are required for editing. Count two separately compressed
         # downloads and keep their total below five decimal kilobytes.
-        script = len(gzip.compress(rebuilt))
-        style = len(gzip.compress((ROOT / "tintline-live.css").read_bytes()))
+        script = gzip_size(rebuilt)
+        style = gzip_size((ROOT / "tintline-live.css").read_bytes())
         self.assertLess(script, 4480)
         self.assertLess(style, 768)
         self.assertLess(script + style, 5000)
@@ -102,8 +106,7 @@ class ReleaseTest(unittest.TestCase):
         rebuilt = subprocess.run(args, cwd=ROOT, capture_output=True, check=True).stdout
         self.assertTrue(rebuilt == (ROOT / "tintline-editor.js").read_bytes())
         self.assertLess(
-            len(gzip.compress(rebuilt))
-            + len(gzip.compress((ROOT / "tintline-live.css").read_bytes())),
+            gzip_size(rebuilt) + gzip_size((ROOT / "tintline-live.css").read_bytes()),
             7_000,
         )
         for name in ["example.html", "tintline.css", "tintline-live.js"]:
@@ -161,7 +164,7 @@ class ReleaseTest(unittest.TestCase):
                 (output / "tintline-precision.d.mts").read_bytes(),
                 (ROOT / "web/precision-api.d.mts").read_bytes(),
             )
-            self.assertLess(len(gzip.compress(parser)), 100_000)
+            self.assertLess(gzip_size(parser), 100_000)
             self.assertNotIn(b"sourceMappingURL", parser)
             self.assertIn(b"@lezer/rust", parser)
             self.assertIn(b"MIT License", parser)

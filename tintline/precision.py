@@ -1,6 +1,7 @@
 """Bundle optional parsers separately from the font and live helper."""
 
 import gzip
+import io
 import subprocess
 from base64 import b64encode
 from hashlib import sha256
@@ -47,8 +48,11 @@ def styles(path):
 def portable_precision():
     page = (ROOT / "web/precision.html").read_text(encoding="utf-8")
     mark = (ROOT / "mark.svg").read_text(encoding="utf-8").strip()
-    worker = bundle_script("precision-worker").encode()
-    compressed = b64encode(gzip.compress(worker, mtime=0)).decode("ascii")
+    # gzip.compress varies its OS byte and default level across Python versions.
+    packed = io.BytesIO()
+    with gzip.GzipFile(fileobj=packed, mode="wb", compresslevel=9, mtime=0) as stream:
+        stream.write(bundle_script("precision-worker").encode())
+    compressed = b64encode(packed.getvalue()).decode("ascii")
     script = bundle_script("precision")
     if "</script" in script.lower() or "\r" in script:
         raise ValueError("Cannot inline parser controller")
