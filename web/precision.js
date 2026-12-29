@@ -4,6 +4,7 @@ import { liveColors } from "./precision-colors.js";
 import { createRunner, workerBlob } from "./precision-runner.js";
 
 const byId = (id) => document.getElementById(id);
+const listen = (target, event, handler) => target.addEventListener(event, handler);
 const { samples, checks } = JSON.parse(byId("examples").textContent);
 const field = byId("source");
 const language = byId("language");
@@ -80,7 +81,7 @@ function followSource() {
   });
 }
 let syncFrame;
-field.addEventListener("scroll", followSource);
+listen(field, "scroll", followSource);
 
 function publish({ html, reason, tokens }) {
   if (!pending || pending.text !== field.value || pending.language !== language.value) return;
@@ -162,9 +163,9 @@ function syncColors() {
     refresh();
 }
 
-toggle.addEventListener("change", syncColors);
-colors.addEventListener("change", syncColors);
-document.addEventListener("visibilitychange", () => {
+listen(toggle, "change", syncColors);
+listen(colors, "change", syncColors);
+listen(document, "visibilitychange", () => {
   if (document.hidden) {
     clearTimeout(timer);
     cancelAnimationFrame(fastFrame);
@@ -174,25 +175,25 @@ document.addEventListener("visibilitychange", () => {
   else syncColors();
 });
 
-field.addEventListener("compositionstart", () => {
+listen(field, "compositionstart", () => {
   composing = true;
   refresh();
 });
-field.addEventListener("compositionend", () => {
+listen(field, "compositionend", () => {
   composing = false;
   refresh();
 });
-field.addEventListener("blur", () => {
+listen(field, "blur", () => {
   if (composing) {
     composing = false;
     refresh();
   }
 });
-field.addEventListener("input", () => {
+listen(field, "input", () => {
   sample = null;
   refresh(140);
 });
-language.addEventListener("change", () => {
+listen(language, "change", () => {
   paint?.();
   if (sample !== null && field.value === sample) {
     sample = samples[language.value];
@@ -200,7 +201,7 @@ language.addEventListener("change", () => {
   }
   refresh();
 });
-palette.addEventListener("change", () => {
+listen(palette, "change", () => {
   if (editing() && enabled()) field.dataset.palette = palette.value;
   const pre = result.firstElementChild;
   if (pre) pre.dataset.palette = palette.value;
@@ -210,10 +211,10 @@ function setView(view) {
   for (const id of ["edit", "preview"]) byId(id).setAttribute("aria-pressed", String(id === view));
 }
 // Mark the focused wide pane before a keyboard or rotation shrinks the screen.
-field.addEventListener("focus", () => setView("edit"));
-result.addEventListener("focus", () => setView("preview"));
+listen(field, "focus", () => setView("edit"));
+listen(result, "focus", () => setView("preview"));
 for (const view of ["edit", "preview"]) {
-  byId(view).addEventListener("click", () => {
+  listen(byId(view), "click", () => {
     if (panes.dataset.view === view) return;
     const opening = view === "preview";
     if (opening) {
@@ -235,13 +236,13 @@ function syncLayout() {
   )
     syncColors();
 }
-compact.addEventListener("change", syncLayout);
-window.addEventListener("resize", syncLayout);
-window.addEventListener("beforeprint", () => {
+listen(compact, "change", syncLayout);
+listen(window, "resize", syncLayout);
+listen(window, "beforeprint", () => {
   if (dirty) plainPreview();
 });
 
-save.addEventListener("click", () => {
+listen(save, "click", () => {
   if (save.disabled || pending?.text !== field.value || pending?.language !== language.value) {
     refresh();
     return;
@@ -259,7 +260,7 @@ save.addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 40_000);
 });
 
-window.addEventListener("pagehide", () => {
+listen(window, "pagehide", () => {
   composing = false;
   cancelAnimationFrame(fastFrame);
   paint?.();
@@ -267,7 +268,7 @@ window.addEventListener("pagehide", () => {
   clearTimeout(timer);
   runner.close();
 });
-window.addEventListener("pageshow", (event) => {
+listen(window, "pageshow", (event) => {
   // History can restore form values after pageshow. Wait one task before
   // choosing a sample. Keep even an empty draft on a back/forward visit.
   timer = setTimeout(() => {
