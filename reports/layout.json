@@ -4,20 +4,20 @@
   "characters": 1626,
   "chromium": {
     "version": "161.0.8219.4",
-    "regular": {"bytes": 47772, "sha256": "7d5b1d0d73937fb0d4953ba5380b11341163353f680f005d3878de15ef2d3625", "repeats_per_sample": 46, "median_ms": 0.37, "p95_ms": 0.393},
-    "variable": {"bytes": 81248, "sha256": "fc7adad01ffcae19dc7506ad798dbb5651ede117decadfbd4b3697e190da4dcb", "repeats_per_sample": 43, "median_ms": 0.372, "p95_ms": 0.384},
-    "reference": {"bytes": 857216, "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4", "repeats_per_sample": 1, "median_ms": 39.8, "p95_ms": 40.6}
+    "regular": {"bytes": 47952, "sha256": "4038e513e2d0848f9778f65c3d78989dfddcbd23ea789832775b4eb0effb32db", "repeats_per_sample": 43, "median_ms": 0.374, "p95_ms": 0.395},
+    "variable": {"bytes": 81256, "sha256": "e55328b1643ec3457b760a09d9b08ef579676262d89371cd588419eaac5907c5", "repeats_per_sample": 40, "median_ms": 0.377, "p95_ms": 0.385},
+    "reference": {"bytes": 857216, "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4", "repeats_per_sample": 1, "median_ms": 39.9, "p95_ms": 40.3}
   },
   "firefox": {
     "version": "162.0.1",
-    "regular": {"bytes": 47772, "sha256": "7d5b1d0d73937fb0d4953ba5380b11341163353f680f005d3878de15ef2d3625", "repeats_per_sample": 32, "median_ms": 0.375, "p95_ms": 0.438},
-    "variable": {"bytes": 81248, "sha256": "fc7adad01ffcae19dc7506ad798dbb5651ede117decadfbd4b3697e190da4dcb", "repeats_per_sample": 32, "median_ms": 0.562, "p95_ms": 0.594},
-    "reference": {"bytes": 857216, "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4", "repeats_per_sample": 1, "median_ms": 36, "p95_ms": 36}
+    "regular": {"bytes": 47952, "sha256": "4038e513e2d0848f9778f65c3d78989dfddcbd23ea789832775b4eb0effb32db", "repeats_per_sample": 32, "median_ms": 0.375, "p95_ms": 0.438},
+    "variable": {"bytes": 81256, "sha256": "e55328b1643ec3457b760a09d9b08ef579676262d89371cd588419eaac5907c5", "repeats_per_sample": 21, "median_ms": 0.571, "p95_ms": 0.619},
+    "reference": {"bytes": 857216, "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4", "repeats_per_sample": 1, "median_ms": 35, "p95_ms": 37}
   },
   "webkit": {
     "version": "27.2",
-    "regular": {"bytes": 47772, "sha256": "7d5b1d0d73937fb0d4953ba5380b11341163353f680f005d3878de15ef2d3625", "repeats_per_sample": 100, "median_ms": 0.08, "p95_ms": 0.09},
-    "variable": {"bytes": 81248, "sha256": "fc7adad01ffcae19dc7506ad798dbb5651ede117decadfbd4b3697e190da4dcb", "repeats_per_sample": 100, "median_ms": 0.1, "p95_ms": 0.11},
-    "reference": {"bytes": 857216, "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4", "repeats_per_sample": 4, "median_ms": 2.25, "p95_ms": 2.75}
+    "regular": {"bytes": 47952, "sha256": "4038e513e2d0848f9778f65c3d78989dfddcbd23ea789832775b4eb0effb32db", "repeats_per_sample": 64, "median_ms": 0.078, "p95_ms": 0.094},
+    "variable": {"bytes": 81256, "sha256": "e55328b1643ec3457b760a09d9b08ef579676262d89371cd588419eaac5907c5", "repeats_per_sample": 64, "median_ms": 0.109, "p95_ms": 0.109},
+    "reference": {"bytes": 857216, "sha256": "2fcf2ab476212331a9695e88a32bf18e4c73184e68dd4d70835510b15a797cb4", "repeats_per_sample": 4, "median_ms": 2.5, "p95_ms": 2.75}
   }
 }
