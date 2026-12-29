@@ -1,9 +1,10 @@
 import unittest
+from itertools import product
 
 from fontTools.ttLib import TTFont
 
 from checks.benchmark import FONT
-from checks.parser_corpus import measure, python_labels
+from checks.parser_corpus import measure, parser_results, python_labels
 from tests.shaping import Shape
 
 
@@ -32,3 +33,63 @@ class ParserCorpus(unittest.TestCase):
             self.assertEqual(count["parsed"], 1)
             self.assertGreater(count["marked"], 0)
             self.assertEqual(count["parser_missed"] + count["parser_wrong"], 0)
+
+    def test_python_literals_in_generated_contexts(self):
+        expressions = [
+            "0b_101",
+            "0O17",
+            "0XAB_CD",
+            "-2.3j",
+            "1.e-2",
+            "7_500.01",
+            "1.E-2J",
+            "float('inf')",
+            "'# yes\\' and //'",
+            'r"a\\b"',
+            "b'a\\'b'",
+            "'''hello\n# line'''",
+            "f'hi {1 + 2}'",
+            "f'{{{4}}}'",
+            "rf'a\\{n}b'",
+            "fr'abc\\' {4}'",
+            "items[0:2:1]",
+            "dict(a=1, b='2')",
+            "0x1e+2",
+            'repr("😀😊")',
+            "f'{obj[\"key\"]}'",
+            "f'{1 # info\n + 2}'",
+            'f"{x:{2 + 2}.{p}f}"',
+            "f'\\N{LATIN CAPITAL LETTER A}{42}'",
+            'f"a{{}} {n!s}"',
+            'f"{x=}"',
+            "f\"{data['ok']:>{w}}\"",
+            "(lambda x:x)(1)",
+            "0.3_1e4",
+        ]
+        wrappers = [
+            "row = EXPR # p",
+            "if ok: use(EXPR)\n",
+            "a = (EXPR, 'tail')",
+            'a = f"before {EXPR} after"\n',
+            'a = f"""a\n{EXPR} // ok"""\n',
+            'a = f"{EXPR:>3}"\n',
+            "def f():\n  return EXPR\n",
+            "a = [i + EXPR for i in range(4)]\n",
+            'a = f"{EXPR # 🌏\n}"',
+        ]
+        rows = [
+            ("case.py", "python", wrap.replace("EXPR", expr).replace("\n", end))
+            for expr, wrap, end in product(expressions, wrappers, ["\n", "\r\n"])
+        ]
+        self.assertEqual(len(rows), 522)
+        for (_, _, code), result in parser_results(rows):
+            with self.subTest(code=code):
+                expected = python_labels(code)
+                self.assertIsNotNone(expected)
+                # The parser colors the conversion as part of the string.
+                # Keep this difference visible in the unadjusted corpus report.
+                if "!s}" in code:
+                    start = code.index("!s}")
+                    self.assertEqual(expected[start : start + 2], "--")
+                    expected = expected[:start] + "SS" + expected[start + 2 :]
+                self.assertEqual(result["actual"], expected)

@@ -73,7 +73,11 @@ def python_labels(text):
             start, end = (offsets[i - 1] + j for i, j in (token.start, token.end))
             # CPython counts "{{" and "}}" as a single brace at the end
             # of an interpolated string segment. Map it back to both glyphs.
-            if name.endswith("_MIDDLE") and text[end - 1 : end + 1] in ("{{", "}}"):
+            if (
+                name.endswith("_MIDDLE")
+                and token.string.endswith(("{", "}"))
+                and text[end - 1 : end + 1] in ("{{", "}}")
+            ):
                 end += 1
             labels[start:end] = mark * (end - start)
     return "".join(labels)
@@ -83,14 +87,20 @@ def marks(colors):
     return "".join(CODES.get(color, "-") for color in colors)
 
 
-def measure(rows, shape, verbose):
-    counts = defaultdict(Counter)
+def parser_results(rows):
+    rows = list(rows)
+    if not rows:
+        return
     batch = "".join(json.dumps(row) + "\n" for row in rows).encode()
     lines = subprocess.check_output(
         ["bun", "checks/lexical.js"], input=batch, cwd=ROOT
     ).splitlines()
-    for (name, _, text), raw in zip(rows, lines, strict=True):
-        result = json.loads(raw)
+    yield from zip(rows, map(json.loads, lines), strict=True)
+
+
+def measure(rows, shape, verbose):
+    counts = defaultdict(Counter)
+    for (name, _, text), result in parser_results(rows):
         language = result["language"]
         count = counts[language]
         count["files"] += 1
