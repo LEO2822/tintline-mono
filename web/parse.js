@@ -26,6 +26,7 @@ const parsers = {
   rust: rust.configure({
     props: [
       styleTags({
+        Escape: t.escape,
         '"!"': t.operator,
         'MacroInvocation/"!"': t.macroName,
       }),
