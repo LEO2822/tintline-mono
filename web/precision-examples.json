@@ -1,0 +1,114 @@
+{
+  "javascript": {
+    "lines": [
+      "// A weekend in Kyoto",
+      "const city = \"Kyoto\";",
+      "const days = 3;",
+      "",
+      "const plan = `${city}",
+      "${days - 1} nights`;",
+      "",
+      "if (/Kyoto/.test(plan)) {",
+      "  console.log(plan);",
+      "}"
+    ],
+    "check": [
+      "const match = /[/*]/i;",
+      "string",
+      "/[/*]/i"
+    ]
+  },
+  "typescript": {
+    "lines": [
+      "type Route = {",
+      "  stops: string[];",
+      "  active: boolean;",
+      "};",
+      "",
+      "const route = {",
+      "  stops: [\"Kyoto\", \"Osaka\"],",
+      "  active: true,",
+      "} satisfies Route;",
+      "",
+      "const first = route.stops[0];"
+    ],
+    "check": [
+      "get<number>(1);",
+      "call",
+      "get"
+    ]
+  },
+  "jsx": {
+    "lines": [
+      "function Station({ name }) {",
+      "  return (",
+      "    <section className=\"station\">",
+      "      {/* Labels stay readable. */}",
+      "      <h2>{name}</h2>",
+      "      {name && <span>Open</span>}",
+      "    </section>",
+      "  );",
+      "}"
+    ],
+    "check": [
+      "const a = <p>// {2}</p>",
+      "number",
+      "2"
+    ]
+  },
+  "tsx": {
+    "lines": [
+      "type Stop = { name: string };",
+      "",
+      "const stops: Stop[] = [",
+      "  { name: \"Kyoto\" },",
+      "  { name: \"Osaka\" },",
+      "];",
+      "",
+      "const view = (",
+      "  <List<Stop> rows={stops} />",
+      ");",
+      "const count = stops.length;"
+    ],
+    "check": [
+      "const a = <Row<T> tag=\"a\" />;",
+      "string",
+      "\"a\""
+    ]
+  },
+  "python": {
+    "lines": [
+      "# A weekend in Kyoto",
+      "route = {",
+      "    \"city\": \"Kyoto\", \"days\": 3",
+      "}",
+      "",
+      "msg = f\"\"\"{route[\"city\"]}",
+      "{route[\"days\"] - 1} nights\"\"\"",
+      "",
+      "print(msg)"
+    ],
+    "check": [
+      "s = f\"\"\"text\n{value + 3}\"\"\"",
+      "number",
+      "3"
+    ]
+  },
+  "rust": {
+    "lines": [
+      "/* A trip plan",
+      "   /* includes a return ticket */",
+      "   for two */",
+      "fn main() {",
+      "    let name = r#\"Kyoto\"#;",
+      "    let nights = 2u32;",
+      "    println!(\"{name}: {nights}\");",
+      "}"
+    ],
+    "check": [
+      "/* /* inner */\nend */ let x = 4;",
+      "keyword",
+      "let"
+    ]
+  }
+}

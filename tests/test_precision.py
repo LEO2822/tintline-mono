@@ -2,6 +2,7 @@
 
 import base64
 import gzip
+import json
 import re
 import unittest
 from hashlib import sha256
@@ -45,6 +46,19 @@ class PrecisionTest(unittest.TestCase):
             self.assertIn(
                 f"textarea::highlight(tl-{name}){{color:var(--tl-{name})}}", self.html
             )
+
+    def test_examples_are_inert_and_cover_each_language(self):
+        match = re.search(
+            r'<script id="examples" type="application/json">([^<]+)</script>', self.html
+        )
+        self.assertIsNotNone(match)
+        data = json.loads(match[1])
+        languages = re.findall(
+            r'<option value="([^"]+)"', self.html.split("</select>")[0]
+        )
+        self.assertEqual(list(data["samples"]), languages)
+        self.assertEqual([row[0] for row in data["checks"]], languages)
+        self.assertIn("<List<Stop>", data["samples"]["tsx"])
 
     def test_worker_program_round_trip(self):
         worker = re.search(

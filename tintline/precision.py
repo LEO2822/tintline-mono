@@ -83,6 +83,19 @@ def highlight_styles():
     return f"@media screen and (forced-colors:none){{{rules}}}"
 
 
+def editor_examples():
+    data = json.loads(
+        (ROOT / "web/precision-examples.json").read_text(encoding="utf-8")
+    )
+    return json.dumps(
+        {
+            "samples": {key: "\n".join(v["lines"]) for key, v in data.items()},
+            "checks": [[key, *v["check"]] for key, v in data.items()],
+        },
+        separators=(",", ":"),
+    ).replace("<", "\\u003c")
+
+
 def portable_precision():
     page = (ROOT / "web/precision.html").read_text(encoding="utf-8")
     mark = (ROOT / "mark.svg").read_text(encoding="utf-8").strip()
@@ -105,6 +118,9 @@ def portable_precision():
         '<link rel="stylesheet" href="sample.css">': f'<style id="export-style" media="not all">{styles("web/sample.css")}</style>',
         '<script id="engine" type="application/octet-stream"></script>': (
             f'<script id="engine" type="application/octet-stream">{compressed}</script>'
+        ),
+        '<script id="examples" type="application/json"></script>': (
+            f'<script id="examples" type="application/json">{editor_examples()}</script>'
         ),
         '<script src="precision.js"></script>': f"<script>{script}</script>",
     }

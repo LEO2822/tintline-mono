@@ -25,6 +25,7 @@ SOURCES = [
     "source/GeistMono.ttf",
     "source/OFL.txt",
     "web/precision.css",
+    "web/precision-examples.json",
     "web/precision.html",
     "web/sample.css",
 ]

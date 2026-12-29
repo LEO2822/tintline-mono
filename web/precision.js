@@ -3,68 +3,8 @@ import { editLimit } from "./draft.js";
 import { liveColors } from "./precision-colors.js";
 import { createRunner, workerBlob } from "./precision-runner.js";
 
-const samples = {
-  javascript: `// A weekend in Kyoto
-const city = "Kyoto";
-const days = 3;
-
-const plan = \`\${city}
-\${days - 1} nights\`;
-
-if (/Kyoto/.test(plan)) {
-  console.log(plan);
-}`,
-  typescript: `type Route = {
-  stops: string[];
-  active: boolean;
-};
-
-const route = {
-  stops: ["Kyoto", "Osaka"],
-  active: true,
-} satisfies Route;
-
-const first = route.stops[0];`,
-  jsx: `function Station({ name }) {
-  return (
-    <section className="station">
-      {/* Labels stay readable. */}
-      <h2>{name}</h2>
-      {name && <span>Open</span>}
-    </section>
-  );
-}`,
-  tsx: `type Stop = { name: string };
-
-const stops: Stop[] = [
-  { name: "Kyoto" },
-  { name: "Osaka" },
-];
-
-const view = (
-  <List<Stop> rows={stops} />
-);
-const count = stops.length;`,
-  python: `# A weekend in Kyoto
-route = {
-    "city": "Kyoto", "days": 3
-}
-
-msg = f"""{route["city"]}
-{route["days"] - 1} nights"""
-
-print(msg)`,
-  rust: `/* A trip plan
-   /* includes a return ticket */
-   for two */
-fn main() {
-    let name = r#"Kyoto"#;
-    let nights = 2u32;
-    println!("{name}: {nights}");
-}`,
-};
-
 const byId = (id) => document.getElementById(id);
+const { samples, checks } = JSON.parse(byId("examples").textContent);
 const field = byId("source");
 const language = byId("language");
 const palette = byId("palette");
@@ -105,7 +45,7 @@ let fastFrame;
 let savedTokens;
 const load = () => (program ??= workerBlob(byId("engine").textContent));
 const runner = createRunner(load, publish);
-enableCheck(load);
+enableCheck(load, checks);
 
 function state(key, label, message) {
   status.dataset.state = key;
