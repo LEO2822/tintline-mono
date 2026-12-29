@@ -8,12 +8,14 @@ from checks.web_fonts import contains
 from tintline.color import PALETTES, Role
 
 
-def frame(page):
+def frame(page, *, caret="hide"):
     # WebKit updates a selection on the next composited frame.
     page.evaluate(
         "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"
     )
-    shot = page.screenshot(clip={"x": 14, "y": 10, "width": 510, "height": 220})
+    shot = page.screenshot(
+        clip={"x": 14, "y": 10, "width": 510, "height": 220}, caret=caret
+    )
     return Image.open(BytesIO(shot)).convert("RGB")
 
 
@@ -64,6 +66,9 @@ def row_boxes(image):
 
 
 def check_alignment(page):
+    # A blurred field has no visible caret. Hiding it during capture changes
+    # the field's style and can stall Chromium on the 10,000-line sample.
+    page.evaluate("field.blur()")
     for weight, size, rows in [
         (400, 16, 10000),
         (700, 20, 120),
@@ -87,9 +92,9 @@ def check_alignment(page):
         assert stats[0] and 0 < stats[1] < 1100, (weight, stats)
         if weight == 700:
             assert stats[3] > 0
-        active = row_boxes(frame(page))
+        active = row_boxes(frame(page, caret="initial"))
         page.evaluate("field.dataset.multiline='off'; ctrl.refresh()")
-        native = row_boxes(frame(page))
+        native = row_boxes(frame(page, caret="initial"))
         for a, b in zip(active, native, strict=True):
             assert (
                 a and b and max(abs(x - y) for x, y in zip(a, b, strict=True)) <= 1
