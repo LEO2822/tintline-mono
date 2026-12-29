@@ -148,10 +148,14 @@ def main():
     rows = list(corpus(args.directory, args.fresh))
     with TTFont(FONT) as font:
         counts = measure(rows, Shape(font), args.verbose)
+    print_counts(counts)
+
+
+def print_counts(counts):
     print(
         "Language Files Parsed Unscored Rejected Visible Marked FontWrong FontMissed HelperWrong HelperMissed ParserWrong ParserMissed"
     )
-    counts["Total"] = sum(counts.values(), Counter())
+    counts = {**counts, "Total": sum(counts.values(), Counter())}
     for language, results in sorted(counts.items(), key=lambda x: x[0].lower()):
         columns = "files parsed unscored rejected visible marked font_wrong font_missed helper_wrong helper_missed parser_wrong parser_missed"
         print(language, *(results[key] for key in columns.split()))

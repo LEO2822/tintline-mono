@@ -4,11 +4,29 @@ from itertools import product
 from fontTools.ttLib import TTFont
 
 from checks.benchmark import FONT
+from checks.field import multilingual
 from checks.parser_corpus import measure, parser_results, python_labels
 from tests.shaping import Shape
 
 
 class ParserCorpus(unittest.TestCase):
+    def test_field_sample_is_deterministic_and_keeps_non_ascii_text(self):
+        rows = [
+            ("alpha.js", "javascript", "const 雨 = 42;\r\n".encode()),
+            ("beta.js", "javascript", "const 雨 = 42;\n".encode()),
+            ("file.json", "json", b"{}"),
+            ("sample.py", "python", b"n = 1"),
+            ("second.py", "python", b"n = 2"),
+        ]
+        sample = [(lang, text) for _, lang, text in multilingual(rows, limit=1)]
+        self.assertEqual(len(sample), 2)
+        self.assertEqual(sample[0], ("javascript", "const 雨 = 42;\n"))
+        self.assertEqual(
+            sample,
+            [(lang, text) for _, lang, text in multilingual(reversed(rows), limit=1)],
+        )
+        self.assertEqual(len(list(multilingual(rows))), 3)
+
     def test_python_source_offsets_and_escaped_braces(self):
         self.assertIsNone(python_labels("def ("))
         self.assertEqual(
