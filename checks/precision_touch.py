@@ -73,8 +73,11 @@ def check_composition(page, wait):
 
 def check_suspension(page, wait):
     field = page.locator("#source")
+    field.fill("let n = 2;\n" * 550)
+    page.locator("#status", has_text="Live color paused").wait_for()
     field.fill("/* a\nb */ let one = 1;")
     wait(page, "comment")
+    assert "paused" not in page.locator("#status").text_content()
     page.wait_for_timeout(380)
     assert page.evaluate("""async ()=>{
       const frame=window.requestAnimationFrame

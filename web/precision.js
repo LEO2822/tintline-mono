@@ -46,6 +46,7 @@ const runner = createRunner(load, publish);
 enableCheck(load, checks);
 
 function state(key, label, message) {
+  if (status.dataset.state === key && status.textContent === message) return;
   status.dataset.state = key;
   result.setAttribute("aria-busy", String(key === "pending"));
   if (status.textContent !== message) status.textContent = message;
@@ -75,6 +76,7 @@ function fallback(reason) {
 }
 
 function followSource() {
+  if (compact.matches) return;
   cancelAnimationFrame(syncFrame);
   syncFrame = requestAnimationFrame(() => {
     if (field.clientHeight && result.clientHeight) result.scrollTop = field.scrollTop;
@@ -82,6 +84,16 @@ function followSource() {
 }
 let syncFrame;
 listen(field, "scroll", followSource);
+
+function editNote(paused) {
+  state(
+    "editing",
+    "Editing",
+    paused
+      ? "Live color paused. Tap Preview to check this code."
+      : "Tap Preview to check and save.",
+  );
+}
 
 function publish({ html, reason, tokens }) {
   if (!pending || pending.text !== field.value || pending.language !== language.value) return;
@@ -92,7 +104,10 @@ function publish({ html, reason, tokens }) {
       state("editing", "Editing", "Live color stopped. Turn it on to retry.");
       return;
     }
-    if (editing() && enabled()) paint(tokens);
+    if (editing() && enabled()) {
+      paint(tokens);
+      editNote(!tokens);
+    }
     return;
   }
   if (!html) {
@@ -121,19 +136,24 @@ function refresh(delay = 0) {
   pending = null;
   savedTokens = null;
   dirty = false;
-  save.disabled = true;
-  byId("lines").textContent = "";
-  if (!edit || !field.textLength || field.textLength > editLimit) paint?.();
-  if (field.textLength > 65_536) return fallback("size");
+  if (!save.disabled) save.disabled = true;
+  const size = field.textLength;
+  const counter = byId("lines");
+  if (!edit || !size || size > editLimit) paint?.();
+  if (!size || size > 65_536) {
+    counter.textContent = "";
+    return fallback(size ? "size" : "empty");
+  }
   const text = field.value;
-  if (!text) return fallback("empty");
-  const lines = text.split("\n").length;
-  byId("lines").textContent = `${lines} ${lines === 1 ? "line" : "lines"}`;
+  let lines = 1;
+  for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1)) lines++;
+  const label = `${lines} ${lines === 1 ? "line" : "lines"}`;
+  if (counter.textContent !== label) counter.textContent = label;
   if (edit) {
     dirty = true;
     if (result.firstChild) result.replaceChildren();
-    state("editing", "Editing", "Tap Preview to check and save.");
-    if (!enabled() || text.length > editLimit) return;
+    if (!enabled() || size > editLimit) return editNote(enabled());
+    if (status.dataset.state !== "editing") editNote(false);
     pending = { text, language: language.value };
     fastFrame = requestAnimationFrame(() => runner.run(text, language.value, "draft"));
     if (composing) return;

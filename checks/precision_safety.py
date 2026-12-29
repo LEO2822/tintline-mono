@@ -153,6 +153,7 @@ def check_hidden_preview(page, wait):
         wait(page, "editing")
     page.evaluate("() => new Promise(r => setTimeout(r, 260))")
     assert page.evaluate("window.jobs") == []
+    assert "Live color paused" in page.locator("#status").text_content()
     assert result.text_content() == ""
     # Let Firefox finish scrolling to the paste caret before a separate user scroll.
     field.blur()
