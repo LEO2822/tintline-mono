@@ -1,5 +1,9 @@
 """Exercise the two offline typing paths on narrow and changing viewports."""
 
+from io import BytesIO
+
+from PIL import Image, ImageChops
+
 from checks.touch import SAMPLE, check_rows
 
 NO_RANGES = "HTMLTextAreaElement.prototype.createValueRange = undefined"
@@ -67,12 +71,58 @@ def check_composition(page, wait):
         assert field.input_value() == "/*\n"
 
 
+def check_wrap(page, wait):
+    # Emulate the iOS defaults in WebKit. Compare the positions of the actual
+    # glyphs, since equal total heights can hide a one-character shift.
+    style = page.add_style_tag(
+        content="""
+      :where(textarea) { line-break:after-white-space; -webkit-nbsp-mode:space }
+      #mirror span { color:var(--tintline-ink) !important }
+      #input.plain #mirror { display:none }
+      #input.plain textarea { color:var(--tintline-ink) !important }
+    """
+    )
+    field = page.locator("#source")
+    try:
+        assert field.evaluate("""e=>{
+          const m=document.getElementById('mirror')
+          return ['line-break','-webkit-nbsp-mode','text-size-adjust'].every(
+            k=>getComputedStyle(e).getPropertyValue(k)===getComputedStyle(m).getPropertyValue(k))
+        }""")
+        chars = field.evaluate("""e=>{
+          const s=getComputedStyle(e), c=document.createElement("canvas").getContext("2d")
+          c.font=s.fontSize+' '+s.fontFamily
+          return Math.floor((e.clientWidth-2*parseFloat(s.paddingLeft))/c.measureText('m').width)
+        }""")
+        source = (
+            "/*\n"
+            + "x" * chars
+            + " a 1\n"
+            + "b" * (chars - 1)
+            + "\u00a0c 2\n"
+            + "d" * (chars - 2)
+            + " abc\n*/"
+        )
+        field.fill(source)
+        field.blur()
+        wait(page, "comment")
+        assert page.locator("#mirror").is_visible()
+        painted = Image.open(BytesIO(field.screenshot())).convert("RGB")
+        field.evaluate("e=>e.parentElement.classList.add('plain')")
+        plain = Image.open(BytesIO(field.screenshot())).convert("RGB")
+        assert ImageChops.difference(painted, plain).getbbox() is None
+    finally:
+        field.evaluate("e=>e.parentElement.classList.remove('plain')")
+        style.evaluate("e=>e.remove()")
+
+
 def check_layer(page, wait):
     field = page.locator("#source")
     layer = page.locator("#mirror")
     assert layer.get_attribute("aria-hidden") == "true"
     assert layer.evaluate("e=>e.inert && getComputedStyle(e).pointerEvents==='none'")
     assert page.get_by_role("textbox").count() == 1
+    check_wrap(page, wait)
     field.fill(SAMPLE)
     wait(page)
     assert layer.is_visible()
@@ -147,5 +197,13 @@ def check_touch_input(browser, errors, start, state, wait):
             if init:
                 check_layer(page, wait)
             check_composition(page, wait)
+            # Some keyboards send no compositionend when a pane is hidden.
+            field.fill("let x = 1;")
+            field.evaluate("""e=>{
+              e.dispatchEvent(new Event('compositionstart'))
+              document.getElementById('preview').click()
+            }""")
+            state(page)
+            assert page.locator("#result code").text_content() == "let x = 1;"
         finally:
             page.close()

@@ -216,6 +216,10 @@ for (const view of ["edit", "preview"]) {
   byId(view).addEventListener("click", () => {
     if (panes.dataset.view === view) return;
     const opening = view === "preview";
+    if (opening) {
+      field.blur();
+      composing = false;
+    }
     const offset = (opening ? field : result).scrollTop;
     setView(view);
     syncColors();
