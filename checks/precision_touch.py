@@ -170,6 +170,34 @@ def check_layer(page, wait):
     wait(page)
     check_rows(field, 1)
 
+    source = "let n;\n" + "".join(f"let v{i} = {i};\n" for i in range(300))
+    field.fill(source)
+    wait(page, "number")
+    field.evaluate("""e=>{
+      const m=document.getElementById('mirror')
+      window.lastNumber = m.children[m.children.length-2]
+      window.updates=0
+      new MutationObserver(r=>{updates+=r.length}).observe(m,
+          {childList:true,subtree:true,attributes:true,characterData:true})
+      e.setSelectionRange(5,5)
+    }""")
+    page.keyboard.insert_text(" = 42")
+    page.locator('#mirror [data-token="number"]').first.wait_for(state="attached")
+    page.wait_for_timeout(320)
+    assert (
+        layer.text_content()
+        == field.input_value()
+        == source.replace("let n;", "let n = 42;")
+    )
+    assert layer.evaluate("""e=>!e.hidden && lastNumber===e.children[e.children.length-2] &&
+      e.querySelector('[data-token="number"]').textContent==='42' && updates<20""")
+    field.evaluate("e=>e.setSelectionRange(5,10)")
+    field.press("Backspace")
+    page.wait_for_timeout(300)
+    assert layer.text_content() == field.input_value() == source
+    assert layer.evaluate("""e=>!e.hidden && lastNumber===e.children[e.children.length-2] &&
+      e.querySelector('[data-token="number"]').textContent==='0' && updates<40""")
+
 
 def check_touch_input(browser, errors, start, state, wait):
     variants = [NO_RANGES]

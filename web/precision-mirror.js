@@ -85,27 +85,39 @@ export function mirror(field) {
       return;
     }
     let at = 0;
-    let n = 0;
-    function write(end, role = "") {
-      if (at === end) return;
-      let node = layer.children[n++];
-      if (!node) {
-        node = document.createElement("span");
-        layer.append(node);
-      }
-      const part = text.slice(at, end);
+    const parts = [];
+    for (const [from, to, role] of tokens) {
+      if (from > at) parts.push([text.slice(at, from), ""]);
+      parts.push([text.slice(from, to), role]);
+      at = to;
+    }
+    if (at < text.length) parts.push([text.slice(at), ""]);
+
+    // Match from the end first. Inserting one token should not rewrite all
+    // the later spans just because their indices shifted.
+    const nodes = layer.children;
+    let end = parts.length;
+    let old = nodes.length;
+    while (
+      end &&
+      old &&
+      nodes[old - 1].textContent === parts[end - 1][0] &&
+      nodes[old - 1].dataset.token === parts[end - 1][1]
+    ) {
+      end--;
+      old--;
+    }
+    for (let i = 0; i < end; i++) {
+      const [part, role] = parts[i];
+      const node =
+        i < old ? nodes[i] : layer.insertBefore(document.createElement("span"), nodes[i] ?? null);
       if (node.textContent !== part) node.textContent = part;
       if (node.dataset.token !== role) node.dataset.token = role;
-      at = end;
     }
-    for (const [from, to, role] of tokens) {
-      write(from);
-      write(to, role);
-    }
-    write(text.length);
-    while (layer.childElementCount > n) layer.lastChild.remove();
+    while (old > end) nodes[--old].remove();
     last = text;
-    layer.dataset.palette = field.dataset.palette;
+    if (layer.dataset.palette !== field.dataset.palette)
+      layer.dataset.palette = field.dataset.palette;
     align();
   };
 }
