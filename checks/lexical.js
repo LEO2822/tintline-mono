@@ -41,18 +41,23 @@ function reference(language, source, path) {
 
 const codes = { comment: "C", string: "S", number: "N" };
 
-export function inspect(name, language, text) {
+export function inspect(name, mode, text) {
+  let language = mode;
   let expected = null;
   let actual = null;
   let reason = null;
   if (language !== "python" && language !== "rust") {
-    try {
-      expected = reference(language, text, name);
-    } catch (err) {
-      if (!(err instanceof SyntaxError)) throw err;
-      // Some projects store JSX in .js files. Select using only the reference.
-      if (language === "javascript") return inspect(name, "jsx", text);
+    // Some projects store JSX in .js files. Select using only the reference.
+    for (const candidate of mode === "javascript" ? [mode, "jsx"] : [mode]) {
+      try {
+        expected = reference(candidate, text, name);
+        language = candidate;
+        break;
+      } catch (err) {
+        if (!(err instanceof SyntaxError)) throw err;
+      }
     }
+    if (expected === null) return { language, expected, actual, reason: "unscored" };
   }
   let tokens;
   try {
