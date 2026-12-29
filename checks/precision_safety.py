@@ -1,10 +1,94 @@
 """Fallback and input integrity checks for the offline parser editor."""
 
 
+def check_restore(browser, start, errors, wait):
+    # Exercise browser restoration both with and without a saved text value.
+    init = """addEventListener('DOMContentLoaded', () => {
+      document.getElementById('language').value = 'python';
+      document.getElementById('palette').value = 'paper';
+      document.getElementById('source').value = DRAFT;
+    })"""
+    for draft, event in [
+        ("", "DOMContentLoaded"),
+        ('name = "夜"\nprint(name)', "DOMContentLoaded"),
+        ("print(915)", "pageshow"),
+    ]:
+        setup = init.replace("DRAFT", repr(draft)).replace("DOMContentLoaded", event)
+        page = start(browser, errors, init=setup)
+        try:
+            wait(page)
+            field = page.locator("#source")
+            expected = field.input_value()
+            if draft:
+                assert expected == draft
+            else:
+                assert expected.startswith("# ")
+            assert page.locator("#result pre").get_attribute("data-palette") == "paper"
+            page.select_option("#language", "rust")
+            assert (field.input_value() == expected) == bool(draft)
+        finally:
+            page.close()
+
+    page = start(browser, errors)
+    try:
+        wait(page)
+        page.select_option("#language", "python")
+        wait(page)
+        page.reload()
+        wait(page)
+        current = page.locator("#language").input_value()
+        sample = page.locator("#source").input_value()
+        assert sample.startswith({"javascript": "// ", "python": "# "}[current])
+        page.locator("#source").fill("")
+        wait(page, "empty")
+        page.evaluate("""() => {
+          dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}))
+          dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))
+        }""")
+        page.evaluate("() => new Promise(resolve => setTimeout(resolve, 0))")
+        assert not page.locator("#source").input_value()
+        page.evaluate("""() => {
+          dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}))
+          dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))
+          document.getElementById('language').value = 'python'
+          document.getElementById('source').value = 'print(415)'
+        }""")
+        wait(page)
+        assert page.locator('[data-token="number"]').text_content() == "415"
+    finally:
+        page.close()
+
+
+def delay_confirmation(page):
+    # Hold the real download link past the former one-second expiry.
+    page.evaluate("""() => {
+      document.addEventListener("click", function hold(event) {
+        const link = event.target
+        if (!(link instanceof HTMLAnchorElement && link.download)) return
+        event.preventDefault()
+        document.removeEventListener("click", hold)
+        const confirm = document.createElement("button")
+        confirm.textContent = "Confirm download"
+        confirm.disabled = true
+        setTimeout(() => { confirm.disabled = false }, 1200)
+        confirm.onclick = () => {
+          document.body.append(link)
+          link.click()
+        }
+        document.body.append(confirm)
+      })
+    }""")
+
+
 def check_edits(page, wait):
     field = page.locator("#source")
+    assert page.get_by_role("region", name="Preview").is_visible()
+    page.evaluate("window.lastNotice = document.getElementById('notice').firstChild")
     field.fill("const n = 1;")
     wait(page)
+    assert page.evaluate(
+        "window.lastNotice === document.getElementById('notice').firstChild"
+    )
     assert field.evaluate("""e => {
       const save = document.querySelector('#save')
       const result = document.querySelector('#result')
@@ -25,6 +109,10 @@ def check_edits(page, wait):
     ]:
         field.fill(text)
         wait(page, status)
+        assert (
+            page.get_by_role("status").text_content()
+            == page.locator("#status").text_content()
+        )
         assert field.input_value() == text
         assert not page.locator("#result span").count()
     text = "".join(f"let val{i} = {i};\n" for i in range(500))

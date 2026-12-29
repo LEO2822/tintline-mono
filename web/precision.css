@@ -170,7 +170,7 @@ button[aria-pressed="true"] {
   gap: 1rem;
   margin-top: 1.35rem;
 }
-section {
+#panes > * {
   background: var(--panel);
   border-radius: 0.825rem;
   border: 1px solid var(--line);
@@ -228,6 +228,13 @@ textarea:focus-visible,
 }
 #status {
   color: var(--ink);
+}
+#notice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 #status:not([data-state="ready"])::before {
   background: #a2610d;
@@ -320,7 +327,7 @@ summary {
     border: 3px solid Highlight;
   }
 }
-html:not([data-running]) :is(.tools, .tabs, #output, .intro, .foot p:last-child) {
+html:not([data-running]) :is(.tools, .tabs, #output, .intro) {
   display: none;
 }
 html:not([data-running]) #panes,

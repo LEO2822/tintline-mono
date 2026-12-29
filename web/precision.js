@@ -68,6 +68,8 @@ const palette = byId("palette");
 const result = byId("result");
 const save = byId("save");
 const status = byId("status");
+const notice = byId("notice");
+status.setAttribute("aria-hidden", "true");
 document.documentElement.dataset.running = "";
 field.removeAttribute("data-language");
 field.removeAttribute("data-palette");
@@ -87,16 +89,14 @@ let program;
 let pending;
 let timer;
 let composing = false;
-let sample = samples.javascript;
-if (!field.value) field.value = sample;
+let sample = null;
 const runner = createRunner(() => (program ??= workerBlob(byId("engine").textContent)), publish);
 
 function state(key, label, message) {
   status.dataset.state = key;
-  if (key === "pending") status.setAttribute("aria-busy", "true");
   result.setAttribute("aria-busy", String(key === "pending"));
   if (status.textContent !== message) status.textContent = message;
-  if (key !== "pending") status.removeAttribute("aria-busy");
+  if (key !== "pending" && notice.textContent !== message) notice.textContent = message;
   byId("mode").textContent = label;
 }
 
@@ -213,15 +213,24 @@ save.addEventListener("click", () => {
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  // Give browsers time to show a download confirmation.
+  setTimeout(() => URL.revokeObjectURL(link.href), 40_000);
 });
 
 window.addEventListener("pagehide", () => {
+  composing = false;
   cancelAnimationFrame(syncFrame);
   clearTimeout(timer);
   runner.close();
 });
 window.addEventListener("pageshow", (event) => {
-  if (event.persisted) refresh();
+  // History can restore form values after pageshow. Wait one task before
+  // choosing a sample. Keep even an empty draft on a back/forward visit.
+  timer = setTimeout(() => {
+    if (!event.persisted && (!field.value || field.value === samples[language.value])) {
+      sample = samples[language.value];
+      field.value = sample;
+    }
+    refresh();
+  }, 0);
 });
-refresh();

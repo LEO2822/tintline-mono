@@ -7,7 +7,13 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-from checks.precision_safety import check_edits, check_no_script, check_worker_failure
+from checks.precision_safety import (
+    check_edits,
+    check_no_script,
+    check_restore,
+    check_worker_failure,
+    delay_confirmation,
+)
 from checks.web_fonts import contains
 from tintline.base import ROOT
 from tintline.color import PALETTES, Role
@@ -80,8 +86,10 @@ def check_download(page, directory):
     field.fill(source)
     page.select_option("#palette", "lagoon")
     state(page)
+    delay_confirmation(page)
+    page.locator("#save").click()
     with page.expect_download() as download:
-        page.locator("#save").click()
+        page.get_by_role("button", name="Confirm download").click()
     path = directory / "saved.html"
     download.value.save_as(path)
     html = path.read_text(encoding="utf-8")
@@ -164,6 +172,7 @@ def main():
             try:
                 check_desktop(browser, Path(folder), errors)
                 check_phone(browser, errors)
+                check_restore(browser, open_editor, errors, state)
                 check_no_script(browser, EDITOR)
                 check_worker_failure(browser, open_editor, errors, state)
                 assert not errors, errors

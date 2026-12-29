@@ -74,22 +74,23 @@
             id="source"
             dir="ltr"
             aria-label="Source code"
+            aria-describedby="draft-note"
             spellcheck="false"
-            autocomplete="off"
             autocapitalize="off"
             autocorrect="off"
             placeholder="Paste or type code"
           ></textarea>
         </section>
-        <section id="output" aria-labelledby="result-label">
-          <h2 id="result-label">Preview<span id="mode"></span></h2>
+        <div id="output">
+          <h2><span id="result-label">Preview</span><span id="mode"></span></h2>
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll long previews. -->
-          <div id="result" tabindex="0"></div>
-        </section>
+          <section id="result" aria-labelledby="result-label" tabindex="0"></section>
+        </div>
       </div>
       <div class="foot">
-        <p id="status" role="status">Using the font alone. Enable scripts to preview and save.</p>
-        <p>Saved pages need no scripts or internet.</p>
+        <p id="status">Using the font alone. Enable scripts to preview and save.</p>
+        <span id="notice" role="status"></span>
+        <p id="draft-note">Copy your edits before reloading or closing.</p>
       </div>
       <details>
         <summary>How to use this editor</summary>
@@ -106,7 +107,7 @@
         </p>
         <p>
           When the parser stops, you can still edit and copy your text. Only a finished preview can
-          be saved.
+          be saved. Saved pages work offline without scripts.
         </p>
       </details>
       <div id="license"><!-- FONT --></div>
