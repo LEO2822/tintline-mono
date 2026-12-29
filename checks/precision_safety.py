@@ -149,7 +149,13 @@ def check_hidden_preview(page, wait):
         wait(page, "editing")
     assert page.evaluate("window.jobs") == 0
     assert result.text_content() == ""
+    # Let Firefox finish scrolling to the paste caret before a separate user scroll.
+    field.blur()
+    page.evaluate(
+        "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"
+    )
     field.evaluate("e => {e.scrollTop = 9000}")
+    assert field.evaluate("e => e.scrollTop") == 9000
     page.tap("#preview")
     wait(page)
     assert page.evaluate("window.jobs") == 1
