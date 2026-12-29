@@ -63,6 +63,25 @@ test("large nesting does not require recursion", () => {
   expect(tokens.at(-1)[1]).toBe(nested.length);
 });
 
+test("long expressions stop at the right character without dropping text", () => {
+  for (const ending of ["\n", "\r", "\r\n", "\u2028", "\u2029"]) {
+    for (const token of [
+      `/a${"a".repeat(524_280)}/dgv`,
+      `/[${"/".repeat(524_280)}\\`,
+      `/a${"\\/".repeat(262_140)}/u`,
+      `/a${"[]".repeat(262_140)}/i`,
+    ]) {
+      const next = token.length + ending.length + 1;
+      expect(regions(`${token}${ending};/ok/`, "javascript")).toEqual([
+        [0, token.length, "string"],
+        [next, next + 4, "string"],
+      ]);
+    }
+  }
+  const comment = `//${"\\\t\n".repeat(100_000)}end`;
+  expect(regions(`${comment}\nint i;`, "cpp")).toEqual([[0, comment.length, "comment"]]);
+});
+
 test("the editor interval limit leaves published examples unrestricted", () => {
   for (const text of ['"é"', `\`start \${name}\``, "/token/"]) {
     const source = `${text};\n`.repeat(33);

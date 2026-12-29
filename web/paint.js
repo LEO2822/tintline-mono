@@ -40,7 +40,7 @@ function ready(field, style) {
 }
 
 function fragment(runs) {
-  const content = document.createDocumentFragment();
+  const content = new DocumentFragment();
   for (const [text, kind] of runs) {
     if (!kind) content.append(text);
     else {

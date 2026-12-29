@@ -94,7 +94,8 @@ class BlockTest(unittest.TestCase):
                         expected.append((len(text), len(text) + len(body), role))
                         text += body
                 self.assertEqual(list(regions(text, lang)), expected)
-                self.assertEqual(Inspect(render(text, lang)).text, text)
+                normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+                self.assertEqual(Inspect(render(text, lang)).text, normalized)
 
     def test_portable_pages_embed_one_matching_font_and_its_license(self):
         root = Path(__file__).resolve().parents[1]

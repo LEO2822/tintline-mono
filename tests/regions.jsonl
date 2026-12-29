@@ -50,3 +50,8 @@
 ["typescript","return <List<Item> />; ",{"comment":"/* next\nline */"}]
 ["typescript","const node = <Menu<List<Item>>\n  />; ",{"string":"/ok/"},".test(item);"]
 ["javascript","const gt = x => ",{"string":"/>/"},".test(x); ",{"comment":"/* next\nline */"}]
+["javascript",{"comment":"// 'quote'"},"\u2028return ",{"string":"/next/"},";"]
+["typescript",{"comment":"// one"},"\u2029",{"comment":"/* two\n */"}," f();"]
+["javascript",{"comment":"#!/usr/bin/env node"},"\r\n",{"comment":"// first"},"\rreturn ",{"string":"/x/"}]
+["javascript","const name = ",{"string":"\"n\u007fx\""},";"]
+["cpp",{"comment":"// note\\  \n/* ignored */"},"\nint n = 2;"]

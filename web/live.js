@@ -46,7 +46,7 @@ export function attach(field, { configure } = {}) {
     composing = false;
   const listen = (target, type, handler = schedule) =>
     target?.addEventListener(type, handler, { signal });
-  const capable = matchMedia("screen and (forced-colors: none) and (pointer: fine)");
+  const capable = matchMedia("screen and (forced-colors:none) and (pointer:fine)");
   const tracked =
     read ||
     (Object.isExtensible(field) &&
@@ -65,7 +65,7 @@ export function attach(field, { configure } = {}) {
         !signal.aborted &&
         field.isConnected &&
         field.parentElement === host &&
-        host?.classList.contains("tintline-live") &&
+        host?.matches(".tintline-live") &&
         draw()
       );
     } finally {
@@ -97,7 +97,7 @@ export function attach(field, { configure } = {}) {
   listen(document.fonts, "loading", fontsReady);
   fontsReady();
   listen(capable, "change");
-  listen(matchMedia("(prefers-color-scheme: dark)"), "change");
+  listen(matchMedia("(prefers-color-scheme:dark)"), "change");
   const resize = new ResizeObserver(schedule);
   const changes = new MutationObserver(schedule);
   for (const node of [field, host]) {

@@ -41,29 +41,17 @@ function at(pattern, source, offset) {
   return pattern.exec(source);
 }
 
-function regexEnd(text, start) {
-  let i = start + 1;
-  let bracket = false;
-  const line = /[\r\n\u2028\u2029]/;
-  while (i < text.length && !line.test(text[i])) {
-    const c = text[i++];
-    if (c === "\\") {
-      if (i < text.length && !line.test(text[i])) i++;
-    } else if (c === "[") bracket = true;
-    else if (c === "]") bracket = false;
-    else if (c === "/" && !bracket) {
-      while (i < text.length && "dgimsuvy".includes(text[i])) i++;
-      break;
-    }
-  }
-  return i;
-}
+// A slash inside a character class does not close the expression.
+// Stop an unfinished class or a dangling escape at the line break.
+const regexp =
+  /\/(?:\\.?|\[(?:\\.?|[^\]\\\r\n\u2028\u2029])*\]?|[^\\[/\r\n\u2028\u2029])*(?:\/[dgimsuvy]*)?/y;
 
 // Only emit intervals that can lose context in a separate shaping run.
 // Offsets use UTF-16, the same units as textarea selectionStart and slice.
 export function regions(text, language, limit = Infinity, full = false, task) {
   if (!Object.hasOwn(profiles, language)) throw new RangeError("Unknown language");
-  const script = language === "javascript" || language === "typescript";
+  // Only JavaScript and TypeScript need a full pass for operator context.
+  const script = !nextToken[language];
   const cFamily = language === "c" || language === "cpp";
   const rust = language === "rust";
   const sql = language === "sql";
@@ -112,21 +100,11 @@ export function regions(text, language, limit = Infinity, full = false, task) {
       const end = text.indexOf(close, opener.lastIndex);
       i = end < 0 ? text.length : end + close.length;
       force = true;
-    } else if (
-      !json &&
-      (text.startsWith(comment, i) || (script && i === 0 && text.startsWith("#!")))
-    ) {
+    } else if (!json && (text.startsWith(comment, i) || (script && !i && text.startsWith("#!")))) {
       kind = "comment";
-      force = script && ch === "#";
-      while (true) {
-        const end = text.indexOf("\n", i);
-        i = end < 0 ? text.length : end;
-        if (!cFamily || end < 0) break;
-        let last = i - 1;
-        while (text[last] === " " || text[last] === "\t") last--;
-        if (text[last] !== "\\") break;
-        i++;
-      }
+      // Script comments stop at four line endings. C lines can splice after a backslash.
+      i += at(script ? /.*/y : cFamily ? /(?:\\[ \t]*\n|[^\n])*/y : /[^\n]*/y, text, i)[0].length;
+      force = script && (ch === "#" || (i < text.length && text[i] !== "\n"));
     } else if (!python && !json && text.startsWith("/*", i)) {
       kind = "comment";
       let depth = 1;
@@ -147,7 +125,7 @@ export function regions(text, language, limit = Infinity, full = false, task) {
       i++;
       while (i < text.length) {
         const c = text[i++];
-        if (c === "\\") i = Math.min(i + 1, text.length);
+        if (c === "\\" && i < text.length) i++;
         else if (c === "`") break;
         else if (c === "$" && text[i] === "{") {
           if (next) return regions(text, language, limit, true);
@@ -162,7 +140,7 @@ export function regions(text, language, limit = Infinity, full = false, task) {
     } else if (script && next && (ch === "/" || (ch === "'" && at(contraction, text, i)))) {
       return regions(text, language, limit, true);
     } else if (script && operand && ch === "/" && !at(jsxSlash, text, i)) {
-      i = regexEnd(text, i);
+      i += at(regexp, text, i)[0].length;
       force = true;
       statement = member = control = operand = false;
     } else if (cFamily && at(digits, text, i)) {
@@ -239,7 +217,7 @@ export function regions(text, language, limit = Infinity, full = false, task) {
         continue;
       }
     }
-    if (force || /[\n\t\u0080-\uffff]/.test(text.slice(start, i))) {
+    if (force || /[^ -~]/.test(text.slice(start, i))) {
       if (ranges.length >= limit) return null;
       ranges.push([start, i, kind]);
     }

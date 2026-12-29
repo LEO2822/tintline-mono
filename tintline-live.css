@@ -9,21 +9,18 @@
 
 @media screen and (forced-colors: none) and (pointer: fine) {
   @supports selector(:has(+ textarea)) {
-    .tintline-live > :is(textarea, pre[contenteditable]).tintline {
+    .tintline-live > .tintline[data-language] {
       --tintline-live: 1;
       caret-color: var(--tintline-ink, auto);
       transition: none;
     }
 
     .tintline-live::selection,
-    .tintline-live
-      > .tintline-layer:not([data-fill])
-      + :is(textarea, pre[contenteditable]).tintline::selection {
+    .tintline-live > .tintline-layer:not([data-fill]) + .tintline[data-language]::selection {
       background-color: #7099da42;
     }
 
-    .tintline-live
-      > .tintline-layer:not([hidden]):has(+ :is(textarea, pre[contenteditable]).tintline) {
+    .tintline-live > .tintline-layer:not([hidden]):has(+ .tintline[data-language]) {
       display: block;
       position: absolute;
       z-index: 1;
@@ -43,15 +40,11 @@
       background: transparent;
     }
 
-    .tintline-live
-      > .tintline-layer:not([hidden], [data-fill])
-      + :is(textarea, pre[contenteditable]).tintline {
+    .tintline-live > .tintline-layer:not([hidden], [data-fill]) + .tintline[data-language] {
       font-feature-settings: "calt" 0;
     }
 
-    .tintline-live
-      > .tintline-layer:not([hidden]):has(> .tintline)
-      + :is(textarea, pre[contenteditable]).tintline {
+    .tintline-live > .tintline-layer:not([hidden]):has(> .tintline) + .tintline[data-language] {
       color: transparent;
     }
   }

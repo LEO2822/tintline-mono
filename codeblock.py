@@ -26,6 +26,7 @@ RAW = {
 }
 CPP_NUMBER = re.compile(r"(?:0[xX][0-9a-fA-F']+|0[bB][01']+|[0-9][0-9']*)")
 JS_WORD = re.compile(r"[\w$]+")
+JS_LINE = re.compile(r"[^\r\n\u2028\u2029]*")
 JSX_SLASH = re.compile(r"(?<=<)/[\w$.:-]*\s*>")
 OPERAND = frozenset(
     [
@@ -163,8 +164,9 @@ def _script_tokens(text, language):
             i += 1
             continue
         if text.startswith("//", i) or (i == 0 and text.startswith("#!")):
-            i = _end_line(text, i, False)
-            yield start, i, "comment", ch == "#"
+            i = JS_LINE.match(text, i).end()
+            force = ch == "#" or (i < len(text) and text[i] != "\n")
+            yield start, i, "comment", force
             continue
         if text.startswith("/*", i):
             i = _end_comment(text, i, False)
@@ -295,7 +297,7 @@ def regions(text, language):
     for start, end, kind, force in _tokens(text, language):
         # A script change or fallback font can split even a single line.
         token = text[start:end]
-        if force or not token.isascii() or "\n" in token or "\t" in token:
+        if force or not token.isascii() or not token.isprintable():
             yield start, end, kind
 
 
