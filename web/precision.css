@@ -247,6 +247,19 @@ details p {
   margin-top: 0.7rem;
   max-width: 70ch;
 }
+#check {
+  margin-top: 0.75rem;
+}
+#report {
+  color: var(--ink);
+}
+#device pre {
+  width: fit-content;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  font-size: 1.4rem;
+}
 summary {
   cursor: pointer;
   color: var(--ink);
@@ -327,7 +340,7 @@ summary {
     border: 3px solid Highlight;
   }
 }
-html:not([data-running]) :is(.tools, .tabs, #output, .intro) {
+html:not([data-running]) :is(.tools, .tabs, #output, .intro, #device) {
   display: none;
 }
 html:not([data-running]) #panes,

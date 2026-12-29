@@ -158,6 +158,22 @@ def check_phone(browser, errors):
         page.tap("#edit")
         assert field.input_value() == text
         assert field.evaluate("e => [e.selectionStart, e.selectionEnd]") == [3, 13]
+        page.tap("#device summary")
+        for _ in range(2):
+            page.tap("#check")
+            page.locator("#check:enabled").wait_for()
+            assert page.locator("#report").text_content() == (
+                "Font loaded. All 6 parser examples passed."
+            )
+        assert field.input_value() == text
+        assert page.locator("#language").input_value() == "python"
+        assert field.evaluate("e => [e.selectionStart, e.selectionEnd]") == [3, 13]
+        assert page.locator("#save").is_enabled()
+        page.emulate_media(color_scheme="light")
+        block = page.locator("#device pre")
+        picture = Image.open(BytesIO(block.screenshot())).convert("RGB")
+        for role in (Role.KEYWORD, Role.NUMBER):
+            assert contains(picture, PALETTES[1][2].split()[role]), role
         page.set_viewport_size({"width": 1050, "height": 700})
         assert field.is_visible() and page.locator("#result").is_visible()
     finally:

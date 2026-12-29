@@ -1,3 +1,4 @@
+import { enableCheck } from "./device-check.js";
 import { createRunner, workerBlob } from "./precision-runner.js";
 
 const samples = {
@@ -90,7 +91,9 @@ let pending;
 let timer;
 let composing = false;
 let sample = null;
-const runner = createRunner(() => (program ??= workerBlob(byId("engine").textContent)), publish);
+const load = () => (program ??= workerBlob(byId("engine").textContent));
+const runner = createRunner(load, publish);
+enableCheck(load);
 
 function state(key, label, message) {
   status.dataset.state = key;

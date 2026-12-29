@@ -144,6 +144,7 @@ def check_no_script(browser, url):
         assert field.get_attribute("data-language") == "javascript"
         assert not page.locator("#save").is_visible()
         assert not page.locator("#result").is_visible()
+        assert not page.locator("#device").is_visible()
     finally:
         page.close()
 
@@ -162,6 +163,11 @@ def check_worker_failure(browser, start, errors, wait):
             )
             if reason == "time":
                 assert page.evaluate("window.stopped")
+            else:
+                page.click("#device summary")
+                page.click("#check")
+                page.locator("#check:enabled").wait_for()
+                assert "parser stopped" in page.locator("#report").text_content()
             page.locator("#source").fill("let x = 2;")
             assert page.locator("#source").input_value() == "let x = 2;"
             assert page.locator("#save").is_disabled()
