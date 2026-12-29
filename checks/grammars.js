@@ -16,10 +16,76 @@ const additions = {
     ['kw<"catch"> ("(" pattern ")"', 'kw<"catch"> ("(" pattern TypeAnnotation? ")"'],
     ['ExportGroup {\n  "{" commaSep<', 'ExportGroup {\n  "{" commaSep<tskw<"type">? '],
     ["patternForAssign Optional?", 'patternForAssign (Optional | LogicOp<"!">)?'],
-    ['(Label ":")? type | "..." type', '(Label ":")? type Optional? | "..." type'],
+    [
+      '(Label ":")? type | "..." type',
+      'Label ~tuple Optional? ":" type | type ~tuple Optional? | "..." (Label ":")? type',
+    ],
+    ['ParamList TypeAnnotation?) "=>"', 'ParamList (TypeAnnotation | TypePredicate)?) "=>"'],
+    ['ParamList TypeAnnotation? "=>"', 'ParamList (TypeAnnotation | TypePredicate)? "=>"'],
+    ['TypePredicate {\n  ":" (', 'TypePredicate { ":" predicateBody }\npredicateBody { ('],
+    [
+      'ParamTypeList "=>" type } |\n  NewSignature',
+      'ParamTypeList "=>" (type | predicateBody) } |\n  NewSignature',
+    ],
+    [
+      "ArrowFunction[@dynamicPrecedence=1] {\n    TypeParamList",
+      "ArrowFunction[@dynamicPrecedence=1] {\n    async? TypeParamList",
+    ],
+    ['ckw<"from"> String', "$& importAttributes?", 3],
+    ['ckw<"defer">? String semi', 'ckw<"defer">? String importAttributes? semi'],
+    [
+      "ImportGroup {",
+      'importAttributes { kw<"with"> ObjectExpression { "{" commaSep<Property> "}" } }\n\nImportGroup {',
+    ],
+    [
+      'kw<"import"> "(" expressionNoComma ")"',
+      'kw<"import"> "(" expressionNoComma ("," expressionNoComma?)? ")"',
+    ],
+    ["ExportDeclaration {\n", '$&  Decorator+ kw<"export"> kw<"default">? ClassDeclaration |\n'],
+    ['kw<"class"> VariableDefinition TypeParamList?\n  (', 'kw<"class"> classHeader\n  ('],
+    [
+      "\nClassDeclaration {\n",
+      "\nclassHeader { VariableDefinition? TypeParamList? }\n\nClassDeclaration {\n",
+    ],
+    ["classItem { MethodDeclaration |", "classItem { IndexSignature semi | MethodDeclaration |"],
+    ['("." PropertyDefinition)* Block\n', '("." PropertyDefinition)* (Block | semi)\n'],
+    [
+      'kw<"export"> Star (ckw<"as"> (VariableName | String))?',
+      'kw<"export"> tskw<"type">? Star (ckw<"as"> (VariableName | String | kw<"default">))?',
+    ],
+    [
+      'TypeofType { kw<"typeof"> typeofExpression }',
+      'TypeofType { kw<"typeof"> (typeofExpression | ImportType { kw<"import"> "(" String ")" }) }',
+    ],
+    [
+      'NewSignature { kw<"new"> ParamTypeList "=>" type }',
+      'NewSignature { tskw<"abstract">? kw<"new"> TypeParamList? ParamTypeList "=>" type }',
+    ],
+    ["ImportDeclaration {\n", '$&  kw<"import"> VariableDefinition "=" expression semi |\n'],
+    [
+      "ClassDeclaration | expression semi)",
+      "ClassDeclaration | InterfaceDeclaration | expression semi)",
+    ],
+    [
+      '(kw<"in"> | tskw<"out"> | kw<"const">)',
+      '(kw<"in"> tskw<"out">? | tskw<"out"> | kw<"const">)',
+    ],
+    [
+      'InferredType { tskw<"infer"> TypeName }',
+      'InferredType { tskw<"infer"> TypeName (!typePrefix kw<"extends"> type)? }',
+    ],
   ],
   python: [
     ["$[fF]", "$[fFtT]", 3],
+    ['("." @digit ("_" | @digit)*)? |', '("." (@digit ("_" | @digit)*)?)? |'],
+    ['skw<"match"> "*"? expression MatchBody', 'skw<"match"> commaSep<"*"? expression> MatchBody'],
+    [
+      'withItem { test ~withItems (kw<"as"> VariableName)? }',
+      'withItem { test ~withItems (kw<"as"> expression)? }',
+    ],
+    ["commaSep<testNamed | Slice>", 'commaSep<testNamed | Slice | "*" expression>'],
+    ['TypeDef { ":" test }', 'TypeDef { ":" (test | "*" expression) }'],
+    ["Decorator { At dottedName ArgList? newline }", "Decorator { At testNamed newline }"],
     ['kw<"yield"> (kw<"from"> test | commaSep<test | "*" expression>)', "$&?"],
     ['VariableName "=" pattern }> ")"', 'VariableName "=" pattern }>? ")"'],
     [
