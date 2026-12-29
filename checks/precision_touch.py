@@ -15,6 +15,7 @@ TRACK = """() => {
   const send = Worker.prototype.postMessage
   Worker.prototype.postMessage = function(msg) {
     jobs.push(msg.mode)
+    if (msg.mode==='draft') window.lastDraft=msg.source
     return send.apply(this, arguments)
   }
 }"""
@@ -89,6 +90,18 @@ def check_suspension(page, wait):
         return !work && count===jobs.length
       } finally { window.requestAnimationFrame=frame }
     }""")
+    # Send only the latest value when many edits arrive in one frame.
+    assert field.evaluate("""async e=>{
+      jobs.length=0
+      for(let i=0;i<100;i++){
+        e.value='const n='+i+';'
+        e.dispatchEvent(new Event('input'))
+      }
+      await new Promise(requestAnimationFrame)
+      return jobs.length===1 && jobs[0]==='draft' && lastDraft===e.value
+    }""")
+    wait(page, "number")
+    assert field.input_value() == "const n=99;"
     page.evaluate("""()=>{
       window.ended=0
       const stop=Worker.prototype.terminate
