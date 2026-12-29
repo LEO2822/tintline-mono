@@ -262,9 +262,28 @@ const html = renderCode(source, "javascript", "auto");
 
 For a single example, open the separate `TintlineMono-precision.html` download in a browser. It keeps the text on your device.
 
-1. Choose the language. On a phone, tap **Edit**.
-2. Paste your code. Tap **Preview** on a phone.
-3. Pick a palette and select **Save HTML**.
+1. Choose the language. On a phone, tap **Edit** and leave **Live color** on.
+2. Type or paste code. A comment starting with `/*` in JavaScript stays gray across lines in the Ink palette.
+3. Tap **Preview** on a phone. Wait for **Ready to save**.
+4. Pick a palette and select **Save HTML**.
+
+```text
+Type -> quick colors -> pause for a deeper check -> Preview -> Save HTML
+```
+
+The phone keyboard controls the text, selection and undo. A local helper colors unfinished code.
+After a 180 ms pause, it checks the structure again. This check waits for the keyboard to finish composing a word.
+Preview checks the whole example before enabling Save. No internet connection or extra installation is required.
+
+The editor shows one pane at a time up to 48rem wide, or up to 32rem high with a coarse pointer.
+On larger screens, the source and preview appear side by side. The source stays plain.
+
+On supported phones the browser colors the text directly. Older browsers can show a read-only color layer over the text box.
+That layer pauses during swipes, with right-to-left text or if the two layers no longer align.
+Turn off **Live color** to type in plain text. The editor also respects forced system colors.
+
+Live color handles up to 16,384 UTF-16 units and 1,000 colored ranges. Preview allows 65,536 units and 10,000 ranges.
+Most characters use one unit. Many emoji use two. Large or incomplete examples may show simpler colors.
 
 The saved page includes the text, colors, font and license. It works offline with scripts disabled. Copy your edits before reloading or closing. The editor has no draft storage.
 
