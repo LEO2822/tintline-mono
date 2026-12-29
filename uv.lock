@@ -490,6 +490,7 @@ dev = [
     { name = "pygments" },
     { name = "ruff" },
     { name = "uharfbuzz" },
+    { name = "zopfli" },
 ]
 
 [package.metadata]
@@ -503,6 +504,7 @@ dev = [
     { name = "pygments", specifier = "==2.21.0" },
     { name = "ruff", specifier = "==0.17.8" },
     { name = "uharfbuzz", specifier = "==0.57.0" },
+    { name = "zopfli", specifier = "==0.4.3" },
 ]
 
 [[package]]
