@@ -347,15 +347,43 @@ class TokenTest(ShapingTest):
                 "0.1e+2f",
                 ".25L",
                 "4.L",
+                "1'000'000",
+                "0xF'F'0ULL",
+                "0b10'01u",
+                "0x1.8p-3f",
+                "0xA.BCp12L",
+                "0x.fp+1",
+                "0x.8P7",
             ):
                 with self.subTest(feature=feature, literal=number):
                     self.expect((P, "x = "), (N, number), (P, ";"), **options)
             self.expect((P, "a1ULL b0LU c2f"), **options)
             self.expect((N, "1"), (P, ".field"), **options)
             self.expect((N, "1"), (P, "unit"), **options)
+            self.expect((P, "u8"), (S, "'a'"), (P, " + U"), (S, "'Z'"), **options)
             self.expect((S, '"32ULL"'), (P, " "), (C, "// 42u"), **options)
         self.expect((N, "1"), (P, "ul"), ss02=True, ss09=True)
         self.expect((N, "1"), (P, ".."), (N, "5"), ss02=True, ss05=True)
+
+    def test_width_radix_and_imaginary_suffixes(self):
+        for tag, values in {
+            "ss01": "2j 7J .5j 4.1e-3J",
+            "ss05": "1u8 2i16 3u32 0xFF_i64 0o71u128 32usize 1_isize 2.0f32 1e-5f64",
+            "ss09": "0xFFn 0o770n 0b100n 10_000n",
+            "ss10": "0b01n 0o1n 0xFF_FFn",
+            "ss13": "3i 1.5i .25i 1e-4i 0x1.fp+1i 0xDEADi",
+        }.items():
+            options = {"ss02": tag != "ss01", tag: True}
+            for literal in values.split():
+                with self.subTest(tag=tag, number=literal):
+                    self.expect((P, "x = "), (N, literal), (P, ";"), **options)
+            self.expect((P, "item1u32 a1i v3n foo2j"), **options)
+            self.expect((N, "1"), (P, "note"), **options)
+            self.expect((S, '"0xFFn 1_000i 1u32"'), **options)
+        self.expect((N, "1"), (P, "index"), ss02=True, ss13=True)
+        self.expect((N, "1"), (P, "job"), ss01=True)
+        self.expect((N, "2"), (P, "usize2"), ss02=True, ss05=True)
+        self.expect((N, "0xff"), (P, "."), (F, "abs"), (P, "()"), ss02=True, ss05=True)
 
     def test_all_words_and_identifier_boundaries(self):
         for tag, group in LEXICON.items():

@@ -55,6 +55,19 @@ def comment_options(rules: Rules):
     """,
     )
     rules.stage("sub backslash' grave by backslash.Plain;", "ss13")
+    # Protect digit separators before a hex digit such as F can be mistaken
+    # for the string prefix in F'...'. Keep character literals distinct.
+    rules.group("hexDigits", rules.names("0123456789abcdefABCDEF"))
+    rules.scan(
+        "Separators",
+        """
+        sub u eight quotesingle' by quotesingle.Quoted;
+        sub U quotesingle' by quotesingle.Quoted;
+        sub @hexDigits quotesingle' @hexDigits by quotesingle.Plain;
+        """,
+        "ss11",
+    )
+    rules.stage("lookup Separators;", "ss12")
 
 
 def patterns(rules: Rules):
@@ -269,48 +282,87 @@ def strings_and_comments(rules: Rules):
     rules.option("ss07", "Comment span", "lookup toLine;")
 
 
+def suffixes(rules, forms):
+    # Match a complete suffix. Reuse the decimal digits for widths like u128.
+    result = []
+    for form in forms:
+        glyphs = [rules.cmap.get(g, g) + "'" for g in form]
+        guard = " ".join(glyphs)
+        paint = " ".join(
+            g + (" lookup toNum" if ch.isdigit() else " lookup toSuffix")
+            for ch, g in zip(form, glyphs, strict=True)
+        )
+        result.append(f"ignore sub @integer {guard} @word;")
+        result.append(f"sub @integer {paint};")
+    return result
+
+
 def numbers(rules: Rules):
-    rules.variants("Num", Role.NUMBER, "0123456789_.eE+-n")
-    rules.variants("Hex", Role.NUMBER, "xX0123456789abcdefABCDEF_")
-    rules.variants("Bin", Role.NUMBER, "bB01_")
+    decimal = "0123456789_.eEpP+-n'"
+    rules.variants("Num", Role.NUMBER, decimal)
+    rules.variants("Hex", Role.NUMBER, "xX0123456789abcdefABCDEF_.'")
+    rules.variants("Bin", Role.NUMBER, "bB01_'")
     rules.variants("Oct", Role.NUMBER, "oO01234567_")
-    rules.variants("NumHint", Role.NUMBER, "0123456789_.eE+-n")
+    rules.variants("NumHint", Role.NUMBER, decimal)
+    rules.variants("Suffix", Role.NUMBER, "uUlLfFijJsze")
+    rules.group("integer", ["@vNum", "@vHex", "@vBin", "@vOct"])
+    # In C and Go a hexadecimal fractional part may start with a letter.
+    # In Rust the same dot can introduce a field or a method.
+    rules.scan(
+        "HexPoint",
+        "sub [@hexDigits x X] period' [a b c d e f A B C D E F p P] by period.Range;",
+        "ss11",
+    )
+    for tag in ("ss12", "ss13"):
+        rules.stage("lookup HexPoint;", tag)
     rules.scan(
         "Numbers",
         """
         ignore sub [numbersign numbersign.Plain numbersign.Start] @digits';
-        sub zero.Num [x X]' lookup toHex [@digits a b c d e f A B C D E F underscore];
+        sub zero.Num [x X]' lookup toHex [@hexDigits underscore];
+        sub zero.Num [x X]' lookup toHex [period period.Range] @hexDigits;
         sub zero.Num [b B]' lookup toBin [zero one underscore];
         sub zero.Num [o O]' lookup toOct [zero one two three four five six seven underscore];
-        sub @vHex @srcHex' lookup toHex;
-        sub @vBin @srcBin' lookup toBin;
-        sub @vOct @srcOct' lookup toOct;
+        sub @vHex [@hexDigits underscore]' lookup toHex;
+        sub @vHex period.Range' by period.Hex;
+        sub period.Range' by period;
+        sub @vHex period' lookup toHex @digits;
+        sub @vHex [p P]' lookup toNum @digits;
+        sub @vHex [p P]' lookup toNum [plus hyphen] @digits;
+        sub @vBin [zero one underscore]' lookup toBin;
+        sub @vOct [zero one two three four five six seven underscore]' lookup toOct;
+        sub @vHex quotesingle.Plain' @hexDigits by quotesingle.Hex;
+        sub @vBin quotesingle.Plain' [zero one] by quotesingle.Bin;
+        sub @vNum quotesingle.Plain' @digits by quotesingle.Num;
         sub @vNum @digits' lookup toNum;
-        sub @vNum underscore' lookup toNum @digits;
+        sub @vNum underscore' lookup toNum [@digits underscore];
         sub @vNum [e E]' lookup toNum @digits;
         sub @vNum [e E]' lookup toNum [plus hyphen] @digits;
-        sub [e.Num E.Num] [plus hyphen]' lookup toNum @digits;
+        sub [e.Num E.Num p.Num P.Num] [plus hyphen]' lookup toNum @digits;
         ignore sub [@word period] period' @digits;
         sub period' lookup toNum @digits;
-        ignore sub @vNum n' @word;
-        sub @vNum n' lookup toNum;
+        ignore sub @integer n' @word;
+        sub @integer n' lookup toNum;
         ignore sub @word period @digits', @word @digits';
         sub @digits' lookup toNum;
     """,
     )
 
-    rules.variants("Suffix", Role.NUMBER, "uUlLfF")
-    rules.group("integer", ["@vNum", "@vHex", "@vBin", "@vOct"])
+    rules.scan("Imaginary", "\n".join(suffixes(rules, [["[j J]"]])), "ss01")
+    rules.scan("Complex", "\n".join(suffixes(rules, ["i"])), "ss13")
+    widths = [["[i u f]", *w] for w in ("32", "64")]
+    widths += [["[i u]", *w] for w in ("8", "16", "128", "size")]
+    rust = ["sub @integer underscore' lookup toNum [i u f];", *suffixes(rules, widths)]
+    rules.scan("RustSuffix", "\n".join(rust), "ss05")
     rules.group("unsigned", ["u", "U"])
     rules.group("long", ["l", "L"])
-    body = []
-    # Try the longest endings first, and leave the next identifier untouched.
-    for suffix in ("ull", "llu", "ll", "lu", "ul", "u", "l"):
-        letters = ["@unsigned" if ch == "u" else "@long" for ch in suffix]
-        guard = " ".join(g + "'" for g in letters)
-        paint = " ".join(g + "' lookup toSuffix" for g in letters)
-        body.append(f"ignore sub @integer {guard} @word;")
-        body.append(f"sub @integer {paint};")
+    body = suffixes(
+        rules,
+        [
+            ["@unsigned" if ch == "u" else "@long" for ch in suffix]
+            for suffix in ("ull", "llu", "ll", "lu", "ul", "u", "l")
+        ],
+    )
     body.extend(
         [
             "ignore sub @vNum period' [f F l L]' @word;",
