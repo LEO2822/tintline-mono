@@ -1,6 +1,6 @@
 """Whole tokens shared across languages. Ordinary words need nearby code evidence."""
 
-from string import ascii_letters, ascii_uppercase
+from string import ascii_letters, ascii_lowercase, ascii_uppercase
 
 from tintline.color import Role, Rules
 from tintline.vocabulary import C_INTEGERS, DICTIONARIES, exceptions
@@ -65,11 +65,15 @@ size_t wchar_t char16_t char32_t uintptr comparable
 VALUES = (
     "true false null undefined NaN Infinity nullptr nil None True False NULL TRUE FALSE"
 )
-PYTHON = """
+PYTHON_TYPES = "set bytes bytearray frozenset complex"
+PYTHON = (
+    """
 and as assert async await break case class continue def del elif else except finally
 for from global if import in is lambda match nonlocal not or pass raise return try
 while with yield False None True bool dict float int list object str tuple
 """
+    + PYTHON_TYPES
+)
 SQL = """
 SELECT FROM WHERE AS WITH RECURSIVE DISTINCT CASE WHEN THEN ELSE END AND OR NOT IN IS
 BETWEEN LIKE ILIKE EXISTS UNION ALL EXCEPT INTERSECT JOIN LEFT RIGHT FULL INNER OUTER
@@ -82,12 +86,31 @@ INTEGER VARCHAR TEXT NUMERIC TIMESTAMP BOOLEAN CAST
 SQL_ONLY = """
 INT BIGINT DATE RETURNS FUNCTION LANGUAGE INTERVAL NULLS SMALLINT DECIMAL FLOAT CHAR TIME LAST
 COLUMN ENUM COMMENT TYPE
+IF SERIAL UUID JSON JSONB TRIGGER GRANT DECLARE EXECUTE RENAME TO
 """
 LEXICON = {
     "Key": STRONG + SQL,
     "Maybe": CONDITIONAL,
     "PossibleType": TYPES,
     "Value": VALUES,
+}
+
+
+# These names are common identifiers or ordinary words in other languages.
+LOCAL_WORDS = {
+    "ss01": dict.fromkeys(PYTHON_TYPES.split(), "PossibleType"),
+    "ss10": {"asserts": "Key"},
+    "ss11": {"restrict": "Key", "_Bool": "PossibleType"},
+    "ss12": {
+        **dict.fromkeys(
+            ["decltype", "concept", "requires", "constinit", "typeid"], "Key"
+        ),
+        "char8_t": "PossibleType",
+    },
+    "ss13": {
+        **dict.fromkeys(("range", "map", "iota"), "Key"),
+        **dict.fromkeys(("complex64", "complex128"), "PossibleType"),
+    },
 }
 
 
@@ -142,31 +165,30 @@ def keywords(rules: Rules):
     # the original ellipsis in a Python stub before the dots are marked.
     rules.variants("Range", None, ".")
     words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
-    # Only conditional and leading words need an uncolored intermediate state.
-    tentative = sorted(set("".join(CONDITIONAL.split()) + "".join(LEADING)))
-    maybe = rules.variants("Maybe", None, tentative, word_ends=True)
+    # SQL reuses the uncolored letters of conditional and leading words.
+    maybe = rules.variants("Maybe", None, ascii_lowercase, word_ends=True)
     rules.group("confirmed", [rules.bases[name] + ".Key" for name in maybe])
+    local = {word: t for d in LOCAL_WORDS.values() for word, t in d.items()}
     for tag, role, text in (
         ("Key", Role.KEYWORD, STRONG + SQL + CONDITIONAL),
         ("PossibleType", None, TYPES),
         ("Type", Role.TYPE, TYPES),
         ("Value", Role.VALUE, VALUES),
     ):
+        target = "PossibleType" if tag == "Type" else tag
+        text += "".join(w for w, kind in local.items() if kind == target)
         rules.variants(
             tag, role, sorted(set("".join(text.split()))), word_ends=tag != "Type"
         )
-    go = dict.fromkeys(("range", "map", "iota"), "Key")
-    sql = dict.fromkeys((SQL + SQL_ONLY).split(), "Key")
+    sql = dict.fromkeys(SQL_ONLY.split(), "Key")
     sql.update(dict.fromkeys(("NULL", "TRUE", "FALSE"), "Value"))
-    rules.group("initials", sorted({rules.cmap[word[0]] for word in words}))
-    rules.scan("PythonWords", allow_words(rules, words, PYTHON.split()), "ss01")
+    rules.group("initials", sorted({rules.cmap[word[0]] for word in words | local}))
+    python = allow_words(rules, words, PYTHON.split(), soft=("match", "case"))
+    rules.scan("PythonWords", python, "ss01")
     for tag, (label, vocabulary) in DICTIONARIES.items():
         if tag != "ss05":
             rules.option(tag, label + " keywords", "")
-        candidates = words | go if tag == "ss13" else words
-        rules.scan(
-            "Words" + tag, allow_words(rules, candidates, vocabulary.split()), tag
-        )
+        rules.scan("Words" + tag, allow_words(rules, words, vocabulary.split()), tag)
     boundaries(rules)
     rules.scan("LambdaColon", "sub l a m b d a colon' lookup toEndColon;", "ss01")
     # Mark word endings once, instead of storing the same right boundary
@@ -179,10 +201,23 @@ def keywords(rules: Rules):
     """,
     )
     rules.scan("SqlWords", word_rules(rules, sql, fold=True), "ss03")
-    # Removing the markers here bypasses the general dictionary for SQL.
-    rules.stage("sub @vCall by @srcCall;", "ss03")
-    rules.scan("Words", word_rules(rules, words))
-    rules.scan("GoWords", word_rules(rules, go), "ss13")
+    # SQL mode can share the uppercase matcher with the default mode. Put
+    # lowercase letters in a separate alphabet while preserving word ends.
+    rules.group("sqlEnds", [rules.bases[name] + ".Hint" for name in maybe])
+    rules.stage("sub @endMaybe by @sqlEnds; sub @srcMaybe by @vMaybe;", "ss03")
+    shared = dict.fromkeys(SQL.split(), "Key")
+    regular = {k: v for k, v in words.items() if k not in shared}
+    rules.scan("Words", word_rules(rules, regular, shared=shared))
+    rules.stage("sub @vMaybe by @srcMaybe;", "ss03")
+    # Undo the filters before reading language-only words. This leaves the
+    # end markers intact and keeps local words out of every other filter.
+    rules.stage(
+        "lookup RestoreInitial { sub @vHint by @srcHint; } RestoreInitial;", "ss01"
+    )
+    for tag in (*DICTIONARIES, "ss03"):
+        rules.stage("lookup RestoreInitial;", tag)
+    for tag, extra in LOCAL_WORDS.items():
+        rules.scan("Local" + tag, word_rules(rules, extra), tag)
     rules.stage("sub @vCall by @srcCall; sub period.Range by period;")
     # Whole-word matches mark only the last letter. One reverse pass fills
     # the rest, stopping at the same non-word boundary used for the match.
@@ -194,7 +229,6 @@ def keywords(rules: Rules):
     rules.stage(
         """
         lookup Confirm {
-            sub @vHint by @srcHint;
             sub @vMaybe by @confirmed;
             sub @vPossibleType by @vType;
         } Confirm;
@@ -210,13 +244,15 @@ def keywords(rules: Rules):
     rules.stage("sub @sqlCaps by @caps;", "ss02")
 
 
-def allow_words(rules, words, allowed):
+def allow_words(rules, words, allowed, soft=()):
     # Reuse the neutral hint glyphs as temporary masks. A single masked
     # initial prevents a match, without storing a second set of colored words.
     excluded = []
     # The shared word lookup checks dots and hyphens after boundary marking.
     body = ["ignore sub [@word @vHint] @initials';", "subtable;"]
-    for word, accept in exceptions(words, set(allowed)):
+    # A soft keyword can be an assignment target, as in 'match = value'.
+    targets = [(name + tail, False) for name in soft for tail in ("=", " =")]
+    for word, accept in targets + exceptions(words, set(allowed)):
         if len(word) == 1:
             excluded.append(rules.cmap[word])
             continue
@@ -231,12 +267,15 @@ def allow_words(rules, words, allowed):
     return "\n".join(body)
 
 
-def word_rules(rules, words, fold=False):
+def word_rules(rules, words, *, fold=False, shared=None):
     # Keep the left guard separate. The remaining rules share one class-indexed
     # subtable, so the shaper can jump straight to the matching initial letter.
     initials = "letters" if fold else "initials"
     guard = "@word period @vJoin" if fold else "@word period @vJoin @vHint"
-    body = [f"ignore sub [{guard}] @{initials}';", "subtable;"]
+    if shared:
+        initials += " @vMaybe"
+        guard += " @vMaybe"
+    body = [f"ignore sub [{guard}] [@{initials}]';", "subtable;"]
     # The end marker makes the rules disjoint. Group matching substitutions
     # together so the web font compressor can reuse them.
     for word in sorted(words, key=lambda w: ("" if fold else words[w], len(w), w)):
@@ -252,6 +291,14 @@ def word_rules(rules, words, fold=False):
                 f"sub [@word @vCall @vMaybe @vPossibleType] space {match} lookup toMaybe;"
             )
         body.append(f"sub {match} lookup to{words[word]};")
+    if shared:
+        body.append("subtable;")
+        for word in sorted(shared, key=lambda w: (len(w), w)):
+            middle = " ".join(f"[{c} {c.lower()}.Maybe]'" for c in word[:-1])
+            last = word[-1]
+            body.append(
+                f"sub {middle} [{last}.Call {last.lower()}.Hint]' lookup toKey;"
+            )
     return "\n".join(body)
 
 

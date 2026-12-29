@@ -14,7 +14,7 @@ TYPESCRIPT = (
     SCRIPT
     + """
 abstract any bigint boolean declare infer keyof namespace never number object readonly
-string symbol type unknown satisfies Record ReadonlyArray
+string symbol type unknown satisfies Record ReadonlyArray override is asserts
 """
 )
 C_INTEGERS = """
@@ -35,13 +35,14 @@ alignas alignof and asm catch class consteval constexpr const_cast static_cast
 co_await co_return co_yield delete dynamic_cast explicit export final friend mutable
 namespace new noexcept not nullptr operator or override private protected public
 reinterpret_cast template this throw try typename using virtual wchar_t char16_t char32_t
+decltype concept requires constinit typeid char8_t
 """
 )
 GO = """
 break case chan const continue default defer else fallthrough for func go goto if import
 interface map package range return select struct switch type var bool byte error float32
 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr
-true false nil any comparable iota
+true false nil any comparable iota complex64 complex128
 """
 RUST = """
 as async await break const continue crate dyn else enum extern false fn for if impl in let
@@ -55,7 +56,7 @@ DICTIONARIES = {
     "ss10": ("TypeScript", TYPESCRIPT),
     "ss09": ("JavaScript", SCRIPT),
     "ss12": ("C++", CPP),
-    "ss11": ("C", C),
+    "ss11": ("C", C + " restrict _Bool"),
     "ss13": ("Go", GO),
 }
 

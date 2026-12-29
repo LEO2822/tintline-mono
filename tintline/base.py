@@ -157,8 +157,11 @@ def make_base(weight: int | None, coverage: str | None = None) -> TTFont:
                     marks[name] |= 1 << bit
 
     def group(name):
-        if coverage == "ASCII":
-            return name in words, chars[name]
+        if coverage:
+            # Keep letters together within the identifier class. A Latin
+            # component may have no directly mapped Unicode character.
+            ch = chars.get(name, "")
+            return font["hmtx"][name][0], name not in words, not ch.isalpha(), ch
         # Contiguous word classes shrink the lookup tables. Grouping accents
         # by base also lets compression reuse their outlines and deltas.
         parts = font["glyf"][name].getComponentNames(font["glyf"])

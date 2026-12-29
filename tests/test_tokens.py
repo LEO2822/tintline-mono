@@ -4,7 +4,7 @@ from string import ascii_letters
 from tests.shaping import ShapingTest
 from tintline.color import Role
 from tintline.vocabulary import DICTIONARIES
-from tintline.words import LEXICON, PYTHON, SQL, SQL_ONLY
+from tintline.words import LEXICON, LOCAL_WORDS, PYTHON, SQL, SQL_ONLY
 
 K, S, C, N, F, T, V = Role
 P = None
@@ -142,6 +142,10 @@ class TokenTest(ShapingTest):
             ss03=True,
         )
         self.expect((P, "Select a name from the list"))
+        self.expect((P, "SeLECT sELECT SELECt SELEct"))
+        self.expect(
+            (P, "Okra, class, xyzID"), (P, " "), (K, "FROM"), (P, " jobs"), ss03=True
+        )
 
     def test_uppercase_constants_in_language_profiles(self):
         for profile in ({"ss01": True}, {"ss02": True}, {"ss02": True, "ss05": True}):
@@ -157,6 +161,8 @@ class TokenTest(ShapingTest):
     def test_python_vocabulary(self):
         allowed = set(PYTHON.split())
         words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
+        for additions in LOCAL_WORDS.values():
+            words.update(additions)
         self.assertFalse(allowed - words.keys())
         for word, tag in words.items():
             with self.subTest(word=word):
@@ -181,7 +187,8 @@ class TokenTest(ShapingTest):
 
     def test_selected_dictionaries(self):
         words = {word: tag for tag, group in LEXICON.items() for word in group.split()}
-        words.update(dict.fromkeys(("map", "range", "iota"), "Key"))
+        for additions in LOCAL_WORDS.values():
+            words.update(additions)
         for feature, (language, vocabulary) in DICTIONARIES.items():
             options = {"ss02": True, feature: True}
             allowed = set(vocabulary.split())
@@ -230,6 +237,18 @@ class TokenTest(ShapingTest):
         self.expect(
             (K, "let"), (P, " var = "), (N, "2"), (P, ";"), ss02=True, ss05=True
         )
+
+    def test_contextual_words_and_local_types(self):
+        self.expect((P, "match = "), (N, "1"), (P, "; case="), (N, "2"), ss01=True)
+        self.expect((K, "match"), (P, " name:"), ss01=True)
+        self.expect((K, "case"), (P, " _:"), ss01=True)
+        self.expect((T, "bytes"), (P, "(x), "), (T, "set"), (P, "(y)"), ss01=True)
+        self.expect((P, "set, bytes, complex, requires, concept"))
+        self.expect((P, "x."), (F, "set"), (P, "(name)"), ss01=True)
+        self.expect((P, "x "), (K, "is"), (P, " T"), ss02=True, ss10=True)
+        self.expect((K, "requires"), (P, " C<T>"), ss02=True, ss12=True)
+        self.expect((P, "obj.requires + bytes + set"), ss02=True, ss12=True)
+        self.expect((K, "ReName To"), (P, " test"), ss03=True)
 
     def test_c_integer_types_need_a_complete_identifier(self):
         for profile in ("ss11", "ss12"):
