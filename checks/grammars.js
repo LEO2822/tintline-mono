@@ -10,6 +10,7 @@ const destination = resolve(".work/grammars");
 // TypeScript dialect. Python template strings have the same shape as f-strings.
 const additions = {
   javascript: [
+    ["![\\n]*", "![\\n\\r\\u2028\\u2029]*", 2],
     ['JSXEscape { "{" "..."? expression "}" }', 'JSXEscape { "{" ("..."? expression)? "}" }'],
     ["jsxElementName jsxAttribute*", "jsxElementName TypeArgList? jsxAttribute*", 2],
     ['kw<"catch"> ("(" pattern ")"', 'kw<"catch"> ("(" pattern TypeAnnotation? ")"'],

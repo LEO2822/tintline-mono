@@ -70,6 +70,9 @@ function collect(tree, source, language, checkTime) {
   let previous = 0;
   let annotation = 0;
   function paint(end) {
+    // Some lexers include the CR in a line comment and leave LF outside it.
+    // Move both adjacent ranges together so HTML sees a single line break.
+    if (source[end - 1] === "\r" && source[end] === "\n") end--;
     const start = previous;
     previous = end;
     const role = stack.at(-1);

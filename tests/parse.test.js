@@ -51,3 +51,25 @@ test("renderer offsets survive astral characters, CRLF and markup", () => {
   expect(tokens.at(-1)).toEqual([text.indexOf("5n"), text.indexOf("5n") + 2, "number"]);
   expect(renderTokens(text, tokens)).toContain("/*&lt;/code&gt;&lt;script&gt;*/");
 });
+
+test("Windows comments leave both newline units outside the token", () => {
+  for (const language of ["javascript", "typescript", "jsx", "tsx", "rust", "python"]) {
+    const comment = language === "python" ? "# 🌱" : "// 🌱";
+    const code = language === "python" ? "x = 2" : "let x = 2;";
+    const text = `${comment}\r\n\r\n${code}\r\n${comment}\r\n`;
+    const tokens = parseCode(text, language);
+    expect(tokens[0]).toEqual([0, comment.length, "comment"]);
+    expect(tokens).toContainEqual([text.indexOf("2"), text.indexOf("2") + 1, "number"]);
+    expect(renderTokens(text, tokens)).toBe(
+      renderTokens(text.replaceAll("\r", ""), parseCode(text.replaceAll("\r", ""), language)),
+    );
+  }
+});
+
+test("script comments and hashbangs stop at every line terminator", () => {
+  for (const end of ["\r", "\n", "\r\n", "\u2028", "\u2029"]) {
+    const text = `#!/usr/bin/env node${end}// note${end}const x = 1;`;
+    const parts = parseCode(text, "javascript").map(([a, b]) => text.slice(a, b));
+    expect(parts).toEqual(["#!/usr/bin/env node", "// note", "const", "1"]);
+  }
+});
