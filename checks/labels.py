@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from pygments.token import Comment, Error, Keyword, Name
+from pygments.token import Comment, Error, Keyword, Name, Number
 
 from checks.accuracy import category, group, predictions, summarize, tokens
 from checks.benchmark import FONT
@@ -15,7 +15,7 @@ from checks.holdout import additional, reserve_sample, select, sources
 from tests.shaping import Shape
 
 
-def exclusion(kind, language, previous):
+def exclusion(kind, language, previous, part):
     # This decision never depends on what color the font predicted.
     if kind in Error:
         return "lexer_error"
@@ -23,6 +23,9 @@ def exclusion(kind, language, previous):
         return "preprocessor"
     if kind in Name.Builtin or kind in Name.Constant:
         return "builtin_or_constant"
+    # The PostgreSQL lexer calls a solitary dot in a qualified name a float.
+    if language == "sql" and kind in Number.Float and part == ".":
+        return "sql_dot"
     if (
         language in {"javascript", "typescript"}
         and kind in Keyword
@@ -37,7 +40,7 @@ def labels(source, language):
     previous = ""
     for start, kind, part in tokens(source, language, dialect):
         ref = category(kind, language)
-        omit = exclusion(kind, language, previous)
+        omit = exclusion(kind, language, previous, part)
         if part.strip() and kind not in Comment:
             previous = part
         for index, char in enumerate(part, start):

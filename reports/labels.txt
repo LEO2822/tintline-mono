@@ -8,17 +8,17 @@ zod-4.1.12.tgz sha256:2ef9d7a7d822b059c9bd21f87caa4fdc48220d437353678984df942fb6
 Precision and recall are percentages. Neither view changes the reference colors.
 
 First, 352 files, language and multiline helper
-Exclusions {'builtin_or_constant': 16980, 'preprocessor': 44633, 'property_keyword': 2961}
+Exclusions {'builtin_or_constant': 16980, 'preprocessor': 44633, 'property_keyword': 2961, 'sql_dot': 4}
 Sample     Group      Matches Predicted Reference Precision Recall
 all 1,360,094 non-space characters
 all        string     170,754   182,692   170,849     93.5    99.9
 all        comment    192,029   192,029   192,072    100.0   100.0
 all        number      33,594    34,075    33,708     98.6    99.7
 all        keyword    117,054   131,522   124,741     89.0    93.8
-subset 1,295,520 non-space characters
+subset 1,295,516 non-space characters
 subset     string     170,754   171,875   170,849     99.3    99.9
 subset     comment    192,029   192,029   192,072    100.0   100.0
-subset     number      33,594    33,821    33,708     99.3    99.7
+subset     number      33,594    33,821    33,704     99.3    99.7
 subset     keyword    117,054   119,021   121,780     98.3    96.1
 
 Reserve using explicit MySQL, 240 files, language and multiline helper
@@ -36,15 +36,15 @@ subset     number       8,071     8,191     8,145     98.5    99.1
 subset     keyword     99,893   102,205   109,489     97.7    91.2
 
 Eight additional projects, 528 files, language and multiline helper
-Exclusions {'builtin_or_constant': 34591, 'lexer_error': 29, 'preprocessor': 42710, 'property_keyword': 207}
+Exclusions {'builtin_or_constant': 34591, 'lexer_error': 29, 'preprocessor': 42710, 'property_keyword': 207, 'sql_dot': 195}
 Sample     Group      Matches Predicted Reference Precision Recall
 all 2,131,117 non-space characters
 all        string     320,693   325,228   321,125     98.6    99.9
 all        comment    599,117   599,117   599,203    100.0   100.0
 all        number      13,234    13,985    13,898     94.6    95.2
 all        keyword    147,811   176,005   163,511     84.0    90.4
-subset 2,053,580 non-space characters
-subset     string     320,693   322,822   321,125     99.3    99.9
+subset 2,053,385 non-space characters
+subset     string     320,693   322,812   321,125     99.3    99.9
 subset     comment    599,117   599,117   599,203    100.0   100.0
-subset     number      13,234    13,323    13,898     99.3    95.2
+subset     number      13,234    13,323    13,703     99.3    96.6
 subset     keyword    147,811   149,486   163,304     98.9    90.5

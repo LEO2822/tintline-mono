@@ -54,6 +54,30 @@ class AccuracyTest(unittest.TestCase):
         self.assertEqual(full.total(), subset.total() + excluded.total())
         self.assertLessEqual(subset, full)
 
+    def test_postgres_numeric_labels_keep_decimals_and_identify_lone_dots(self):
+        text = "SELECT t.id, .5, 1.0, 3., '.' FROM public.items"
+        sample = list(labels(text, "sql"))
+        self.assertEqual(
+            [i for i, _, reason in sample if reason == "sql_dot"],
+            [text.index(".id"), text.index(".items")],
+        )
+        self.assertEqual(
+            "".join(
+                text[i]
+                for i, role, reason in sample
+                if role == Role.NUMBER and not reason
+            ),
+            ".51.03.",
+        )
+        self.assertEqual(
+            [i for i, role, _ in sample if role == Role.NUMBER],
+            [
+                i
+                for i, value in enumerate(reference(text, "sql", "postgresql"))
+                if value == Role.NUMBER
+            ],
+        )
+
     def test_nested_lexer_offsets_do_not_replace_outer_tokens(self):
         source = (
             "-- keep\nCREATE FUNCTION f() RETURNS int AS $$SELECT 1;$$ LANGUAGE sql;"
