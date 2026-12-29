@@ -113,6 +113,27 @@ for (const [source,language,mode] of messages) {
         self.assertEqual(unicode["tokens"][1], [6, 11, "keyword"])
         self.assertIn([23, 24, "number"], unicode["tokens"])
 
+    def test_typing_near_the_top_keeps_unchanged_tsx_colors(self):
+        source = "const count = 1;\n" + "".join(
+            f'const t{i} = <Row<T> label="item" id={{{i}}} />;\n' for i in range(120)
+        )
+        changed = source.replace("= 1;", "= 123;", 1)
+        open_comment = changed.replace("123;", "123; /*", 1)
+        parsed, typed, exact, opened = self.send(
+            (source, "tsx", "check"),
+            (changed, "tsx", "draft"),
+            (changed, "tsx", "check"),
+            (open_comment, "tsx", "draft"),
+        )
+        self.assertGreater(len(parsed["tokens"]), 400)
+        self.assertNotIn("draft", exact)
+        self.assertEqual(typed["tokens"], exact["tokens"])
+        self.assertEqual(
+            opened["tokens"][-1],
+            [open_comment.index("/*"), len(open_comment), "comment"],
+        )
+        self.assertEqual(len(opened["tokens"]), 3)
+
     def test_a_slow_or_dense_parse_cannot_erase_a_useful_draft(self):
         for source in (
             "".join(f"let v{i}: Foo<Bar> = z;\n" for i in range(340)),
@@ -131,3 +152,29 @@ for (const [source,language,mode] of messages) {
         )
         self.assertTrue(fast["tokens"])
         self.assertEqual(fast, timed_out)
+
+    def test_edits_near_delimiters_keep_offsets_ordered(self):
+        cases = [
+            ("javascript", "const s = `abc${f(1)}\nend`;\nconst a = /abc/;\n"),
+            ("python", 'a = f"""first\n{x + 2} end"""\nprint(a)\n'),
+            ("rust", 'fn f(){\n/* start\n/* b */ end */\nlet s = r#"a"#;\n}\n'),
+            ("tsx", 'const a = <A<T> x="abc">\n<b>{2}</b>\n</A>;\n'),
+        ]
+        for language, original in cases:
+            edits = [
+                original[:i] + change + original[i + 1 :]
+                for i in range(len(original))
+                for change in ["", "name", "\n", "\\", "/*", '"']
+            ]
+            parsed, *results = self.send(
+                (original, language, "check"),
+                *((text, language, "draft") for text in edits),
+            )
+            self.assertNotIn("draft", parsed)
+            for text, result in zip(edits, results, strict=True):
+                last = 0
+                for start, end, _role in result["tokens"]:
+                    self.assertTrue(
+                        last <= start < end <= len(text), (language, text, result)
+                    )
+                    last = end
