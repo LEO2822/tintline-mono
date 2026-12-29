@@ -1,10 +1,17 @@
 # Tintline Mono
 
-Tintline Mono colors code as you type. It works in a plain text box or a code block. The browser needs one font file and no highlighting script. Text remains editable, searchable and copyable.
+Tintline Mono colors code in a plain text box or a code block. One font file handles basic highlighting without a script. Text remains editable, searchable and copyable.
 
 [Playground](index.html) · [Font-only demo](downloads/TintlineMono-demo.html) · [Offline editor](downloads/TintlineMono-live.html) · [Precision editor](downloads/TintlineMono-precision.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
 
-This is a public preview, version 0.4.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
+Version 0.4.0 is a local release candidate. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
+
+**On a phone**, open the [offline editor](downloads/TintlineMono-live.html) with **Multiline** on. Try editing the three lines that say `return "blue";`.
+In the Ink palette, the comment stays gray, the code uses pink and green, and the string stays green.
+The local helper remembers which lines belong together. The font alone can lose that context at a line break.
+
+For more complex code, tap **Edit** in [Precision](downloads/TintlineMono-precision.html) and leave **Live color** on.
+It checks the code when you pause. Tap **Preview** before saving. Both editors work offline and keep your text on the device.
 
 The full Regular web font is 48.0 KB. The variable web font is 81.3 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
 
@@ -92,7 +99,7 @@ source -> temporary build -> fonts and browser tests -> offline install -> local
 | `downloads/TintlineMono.zip` | Fonts, stylesheets, license, guide, no-script demo, optional helper and Python exporter |
 | `downloads/TintlineMono-demo.html` | Shareable, editable offline demo with the full Regular font |
 | `downloads/TintlineMono-live.html` | One-file editor with live multiline colors on phones and desktops |
-| `downloads/TintlineMono-precision.html` | Offline parser with six language modes and a button to save a script-free page |
+| `downloads/TintlineMono-precision.html` | Offline editor with live phone colors, six language modes and script-free HTML export |
 | `downloads/tintline-precision.mjs` | Optional parser and static renderer with embedded Lezer license notices |
 | `downloads/tintline-precision.d.mts` | Optional TypeScript declarations for the parser |
 | `downloads/SHA256SUMS` | Checksums for all downloads |
@@ -115,6 +122,7 @@ uv run --locked -m checks.benchmark
 uv run --locked -m checks.layout
 uv run --locked -m checks.live_benchmark --division
 uv run --locked -m checks.live_benchmark --large
+uv run --locked -m checks.mobile_benchmark --cycles 16
 uv run --locked -m checks.paste
 bun checks/incremental.js
 uv run --locked -m checks.accuracy --project --blocks
