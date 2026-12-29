@@ -8,11 +8,25 @@ import { legacyPrint } from "../.work/grammars/python/tokens.js";
 export const MAX_SOURCE = 65_536;
 export const MAX_TOKENS = 10_000;
 
+const script = js.configure({
+  props: [
+    styleTags({
+      "CallExpression/InstantiationExpression/VariableName TaggedTemplateExpression/InstantiationExpression/VariableName":
+        t.function(t.variableName),
+      "CallExpression/InstantiationExpression/MemberExpression/PropertyName TaggedTemplateExpression/InstantiationExpression/MemberExpression/PropertyName":
+        t.function(t.propertyName),
+      "NewExpression/InstantiationExpression/VariableName": t.className,
+      TemplateType: t.string,
+      out: t.modifier,
+    }),
+  ],
+});
+
 const parsers = {
-  javascript: js,
-  typescript: js.configure({ dialect: "ts" }),
-  jsx: js.configure({ dialect: "jsx" }),
-  tsx: js.configure({ dialect: "ts jsx" }),
+  javascript: script,
+  typescript: script.configure({ dialect: "ts" }),
+  jsx: script.configure({ dialect: "jsx" }),
+  tsx: script.configure({ dialect: "ts jsx" }),
   python: python.configure({
     tokenizers: [{ from: legacyPrint, to: new ExternalTokenizer(() => {}) }],
     props: [
@@ -27,6 +41,11 @@ const parsers = {
     props: [
       styleTags({
         Escape: t.escape,
+        "CallExpression/ScopedIdentifier/Identifier CallExpression/GenericFunction/Identifier CallExpression/GenericFunction/ScopedIdentifier/Identifier":
+          t.function(t.variableName),
+        "CallExpression/GenericFunction/FieldExpression/FieldIdentifier": t.function(
+          t.propertyName,
+        ),
         '"!"': t.operator,
         'MacroInvocation/"!"': t.macroName,
       }),
@@ -68,7 +87,7 @@ function collect(tree, source, language, checkTime) {
   const stack = [];
   let count = 0;
   let previous = 0;
-  let annotation = 0;
+  const annotations = [];
   function paint(end) {
     // Some lexers include the CR in a line comment and leave LF outside it.
     // Move both adjacent ranges together so HTML sees a single line break.
@@ -90,13 +109,17 @@ function collect(tree, source, language, checkTime) {
   tree.iterate({
     enter(node) {
       if ((++count & 127) === 0) checkTime();
-      if (stack.length >= 256) throw new RangeError("complexity");
+      if (stack.length >= 1024) throw new RangeError("complexity");
       if (node.type.isError) throw new SyntaxError("syntax");
       paint(node.from);
-      const rule = getStyleTags(node);
+      // A cursor may lose a parent selector across a packed tree boundary.
+      // Resolve the syntax node so calls still match after a long chain.
+      const rule = getStyleTags(node.node);
       let role = rule && highlighter.style(rule.tags);
       if (language === "python") {
-        if (typeNodes.has(node.name)) annotation++;
+        const annotation =
+          typeNodes.has(node.name) || (node.name !== "ArgList" && annotations.at(-1));
+        annotations.push(annotation);
         if (annotation && !role && (node.name === "VariableName" || node.name === "PropertyName"))
           role = "type";
       } else if (node.name === "Star") role = null;
@@ -111,7 +134,7 @@ function collect(tree, source, language, checkTime) {
     leave(node) {
       paint(node.to);
       stack.pop();
-      if (language === "python" && typeNodes.has(node.name)) annotation--;
+      if (language === "python") annotations.pop();
     },
   });
   return tokens;

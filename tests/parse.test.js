@@ -38,7 +38,8 @@ test("limits apply before returning any markup", () => {
   expect(parse("//".padEnd(MAX_SOURCE, "a"))).toEqual([[0, MAX_SOURCE, "comment"]]);
   expect(() => parse(" ".repeat(MAX_SOURCE + 1))).toThrow("size");
   expect(() => parse("({".repeat(10_000))).toThrow("complexity");
-  expect(() => parse(`${"a.".repeat(300)}b`)).toThrow("complexity");
+  expect(parse(`x${".a(0)".repeat(300)}`)).toHaveLength(600);
+  expect(() => parse(`${"a.".repeat(1600)}b`)).toThrow("complexity");
   expect(parse("1;".repeat(MAX_TOKENS))).toHaveLength(MAX_TOKENS);
   expect(() => parse("1;".repeat(MAX_TOKENS + 1))).toThrow("tokens");
   for (const budget of [0, -1, 1e-12, NaN, Infinity])
