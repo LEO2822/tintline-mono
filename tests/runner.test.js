@@ -84,3 +84,62 @@ test("a failed decompression leaves the application usable", async () => {
   expect(outcomes).toEqual([{ reason: "worker" }]);
   expect(workers).toHaveLength(0);
 });
+
+test("rapid edits reuse one worker and keep only the latest text", async () => {
+  await runner.run("first", "tsx", "draft");
+  const [worker] = workers;
+  const stale = worker.onmessage;
+  for (let n = 1; n <= 100; n++) {
+    runner.cancel(true);
+    await runner.run(String(n), "tsx", "draft");
+  }
+  expect(worker.sent.source).toBe("first");
+  stale({ data: { tokens: [] } });
+  expect(worker.sent).toEqual({ source: "100", language: "tsx", mode: "draft" });
+  stale({ data: { reason: "syntax" } });
+  expect(workers).toHaveLength(1);
+  expect(outcomes).toBeEmpty();
+  worker.onmessage({ data: { tokens: [[0, 3, "number"]] } });
+  expect(outcomes).toEqual([{ tokens: [[0, 3, "number"]] }]);
+});
+
+test("discarding an edit also drops its queued follow-up", async () => {
+  await runner.run("typing", "jsx", "draft");
+  runner.run("latest", "jsx", "check");
+  runner.cancel(true);
+  workers[0].onmessage({ data: { reason: "syntax" } });
+  expect(outcomes).toBeEmpty();
+  expect(workers[0].sent.source).toBe("typing");
+  await runner.run("ready", "jsx");
+  expect(workers).toHaveLength(1);
+  expect(workers[0].sent).toEqual({ source: "ready", language: "jsx" });
+});
+
+test("new drafts never keep a stalled worker alive", async () => {
+  const next = Promise.withResolvers();
+  runner = createRunner(() => new Blob([""]), next.resolve, 20);
+  await runner.run("stalled", "javascript", "check");
+  runner.run("obsolete", "javascript", "draft");
+  runner.run("last", "python", "draft");
+  expect(await next.promise).toEqual({ reason: "time" });
+  expect(workers).toHaveLength(2);
+  expect(workers[1].sent.source).toBe("last");
+  for (const worker of workers) expect(worker.closed).toBe(true);
+});
+
+test("a preview cuts ahead of queued edits even during worker startup", async () => {
+  const program = Promise.withResolvers();
+  runner = createRunner(
+    () => program.promise,
+    (result) => outcomes.push(result),
+  );
+  const first = runner.run("1", "jsx", "draft");
+  runner.run("11", "jsx", "check");
+  const preview = runner.run("12", "jsx");
+  program.resolve(new Blob([""]));
+  await Promise.all([first, preview]);
+  expect(workers).toHaveLength(1);
+  expect(workers[0].sent).toEqual({ source: "12", language: "jsx" });
+  workers[0].onmessage({ data: { html: "preview" } });
+  expect(outcomes).toEqual([{ html: "preview" }]);
+});

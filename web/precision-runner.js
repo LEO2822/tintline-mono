@@ -5,12 +5,14 @@ export async function workerBlob(base64) {
   return new Blob([await new Response(stream).arrayBuffer()], { type: "text/javascript" });
 }
 
-// Only one parse can be in flight. Keep a warm worker for the next edit but
-// stop an obsolete job immediately, including one stuck inside a parser step.
+// Preview requests preempt old work. During typing, keep at most one active
+// request and the latest replacement. New edits never extend the timeout.
 export function createRunner(load, show, timeout = 1500) {
   let revision = 0;
   let worker;
   let busy = false;
+  let queued;
+  let obsolete;
   let timer;
   function stop() {
     worker?.terminate();
@@ -18,7 +20,12 @@ export function createRunner(load, show, timeout = 1500) {
     busy = false;
   }
 
-  function cancel() {
+  function cancel(keepWarm = false) {
+    queued = null;
+    if (keepWarm && busy) {
+      obsolete = true;
+      return;
+    }
     revision++;
     clearTimeout(timer);
     if (busy) stop();
@@ -29,8 +36,14 @@ export function createRunner(load, show, timeout = 1500) {
     stop();
   }
 
-  async function run(source, language) {
+  async function run(source, language, mode) {
+    if (mode && busy) {
+      queued = [source, language, mode];
+      return;
+    }
     cancel();
+    busy = true;
+    obsolete = false;
     const current = revision;
     function finish(result, failed = false) {
       if (current !== revision) return;
@@ -38,7 +51,8 @@ export function createRunner(load, show, timeout = 1500) {
       clearTimeout(timer);
       busy = false;
       if (failed) stop();
-      show(result);
+      if (queued) run(...queued);
+      else if (!obsolete) show(result);
     }
     timer = setTimeout(() => finish({ reason: "time" }, true), timeout);
     try {
@@ -52,10 +66,9 @@ export function createRunner(load, show, timeout = 1500) {
           URL.revokeObjectURL(url);
         }
       }
-      busy = true;
       worker.onmessage = ({ data }) => finish(data);
       worker.onerror = worker.onmessageerror = () => finish({ reason: "worker" }, true);
-      worker.postMessage({ source, language });
+      worker.postMessage(mode ? { source, language, mode } : { source, language });
     } catch {
       finish({ reason: "worker" }, true);
     }
