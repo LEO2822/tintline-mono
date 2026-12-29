@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 import { buildParserFile } from "@lezer/generator";
 
 const destination = resolve(".work/grammars");
-// All additions reuse the original grammar's terms. TypeArgList checks the
+// TypeArgList and the non-null assertion check the
 // TypeScript dialect. Python template strings have the same shape as f-strings.
 const additions = {
   javascript: [
+    ['(incdec | LogicOp<"!">)', "(incdec | nonNull)"],
+    ["incdecPrefix[@name=ArithOp]", "$&\n nonNull[@name=LogicOp]"],
     ["![\\n]*", "![\\n\\r\\u2028\\u2029]*", 2],
     ['JSXEscape { "{" "..."? expression "}" }', 'JSXEscape { "{" ("..."? expression)? "}" }'],
     ["jsxElementName jsxAttribute*", "jsxElementName TypeArgList? jsxAttribute*", 2],
@@ -18,7 +20,7 @@ const additions = {
     ["patternForAssign Optional?", 'patternForAssign (Optional | LogicOp<"!">)?'],
     [
       '(Label ":")? type | "..." type',
-      'Label ~tuple Optional? ":" type | type ~tuple Optional? | "..." (Label ":")? type',
+      'tupleLabel ~tuple Optional? ":" type | type ~tuple Optional? | "..." (tupleLabel ":")? type',
     ],
     ['ParamList TypeAnnotation?) "=>"', 'ParamList (TypeAnnotation | TypePredicate)?) "=>"'],
     ['ParamList TypeAnnotation? "=>"', 'ParamList (TypeAnnotation | TypePredicate)? "=>"'],
@@ -119,6 +121,30 @@ const additions = {
     ],
   ],
 };
+// The postfix non-null operator is only legal in TypeScript, on the same
+// line as the preceding expression. A new line can start a negated call.
+const tokenChanges = {
+  javascript: [
+    ["incdec, incdecPrefix,", "$& nonNull, Dialect_ts,"],
+    [
+      "if (next == plus || next == minus)",
+      `if (next == 33 && input.peek(1) != 61 && !stack.context &&
+      stack.dialectEnabled(Dialect_ts) && stack.canShift(nonNull)) {
+    input.acceptToken(nonNull, 1)
+  } else $&`,
+    ],
+  ],
+};
+
+function replaceRules(name, source, rules) {
+  for (const [before, after, expected = 1] of rules) {
+    if (source.split(before).length !== expected + 1)
+      throw new Error(`Review ${name} at ${before}`);
+    source = source.replaceAll(before, after);
+  }
+  return source;
+}
+
 const notices = new Map();
 for (const name of ["common", "highlight", "javascript", "lr", "python", "rust"]) {
   const entry = fileURLToPath(import.meta.resolve(`@lezer/${name}`));
@@ -131,15 +157,19 @@ for (const name of ["common", "highlight", "javascript", "lr", "python", "rust"]
 
   const src = join(root, "src");
   let grammar = readFileSync(join(src, `${name}.grammar`), "utf8");
-  for (const [before, after, expected = 1] of additions[name]) {
-    if (grammar.split(before).length !== expected + 1)
-      throw new Error(`Review the ${name} grammar at ${before}`);
-    grammar = grammar.replaceAll(before, after);
+  grammar = replaceRules(name, grammar, additions[name]);
+  if (name === "javascript") {
+    // Any reserved word can name a tuple element. Reuse the grammar's
+    // complete vocabulary so declarations and labels cannot drift apart.
+    const keywords = new Set(grammar.match(/\bkw<"\w+">/g));
+    grammar += `\ntupleLabel { Label | boolean | ${[...keywords].join(" | ")} }\n`;
   }
   const { parser, terms } = buildParserFile(grammar);
   const out = join(destination, name);
   mkdirSync(out, { recursive: true });
-  for (const file of ["tokens.js", "highlight.js"]) copyFileSync(join(src, file), join(out, file));
+  copyFileSync(join(src, "highlight.js"), join(out, "highlight.js"));
+  const tokens = readFileSync(join(src, "tokens.js"), "utf8");
+  writeFileSync(join(out, "tokens.js"), replaceRules(name, tokens, tokenChanges[name] ?? []));
   writeFileSync(join(out, "parser.js"), parser);
   writeFileSync(join(out, "parser.terms.js"), terms);
 }

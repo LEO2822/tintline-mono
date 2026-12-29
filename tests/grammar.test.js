@@ -36,6 +36,18 @@ test("large shorthand object exports stay expressions", () => {
   expect(ts.parse(`export default {${names}};`).toString()).toContain("ObjectExpression");
 });
 
+test("a new statement may start with ! after an omitted semicolon", () => {
+  for (const parser of [js.configure({ strict: true }), ts, tsx]) {
+    for (const end of ["\n", "\r", "\r\n", "\u2028", "\u2029"]) {
+      const tree = parser.parse(`run()${end}!skip && show()`);
+      expect(tree.toString().match(/ExpressionStatement/g)).toHaveLength(2);
+    }
+    expect(parser.parse("x != a && y !== b").toString()).toContain("CompareOp");
+  }
+  expect(ts.parse("x!.check()").toString()).toContain("PostfixExpression");
+  expect(() => js.configure({ strict: true }).parse("x!.check()")).toThrow();
+});
+
 test("modern Python strings, type defaults, empty patterns and bare yield", () => {
   const py = python.configure({ strict: true });
   for (const prefix of ["t", "T", "rt", "Tr", "tR", "RT", "f", "Fr"]) {

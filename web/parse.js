@@ -122,7 +122,11 @@ function collect(tree, source, language, checkTime) {
         annotations.push(annotation);
         if (annotation && !role && (node.name === "VariableName" || node.name === "PropertyName"))
           role = "type";
-      } else if (node.name === "Star") role = null;
+      } else if (
+        node.name === "Star" ||
+        ((role === "keyword" || role === "value") && node.node.parent?.name === "TupleType")
+      )
+        role = null;
       else if (
         !role &&
         node.name === "VariableName" &&
