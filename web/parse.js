@@ -1,9 +1,9 @@
 import { getStyleTags, styleTags, tags as t, tagHighlighter } from "@lezer/highlight";
 import { ExternalTokenizer } from "@lezer/lr";
-import { parser as rust } from "@lezer/rust";
 import { parser as js } from "../.work/grammars/javascript/parser.js";
 import { parser as python } from "../.work/grammars/python/parser.js";
 import { legacyPrint } from "../.work/grammars/python/tokens.js";
+import { parser as rust } from "../.work/grammars/rust/parser.js";
 
 export const MAX_SOURCE = 65_536;
 export const MAX_TOKENS = 10_000;

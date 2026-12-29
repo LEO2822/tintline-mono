@@ -94,6 +94,17 @@ const additions = {
       'InferredType { tskw<"infer"> TypeName (!typePrefix kw<"extends"> type)? }',
     ],
   ],
+  rust: [
+    ["RangePattern {", 'RangePattern {\n    (literalPattern | path) ".." |'],
+    ['"u{" hex+ "}"', '"u{" hex (hex | "_")* "}"'],
+    // Like the script grammar, treat non-ASCII text as part of an identifier.
+    // Keep Rust whitespace and the byte order mark as separate tokens.
+    [
+      "identBase { $[a-zA-Zα-ωΑ-Ωµ_] $[a-zA-Zα-ωΑ-Ωµ0-9_]* }",
+      String.raw`identHead { $[a-zA-Z_] | ![\u{0}-\u{a0}\u{200e}\u{200f}\u{2028}\u{2029}\u{feff}] }
+  identBase { identHead (identHead | $[0-9])* }`,
+    ],
+  ],
   python: [
     ["$[fF]", "$[fFtT]", 3],
     ['("." @digit ("_" | @digit)*)? |', '("." (@digit ("_" | @digit)*)?)? |'],
@@ -124,6 +135,10 @@ const additions = {
 // The postfix non-null operator is only legal in TypeScript, on the same
 // line as the preceding expression. A new line can start a negated call.
 const tokenChanges = {
+  rust: [
+    ["const _b = 98,", "$& _c = 99,"],
+    ["input.next == _b", "(input.next == _b || input.next == _c)", 2],
+  ],
   javascript: [
     ["incdec, incdecPrefix,", "$& nonNull, Dialect_ts,"],
     [
