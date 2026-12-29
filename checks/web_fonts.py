@@ -40,8 +40,10 @@ def fixture(dest: Path):
     for file in (ROOT / "fonts").glob("*.woff2"):
         copyfile(file, dest / "fonts" / file.name)
     copyfile(ROOT / "tintline.css", dest / "tintline.css")
+    copyfile(ROOT / "tintline-tokens.css", dest / "tintline-tokens.css")
     html = [
         '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="tintline.css">',
+        '<link rel="stylesheet" href="tintline-tokens.css">',
         (
             "<style>body{margin:0}textarea,pre{display:block;margin:0;border:none;padding:0;"
             "font:32px/48px monospace;width:950px;height:48px;overflow:hidden;resize:none}"
@@ -88,6 +90,13 @@ def fixture(dest: Path):
             )
     html.append(
         '<pre id="continued" class="tintline" data-palette="paper">   * Look here */ return 42;</pre>'
+    )
+    # A site theme can reset contextual alternates via the font shorthand.
+    html.append(
+        '<style>#theme{font:32px/48px "Tintline Mono"}</style>'
+        '<pre id="theme" class="tintline" data-palette="ink" data-highlight="tokens">'
+        '<code><span data-token="string">`start </span>${place + '
+        '<span data-token="number">42</span>}<span data-token="string">`</span></code></pre>'
     )
     path.write_text("".join(html))
     return path.as_uri()
@@ -195,6 +204,12 @@ def check(browser, url):
     tail = doc.crop((end, 0, doc.width, 48))
     assert not contains(tail, PALETTES[1][2].split()[Role.COMMENT])
     assert contains(tail, PALETTES[1][2].split()[Role.KEYWORD])
+    tokens = Image.open(BytesIO(page.locator("#theme").screenshot())).convert("RGB")
+    expression = tokens.crop((round(7 * 19.2), 0, round(17 * 19.2), 48))
+    assert contains(expression, "eeedf1")
+    assert not contains(expression, PALETTES[2][2].split()[Role.STRING])
+    for role in (Role.STRING, Role.NUMBER):
+        assert contains(tokens, PALETTES[2][2].split()[role]), role
     area = page.locator("textarea")
     assert area.input_value() == SAMPLE
     area.fill("return 42;")

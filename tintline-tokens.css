@@ -1,3 +1,10 @@
+/* A host theme's font shorthand on pre or code can reset inherited features.
+   Keep contextual colors off on the actual text runs. */
+.tintline[data-highlight="tokens"] > code,
+.tintline[data-highlight="tokens"] [data-token] {
+  font-feature-settings: "calt" 0;
+}
+
 .tintline[data-highlight="tokens"][data-palette="duplex"] {
   --tl-keyword: #ce4165;
   --tl-string: #17865b;
