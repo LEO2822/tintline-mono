@@ -6,7 +6,7 @@ import subprocess
 import unittest
 
 from tintline.base import ROOT
-from tintline.precision import bundle_script
+from tintline.precision import bundle_script, draft_words
 
 
 class DraftTest(unittest.TestCase):
@@ -33,6 +33,15 @@ for (const [source,language,mode] of messages) {
             ["bun", "-"], input=script, cwd=ROOT, text=True
         )
         return [json.loads(line) for line in output.splitlines()]
+
+    def test_draft_ranges_after_generated_edits(self):
+        count = subprocess.check_output(
+            ["bun", "checks/draft_edits.js"],
+            input=json.dumps(draft_words()),
+            text=True,
+            cwd=ROOT,
+        )
+        self.assertGreaterEqual(int(count), 100_000)
 
     def test_partial_edit_never_grants_export(self):
         text = '/*\nreturn "blue";\n*/\nfunction f(){\nreturn "blue";\n}\nconst a=`hi\nreturn "blue";'
