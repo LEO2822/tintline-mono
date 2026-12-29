@@ -56,14 +56,21 @@
   "scripts": {
     "build:live": "bun build web/auto.js --target browser --format iife --minify --outfile tintline-live.js",
     "build:editor": "bun build web/auto-editor.js --target browser --format iife --minify --outfile tintline-editor.js",
-    "build": "uv run --locked build.py && bun run build:live && bun run build:editor && uv run --locked release.py",
+    "build:grammars": "bun checks/grammars.js",
+    "build": "uv run --locked build.py && bun run build:live && bun run build:editor && bun run build:grammars && uv run --locked release.py",
     "release": "bun run check && uv run --locked -m checks.package",
     "check": "biome check . && uv run --locked ruff check . && uv run --locked ruff format --check .",
-    "test": "uv run --locked -m unittest && bun test ./tests",
+    "test": "bun run build:grammars && uv run --locked -m unittest && bun test ./tests",
     "test:web": "uv run --locked -m checks.web_fonts && uv run --locked -m checks.playground && uv run --locked -m checks.live && uv run --locked -m checks.large"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@lezer/generator": "1.8.1",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/javascript": "1.5.8",
+    "@lezer/lr": "1.4.14",
+    "@lezer/python": "1.1.22",
+    "@lezer/rust": "1.0.3",
     "typescript": "7.1.2"
   }
 }
