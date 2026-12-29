@@ -168,6 +168,12 @@ def check_touch(browser, file, *, playground=False):
         multi = page.locator("#multiline" if playground else "#multi")
         assert multi.is_visible() and multi.is_checked()
         assert field.evaluate("e=>Tintline.attach(e).refresh()")
+        assert field.evaluate("""e=>{
+          const text=getComputedStyle(e)
+          const layer=getComputedStyle(e.previousElementSibling.firstElementChild)
+          return ["font-size","line-height","-webkit-text-size-adjust","text-size-adjust"].every(
+             key=>text.getPropertyValue(key)===layer.getPropertyValue(key))
+        }""")
         multi.uncheck()
         assert not field.evaluate("e=>Tintline.attach(e).refresh()")
         multi.check()
