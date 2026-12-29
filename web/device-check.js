@@ -39,7 +39,11 @@ export function enableCheck(load, cases) {
     }
     if (current === runner) current.run(cases[0][1], cases[0][0]);
   });
-  window.addEventListener("pagehide", () => {
-    if (runner) finish("");
+  function stop() {
+    if (runner) finish("Run checks again to finish.");
+  }
+  window.addEventListener("pagehide", stop);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
   });
 }

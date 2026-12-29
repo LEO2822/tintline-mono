@@ -71,6 +71,55 @@ def check_composition(page, wait):
         assert field.input_value() == "/*\n"
 
 
+def check_suspension(page, wait):
+    field = page.locator("#source")
+    field.fill("/* a\nb */ let one = 1;")
+    wait(page, "comment")
+    page.wait_for_timeout(380)
+    assert page.evaluate("""async ()=>{
+      const frame=window.requestAnimationFrame
+      const count=jobs.length
+      let work=0
+      try {
+        window.requestAnimationFrame=(fn)=>{ work++; return frame(fn) }
+        await new Promise(r=>setTimeout(r,350))
+        return !work && count===jobs.length
+      } finally { window.requestAnimationFrame=frame }
+    }""")
+    page.evaluate("""()=>{
+      window.ended=0
+      const stop=Worker.prototype.terminate
+      Worker.prototype.terminate=function(){ended++; return stop.call(this)}
+      window.visibility=(hidden)=>{
+        Object.defineProperty(document,"hidden",{value:hidden,configurable:true})
+        document.dispatchEvent(new Event("visibilitychange"))
+      }
+      jobs.length=0
+      const field=document.getElementById("source")
+      field.value="/* to cancel */"
+      field.dispatchEvent(new Event("input"))
+      visibility(true)
+    }""")
+    page.wait_for_timeout(260)
+    assert page.evaluate("""!jobs.length && ended===1 && !CSS.highlights?.size &&
+        document.getElementById('mirror').hidden""")
+    page.evaluate("visibility(false)")
+    wait(page, "comment")
+    assert field.input_value() == "/* to cancel */"
+    # A restored but hidden page can start in Preview before it becomes visible.
+    page.evaluate("""()=>{
+      visibility(true)
+      jobs.length=0
+      document.getElementById('preview').click()
+    }""")
+    page.wait_for_timeout(300)
+    assert page.evaluate("jobs.length===0")
+    page.evaluate("visibility(false)")
+    page.locator("#status[data-state=ready]").wait_for()
+    page.tap("#edit")
+    assert field.input_value() == "/* to cancel */"
+
+
 def check_wrap(page, wait):
     # Emulate the iOS defaults in WebKit. Compare the positions of the actual
     # glyphs, since equal total heights can hide a one-character shift.
@@ -225,6 +274,7 @@ def check_touch_input(browser, errors, start, state, wait):
             if init:
                 check_layer(page, wait)
             check_composition(page, wait)
+            check_suspension(page, wait)
             # Some keyboards send no compositionend when a pane is hidden.
             field.fill("let x = 1;")
             field.evaluate("""e=>{

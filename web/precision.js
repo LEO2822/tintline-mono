@@ -144,7 +144,7 @@ function refresh(delay = 0) {
   }
   plainPreview();
   state("pending", "Checking…", "Checking code…");
-  if (composing) return;
+  if (composing || document.hidden) return;
   pending = { text, language: language.value };
   timer = setTimeout(
     () => runner.run(text, language.value, paint && text.length <= editLimit ? "view" : undefined),
