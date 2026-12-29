@@ -49,8 +49,10 @@ It did not use a physical phone, public URL or sync service.
 
 `bun run release` builds inside a temporary folder, runs the checks and installs the results locally. It never publishes.
 
-- 136 Python tests and 335 JavaScript tests passed. The text scanners also agreed on 10,000 generated inputs.
+- 137 Python tests and 335 JavaScript tests passed. The text scanners also agreed on 10,000 generated inputs.
 - [30,000 completed random edits](../checks/edits.js) matched fresh scans, including cases with interrupted work and non-ASCII text.
+- [106,839 generated draft edits](../checks/draft_edits.js) across all six Precision modes produced valid color ranges.
+  The renderer rejected no offsets, and the drafts left the previous parse unchanged. This test does not score the chosen colors.
 - The [playground](../checks/playground.py) passed at widths of 320, 390, 768 and 1,440 CSS pixels in all three engines.
 - The [font checks](../checks/web_fonts.py) cover scripts disabled, missing fonts, print, forced colors, palettes and subsets.
 - [Live checks](../checks/live.py) cover selection, scrolling, form reset, composition events, teardown and failed drawing.
@@ -58,15 +60,26 @@ It did not use a physical phone, public URL or sync service.
 - [Precision checks](../checks/precision.py) cover export, palette colors, failed workers, recovery after reload and touch layouts at five widths from 320 to 768 CSS pixels.
 - [Phone editing tests](../checks/precision_touch.py) cover Japanese composition, rotation, selection, wrapping, scrolling, broken browser support and a hidden tab.
   Chromium received composition updates through its input API. Firefox and WebKit received simulated composition events.
+- A multiline comment containing an emoji exercised lengths of 16,384, 16,385, 65,536 and 65,537 UTF-16 units, then returned to 16,384.
+  Chromium used its isolated clipboard. Firefox and WebKit received one input event per value. The checks cover the text, colors and Save availability.
+- A separate test combined 70 edits with simulated touch scrolling. It checked the final comment, the three sample colors and the complete preview.
 - In all three engines, 100 changes within one frame sent only the latest draft.
   After settling, the editor requested no new frames or jobs during a 350 ms check. Simulated tab hiding stopped the worker.
 - The [phone layout benchmark](mobile.json) ran separately on the Mac. It verified paste, undo, redo, copy and 512 keystrokes across eight cases.
 - [Parser limits](../tests/parser_limits.test.js) exercise all six modes near 65,536 units. Inputs must finish with valid ranges or an explicit fallback.
 - The [distribution checks](../checks/distribution.py) compare archive contents and install the package offline in a temporary consumer project.
 
-A separate clean copy of the release inputs at `3fa26f7` built offline with Python 3.12.16, Bun 1.5.0 and local dependency caches.
+A separate clean copy of the release inputs at `7a54905` built offline with Python 3.12.16, Bun 1.5.0 and local dependency caches.
 It passed the unit tests and the package installation check. All 21 outputs matched the Python 3.15.3 build byte for byte.
 We checked all six download hashes, both distribution hashes, all 18 font ZIP files and all 25 site ZIP files.
+
+### Idle behavior
+
+A separate check opened both offline editors in all three engines at 390 by 850 CSS pixels.
+It also tested Chromium with native text ranges disabled. The tab stayed visible.
+After inserting the sample, the test waited 750 ms and then observed each editor for three seconds.
+None of the seven cases scheduled another animation frame, timer, repeating timer or worker message during that interval.
+This measured requests from the page. It did not measure CPU energy, keyboard power or battery life.
 
 ## Font review
 
