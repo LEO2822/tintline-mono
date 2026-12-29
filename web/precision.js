@@ -246,10 +246,8 @@ save.addEventListener("click", () => {
     refresh();
     return;
   }
-  const page = `<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'">
-<title>Code sample · Tintline Mono</title><style>${byId("sample-style").textContent}${byId("export-style").textContent}</style>
+  const page = `<!doctype html><html lang="en">${byId("export-meta").innerHTML}
+<style>${byId("sample-style").textContent}${byId("export-style").textContent}</style>
 <main>${result.firstElementChild.outerHTML}${byId("license").innerHTML}</main></html>`;
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([page], { type: "text/html;charset=utf-8" }));

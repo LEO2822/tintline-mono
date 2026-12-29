@@ -102,6 +102,13 @@ def check_download(page, directory):
     assert html.count("data:font/woff2;base64,") == 1
     page.goto(path.as_uri())
     page.evaluate("document.fonts.ready")
+    assert page.title() == "Code sample · Tintline Mono"
+    assert page.locator("head meta[charset]").get_attribute("charset") == "utf-8"
+    policy = page.locator(
+        'head meta[http-equiv="Content-Security-Policy"]'
+    ).get_attribute("content")
+    assert "default-src 'none'" in policy and "font-src data:" in policy
+    assert page.locator('head meta[name="viewport"]').count() == 1
     assert page.locator("code").text_content() == source
     assert not page.locator("script, img, iframe, link").count()
     assert page.locator("pre.tintline").get_attribute("data-palette") == "lagoon"
