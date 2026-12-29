@@ -2,7 +2,11 @@
 
 Tintline Mono is a monospaced font that colors code as you type. Open `example.html` for the font alone. Open `live.html` for editable multiline examples. Both work offline.
 
-To check the download, save `SHA256SUMS` next to the ZIP. Run `shasum -a 256 -c SHA256SUMS` in that folder. After extraction, run `shasum -a 256 -c FILES.sha256` inside the extracted folder.
+To check a download on macOS, save `SHA256SUMS` next to the ZIP.
+
+1. Run `shasum -a 256 --ignore-missing -c SHA256SUMS` in that folder.
+2. Confirm that the output includes `TintlineMono.zip: OK`. The list also covers optional downloads.
+3. Extract the ZIP and run `shasum -a 256 -c FILES.sha256` inside the extracted folder.
 
 ## On the web
 
@@ -248,13 +252,17 @@ const html = renderCode(source, "javascript", "auto");
 
 ### Parse difficult code
 
-For a single example, download `TintlineMono-precision.html` from the site and open it in a browser. It keeps the text on your device.
+For a single example, open the separate `TintlineMono-precision.html` download in a browser. It keeps the text on your device.
 
 1. Choose the language. On a phone, tap **Edit**.
 2. Paste your code. Tap **Preview** on a phone.
 3. Pick a palette and select **Save HTML**.
 
-The saved page includes the text, colors, font and license. It works offline with scripts disabled. If the parser stops, you can still edit and copy your code. A basic preview uses the font's own rules and may give simpler colors.
+The saved page includes the text, colors, font and license. It works offline with scripts disabled. Copy your edits before reloading or closing. The editor has no draft storage.
+
+To test a phone, open **Check this browser** and choose **Run checks**. This tests the font load and six built-in examples. Compare the colors of `return` and `42` in the sample to check the font alone.
+
+If the parser stops, you can still edit and copy your code. A basic preview uses the font's own rules and may give simpler colors. Try a shorter section or check the language. Choose JSX or TSX for components, even in a `.js` file.
 
 ### Use the parser in a site build
 
@@ -278,6 +286,8 @@ function codeBlock(source, language) {
 Choose `javascript`, `typescript`, `jsx`, `tsx`, `python` or `rust`. Use `typescript` for angle-bracket casts. Use `tsx` for typed components.
 
 The parser understands nested expressions and multiline strings. It does not check types or resolve names. A successful parse cannot guarantee every color.
+
+Pass valid Unicode text. The renderer rejects NUL and lone UTF-16 surrogates because HTML cannot preserve them. Both renderers normalize line endings to LF.
 
 It accepts up to 65,536 UTF-16 units and 10,000 colored ranges. The default time budget is 300 ms. Deep nesting, including repeated brackets inside strings, can trigger an earlier stop. For interactive use, run the parser in a worker with a timeout.
 
