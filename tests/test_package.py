@@ -7,7 +7,7 @@ from unittest.mock import patch
 from checks.package import inputs, publish_local, release
 from tintline.base import ROOT
 
-CONFIG = {"package.json": b'{"name":"tintline-mono","version":"0.3.0"}'}
+CONFIG = {"package.json": b'{"name":"tintline-mono","version":"0.4.0"}'}
 
 
 class StagedReleaseTest(unittest.TestCase):

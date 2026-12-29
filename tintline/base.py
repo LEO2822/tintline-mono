@@ -28,7 +28,7 @@ WEB_CUTS = {
         0x20AC,
     ),
 }
-VERSION = "0.300"
+VERSION = "0.400"
 COPYRIGHT = (
     "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)\n"
     "Copyright 2026 The Geist Project Authors (https://github.com/vercel/geist-font)\n"

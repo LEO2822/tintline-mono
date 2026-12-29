@@ -9,7 +9,7 @@ Open the [font example](example.html) or the [multiline editor](live.html) insid
 Install the local package from the folder containing the archive.
 
 ```sh
-bun add ./tintline-mono-0.3.0.tgz
+bun add ./tintline-mono-0.4.0.tgz
 ```
 
 Import the stylesheet in your site's CSS.

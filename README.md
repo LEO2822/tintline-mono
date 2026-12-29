@@ -4,7 +4,7 @@ Tintline Mono colors code as you type. It works in a plain text box or a code bl
 
 [Playground](index.html) · [Font-only demo](downloads/TintlineMono-demo.html) · [Offline editor](downloads/TintlineMono-live.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
 
-This is a public preview, version 0.3.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
+This is a public preview, version 0.4.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
 The full Regular web font is 45.9 KB. The variable web font is 78.1 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
 
@@ -93,7 +93,7 @@ source -> temporary build -> fonts and browser tests -> offline install -> local
 | `downloads/TintlineMono-live.html` | One-file editor with multiline colors on desktop and a preview on touch screens |
 | `downloads/SHA256SUMS` | Checksum for the download |
 | `dist/TintlineMono-site.zip` | Static website with a playground and local download links |
-| `dist/tintline-mono-0.3.0.tgz` | Local package with editor and static rendering modules plus TypeScript declarations |
+| `dist/tintline-mono-0.4.0.tgz` | Local package with editor and static rendering modules plus TypeScript declarations |
 | `dist/SHA256SUMS` | Checksums for the verified package and site ZIP |
 
 The verified package uses [the offline package guide](PACKAGE.md) as its README. Distribute the tested `.tgz` file from `dist/`.
