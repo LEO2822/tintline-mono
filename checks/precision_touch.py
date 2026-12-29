@@ -21,6 +21,25 @@ TRACK = """() => {
 }"""
 
 
+def wait_for_final_comment(field, units):
+    assert field.evaluate(
+        """async(e,units)=>{
+      const m=document.getElementById('mirror')
+      const start=e.textLength-units
+      for(let i=0;i<100;i++){
+        const ranges=CSS.highlights?.get('tl-comment')
+        if (ranges && [...ranges].some(r=>r.startOffset===start && r.endOffset===e.textLength))
+          return true
+        if (!m.hidden && m.textContent===e.value && m.lastElementChild?.dataset.token==='comment' &&
+            m.lastElementChild.textContent===e.value.slice(start)) return true
+        await new Promise(requestAnimationFrame)
+      }
+      return false
+    }""",
+        units,
+    )
+
+
 def check_size_transitions(page, state, *, paste):
     field = page.locator("#source")
     for size in (16_384, 16_385, 65_536, 65_537, 16_384):
@@ -55,18 +74,7 @@ def check_size_transitions(page, state, *, paste):
         assert field.evaluate("e=>e.textLength") == size
         assert field.input_value() == source
         if size == 16_384:
-            assert field.evaluate("""async e=>{
-              const m=document.getElementById('mirror')
-              for(let i=0;i<100;i++){
-                const ranges=CSS.highlights?.get('tl-comment')
-                if (ranges && [...ranges].some(r=>r.startOffset===0 && r.endOffset===e.textLength))
-                  return true
-                if (!m.hidden && m.querySelector('[data-token=comment]')?.textContent===e.value)
-                  return true
-                await new Promise(requestAnimationFrame)
-              }
-              return false
-            }""")
+            wait_for_final_comment(field, size)
         else:
             if size <= 65_536:
                 page.locator("#status", has_text="Live color paused").wait_for()
@@ -83,6 +91,34 @@ def check_size_transitions(page, state, *, paste):
             assert page.locator("#save").is_disabled()
         page.tap("#edit")
         assert field.input_value() == source
+
+
+def check_scroll_edits(page, state, wait):
+    field = page.locator("#source")
+    field.fill(SAMPLE)
+    wait(page)
+    field.evaluate(r"""async e=>{
+      for(let i=0;i<70;i++){
+        const end=e.textLength
+        e.setRangeText('\n// line '+i,end,end,'end')
+        e.dispatchEvent(new Event('input'))
+        e.dispatchEvent(new Event('touchmove'))
+        e.scrollTop=(i%7)*100
+        if(i%6===0) await new Promise(requestAnimationFrame)
+      }
+      e.blur()
+      e.setSelectionRange(0,0)
+      e.scrollTop=0
+    }""")
+    expected = SAMPLE + "".join(f"\n// line {i}" for i in range(70))
+    assert field.input_value() == expected
+    wait_for_final_comment(field, len("// line 69"))
+    check_rows(field)
+    page.tap("#preview")
+    state(page)
+    assert page.locator("#result code").text_content() == expected
+    page.tap("#edit")
+    assert field.input_value() == expected
 
 
 def check_composition(page, wait):
@@ -351,6 +387,7 @@ def check_touch_input(browser, errors, start, state, wait):
             wait(page, "keyword")
             assert field.evaluate("e=>e===document.activeElement")
             page.set_viewport_size({"width": 390, "height": 850})
+            check_scroll_edits(page, state, wait)
             if init:
                 check_layer(page, wait)
             check_composition(page, wait)
