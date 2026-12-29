@@ -246,6 +246,27 @@ import { renderCode } from "tintline-mono/render";
 const html = renderCode(source, "javascript", "auto");
 ```
 
+### Use an existing parser
+
+If your tools already identify words and strings, pass their colors to `renderTokens`. Load `tintline.css` and `tintline-tokens.css` on the page.
+
+```js
+import { renderTokens } from "tintline-mono/render";
+
+const html = renderTokens("let value = 12", [
+  [0, 3, "keyword"],
+  [12, 14, "number"],
+], "auto");
+```
+
+Each entry holds the start, the end and a role. Count UTF-16 units in the original text, as in JavaScript's `slice`. The end is excluded.
+
+The seven roles are `keyword`, `string`, `comment`, `number`, `call`, `type` and `value`. Unmarked text keeps the normal text color.
+
+Supply ordered ranges that do not overlap. The renderer rejects invalid roles, split characters, split CRLF pairs, NUL and lone surrogates. It escapes HTML and converts line endings to LF.
+
+### Export with Python
+
 The optional `codeblock.py` tool prepares static HTML before you publish. It needs Python 3.12 or later and no external packages.
 
 ```sh

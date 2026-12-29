@@ -1,0 +1,96 @@
+.tintline[data-highlight="tokens"][data-palette="duplex"] {
+  --tl-keyword: #ce4165;
+  --tl-string: #17865b;
+  --tl-comment: #757575;
+  --tl-number: #2577c9;
+  --tl-call: #9a53d7;
+  --tl-type: #ad6409;
+  --tl-value: #0a8193;
+}
+
+.tintline[data-highlight="tokens"][data-palette="auto"],
+.tintline[data-highlight="tokens"][data-palette="paper"] {
+  --tl-keyword: #ac204d;
+  --tl-string: #06714f;
+  --tl-comment: #626976;
+  --tl-number: #005aba;
+  --tl-call: #7041b7;
+  --tl-type: #914900;
+  --tl-value: #006b7d;
+}
+
+.tintline[data-highlight="tokens"][data-palette="ink"] {
+  --tl-keyword: #ff829e;
+  --tl-string: #89e3ac;
+  --tl-comment: #a2abbc;
+  --tl-number: #84bdff;
+  --tl-call: #c6a2ff;
+  --tl-type: #f4bf7d;
+  --tl-value: #69d5e5;
+}
+
+.tintline[data-highlight="tokens"][data-palette="clay"] {
+  --tl-keyword: #a03227;
+  --tl-string: #436422;
+  --tl-comment: #70604f;
+  --tl-number: #2452a2;
+  --tl-call: #894579;
+  --tl-type: #814200;
+  --tl-value: #18616d;
+}
+
+.tintline[data-highlight="tokens"][data-palette="lagoon"] {
+  --tl-keyword: #f7a1db;
+  --tl-string: #83decf;
+  --tl-comment: #9baec9;
+  --tl-number: #ffc280;
+  --tl-call: #b6b4ff;
+  --tl-type: #dce77c;
+  --tl-value: #78caff;
+}
+
+.tintline[data-highlight="tokens"][data-palette="signal"] {
+  --tl-keyword: #ffd477;
+  --tl-string: #70ecb8;
+  --tl-comment: #acc4ce;
+  --tl-number: #9dd8ff;
+  --tl-call: #f6aef5;
+  --tl-type: #ffaf91;
+  --tl-value: #92ddff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tintline[data-highlight="tokens"][data-palette="auto"] {
+    --tl-keyword: #ff829e;
+    --tl-string: #89e3ac;
+    --tl-comment: #a2abbc;
+    --tl-number: #84bdff;
+    --tl-call: #c6a2ff;
+    --tl-type: #f4bf7d;
+    --tl-value: #69d5e5;
+  }
+}
+
+@media screen and (forced-colors: none) {
+  .tintline[data-highlight="tokens"] [data-token="keyword"] {
+    color: var(--tl-keyword);
+  }
+  .tintline[data-highlight="tokens"] [data-token="string"] {
+    color: var(--tl-string);
+  }
+  .tintline[data-highlight="tokens"] [data-token="comment"] {
+    color: var(--tl-comment);
+  }
+  .tintline[data-highlight="tokens"] [data-token="number"] {
+    color: var(--tl-number);
+  }
+  .tintline[data-highlight="tokens"] [data-token="call"] {
+    color: var(--tl-call);
+  }
+  .tintline[data-highlight="tokens"] [data-token="type"] {
+    color: var(--tl-type);
+  }
+  .tintline[data-highlight="tokens"] [data-token="value"] {
+    color: var(--tl-value);
+  }
+}

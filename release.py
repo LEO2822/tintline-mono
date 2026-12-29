@@ -20,6 +20,7 @@ FONTS = [
 BUNDLE = [
     *FONTS,
     "tintline.css",
+    "tintline-tokens.css",
     "tintline-live.js",
     "tintline-editor.js",
     "tintline-live.css",
@@ -41,6 +42,7 @@ SITE = [
     "example.html",
     "live.html",
     "tintline.css",
+    "tintline-tokens.css",
     "OFL.txt",
     "INSTALL.md",
     "downloads/TintlineMono.zip",

@@ -8,6 +8,7 @@
   "files": [
     "fonts",
     "tintline.css",
+    "tintline-tokens.css",
     "tintline-live.css",
     "tintline-live.js",
     "tintline-editor.js",
@@ -29,6 +30,7 @@
   "exports": {
     ".": "./tintline.css",
     "./tintline.css": "./tintline.css",
+    "./tintline-tokens.css": "./tintline-tokens.css",
     "./tintline-live.css": "./tintline-live.css",
     "./tintline-live.js": "./tintline-live.js",
     "./tintline-editor.js": "./tintline-editor.js",

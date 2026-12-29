@@ -59,7 +59,9 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
         (folder / "consumer.js").write_text("""
             import { attach, preview } from "tintline-mono/live";
             import { attach as editor, sourceText } from "tintline-mono/editor";
-            import { renderCode } from "tintline-mono/render";
+            import { renderCode, renderTokens } from "tintline-mono/render";
+            if (!renderTokens("1", [[0, 1, "number"]]).includes('data-token="number"'))
+                throw Error("Missing token renderer");
             const markup = renderCode("/*\\nreturn <a>\\n*/", "javascript");
             if ([attach, preview, editor, sourceText].some(fn => typeof fn !== "function")
                 || !markup.includes('data-tintline="comment"')
@@ -67,6 +69,7 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
         """)
         (folder / "editor.js").write_text("""
             import "tintline-mono/tintline-live.css";
+            import "tintline-mono/tintline-tokens.css";
             export { attach, preview, sourceText } from "tintline-mono/editor";
         """)
         commands = [
@@ -121,6 +124,7 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
         if (
             not (live / "editor.js").stat().st_size
             or ".tintline-live" not in (live / "editor.css").read_text()
+            or "data-token" not in (live / "editor.css").read_text()
         ):
             raise ValueError("Editor exports missing from the offline package")
         css = (web / "page.css").read_text()

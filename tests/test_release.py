@@ -17,9 +17,20 @@ from checks.distribution import verify_package, verify_zip
 from checks.package import inputs
 from release import BUNDLE, FONTS, SITE, download_sizes, release, website
 from tintline.base import ROOT, VERSION
+from tintline.color import PALETTES, Role
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_optional_token_colors_match_the_font(self):
+        css = (ROOT / "tintline-tokens.css").read_text()
+        for name, _, colors in PALETTES:
+            block = css.split(f'[data-palette="{name.lower()}"] {{')[1].split("}")[0]
+            for role, color in zip(Role, colors.split(), strict=True):
+                key = role.name.lower()
+                self.assertIn(f"--tl-{key}: #{color};", block)
+                self.assertIn(f' [data-token="{key}"]', css)
+        self.assertLess(len(gzip.compress(css.encode())), 768)
+
     def test_release_identifiers_agree(self):
         package = json.loads((ROOT / "package.json").read_text())
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
