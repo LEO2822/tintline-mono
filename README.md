@@ -14,9 +14,9 @@ The full Regular web font is 48.0 KB. The variable web font is 81.3 KB. See the 
 | Nested expressions, JSX or Python template strings | [Open the precision editor](downloads/TintlineMono-precision.html) or [parse during the build](INSTALL.md#use-the-parser-in-a-site-build) with the [standalone module](downloads/tintline-precision.mjs). |
 | Starred documentation comments | The font recognizes common lines like ` * Read this`. Add `data-comments="doc"` for short lines or other indentation. |
 | Published multiline code | [Generate HTML once](INSTALL.md#keep-multiline-examples-in-color) in JavaScript or Python. No browser script. |
-| Editable multiline code | [Add the local editor helper](INSTALL.md#edit-across-lines) for desktop text boxes. |
+| Editable multiline code | [Add the local editor helper](INSTALL.md#edit-across-lines) to a text box. |
 | Large pastes | Open the [offline editor](downloads/TintlineMono-live.html). It checks edits in small pieces and can [speed up pastes](INSTALL.md#opt-in-to-faster-pastes) in desktop Chromium. |
-| Touch screens | Edit normally, then choose [Preview](INSTALL.md#preview-on-touch-screens) to read multiline colors. |
+| Touch screens | [Use live colors while typing](INSTALL.md#preview-on-touch-screens) or tap Preview for a read-only view. |
 
 ## Use it
 
@@ -91,7 +91,7 @@ source -> temporary build -> fonts and browser tests -> offline install -> local
 | --- | --- |
 | `downloads/TintlineMono.zip` | Fonts, stylesheets, license, guide, no-script demo, optional helper and Python exporter |
 | `downloads/TintlineMono-demo.html` | Shareable, editable offline demo with the full Regular font |
-| `downloads/TintlineMono-live.html` | One-file editor with multiline colors on desktop and a preview on touch screens |
+| `downloads/TintlineMono-live.html` | One-file editor with live multiline colors on phones and desktops |
 | `downloads/TintlineMono-precision.html` | Offline parser with six language modes and a button to save a script-free page |
 | `downloads/tintline-precision.mjs` | Optional parser and static renderer with embedded Lezer license notices |
 | `downloads/tintline-precision.d.mts` | Optional TypeScript declarations for the parser |

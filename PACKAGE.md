@@ -31,7 +31,7 @@ Add the class to your code.
 The font alone can lose track of strings and comments at line breaks. Use one of these options for multiline code.
 
 - [Published examples](INSTALL.md#keep-multiline-examples-in-color) can use `tintline-mono/render` at build time.
-- [Editable code](INSTALL.md#edit-across-lines) can use `tintline-mono/live` with `tintline-mono/tintline-live.css`.
+- [Editable code](INSTALL.md#edit-across-lines) can use `tintline-mono/live` with `tintline-mono/tintline-live.css`. Add `data-multiline="on"` for phone keyboards.
 - [Large files](INSTALL.md#work-with-large-files) can use `tintline-mono/editor` with the same stylesheet.
 
 These helpers handle common syntax in nine languages. They can miss ambiguous code. Keep a parser for syntax validation.

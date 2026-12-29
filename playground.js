@@ -172,7 +172,7 @@ ${sample[current]}</pre>`;
     return;
   }
   const editor = format === "live";
-  const field = `<textarea ${props}
+  const field = `<textarea ${props}${editor ? ' data-multiline="on"' : ""}
   wrap="off" spellcheck="false"
   aria-label="Source" rows="6"
   style="${style};
@@ -249,13 +249,12 @@ function previewMode(changed = false) {
     document.querySelector(".skip").href = `#${to.id}`;
     if (to === code) preview.replaceChildren();
   }
+  multiline.disabled = !highlight.checked || showPreview.checked;
   note.textContent = showPreview.checked
     ? "Read-only preview. Turn off Preview to edit."
-    : available && highlight.checked
-      ? "Turn on Preview to see colors across lines."
-      : live && pointer.matches && highlight.checked && multiline.checked
-        ? "Turn off Multiline to compare. Your code stays in your browser."
-        : "Type or paste code above. Everything stays in your browser.";
+    : live && highlight.checked && multiline.checked
+      ? "Turn off Multiline to compare. Your code stays in your browser."
+      : "Type or paste code above. Everything stays in your browser.";
   scheduleGutter();
 }
 
@@ -310,8 +309,7 @@ function typography() {
   document.getElementById("px").value = `${size.value}px`;
   code.dataset.highlight = highlight.checked ? "on" : "off";
   code.dataset.multiline = multiline.checked ? "on" : "off";
-  multiline.disabled = !highlight.checked;
-  document.getElementById("live-option").hidden = !live || !pointer.matches;
+  document.getElementById("live-option").hidden = !live;
   previewMode();
   live?.refresh();
   updateSnippet();
@@ -418,7 +416,7 @@ const dot: Pixel = {
 };`;
   code.value = examples.js;
 }
-if (!pointer.matches || !live) comments.js = "doc";
+if (!live) comments.js = "doc";
 code.dataset.comments = comments[current];
 theme();
 typography();

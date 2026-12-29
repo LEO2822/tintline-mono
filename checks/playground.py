@@ -87,6 +87,7 @@ def check_snippets(page):
         copied = page.evaluate("window.copied")
         assert "pasted" not in copied
         assert ("tintline-live" in copied) == (mode == "live")
+        assert ('data-multiline="on"' in copied) == (mode == "live")
         assert ("<textarea" in copied) == (mode != "block")
         page.evaluate("""() => new Promise(resolve => {
             const frame = document.createElement('iframe');

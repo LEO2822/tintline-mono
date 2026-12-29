@@ -134,7 +134,7 @@ The word lists cover common keywords, built-in types and values. They cannot che
 
 ### Edit across lines
 
-For desktop text boxes, keep both `tintline-live` files beside `tintline.css`. The optional helper runs offline. No installation or network service is required.
+Keep both `tintline-live` files beside `tintline.css`. The optional helper runs offline and keeps the browser's text box on phones and desktops.
 
 ```html
 <link rel="stylesheet" href="tintline.css">
@@ -142,7 +142,8 @@ For desktop text boxes, keep both `tintline-live` files beside `tintline.css`. T
 <script src="tintline-live.js" defer></script>
 <div class="tintline-live">
   <textarea class="tintline" data-palette="ink" data-comments="c"
-    data-language="javascript" wrap="off" spellcheck="false"
+    data-language="javascript" data-multiline="on" wrap="off" spellcheck="false"
+    autocapitalize="off" autocorrect="off"
     aria-label="Source" rows="6" style="font-size:16px; line-height:24px">/* A comment
 return 42;
 */ return 42;</textarea>
@@ -180,7 +181,7 @@ With a bundler, import both stylesheets and `{ attach }` from `tintline-mono/liv
 
 The helper draws only visible lines and a few nearby rows. The original field handles selection, copying, form submission and undo. The extra layer stays hidden from assistive technology.
 
-It uses the native field for ordinary text, touch-first devices, input composition, right-to-left text, wrapping and unsupported layouts. Print and forced colors use plain text. Avoid transitions, transforms, text shadows, custom selection rules and color overrides on the field.
+The helper steps aside for ordinary text, desktop input composition, right-to-left text, wrapping and unsupported layouts. Print and forced colors use plain text. Avoid transitions, transforms, text shadows, custom selection rules and color overrides on the field.
 
 The live layer accepts up to 524,288 UTF-16 units, 25,000 rows and 8,192 units per line. It tracks at most 25,000 marked strings or comments. The visible rows can contain up to 65,536 units and 1,000 marked ranges. Above those limits the original field stays editable with font-only colors.
 
@@ -235,7 +236,9 @@ For a manually created `pre`, set `contenteditable="plaintext-only"`, `role="tex
 
 ### Preview on touch screens
 
-In the offline editor, tap **Preview** to read multiline colors and **Edit** to return to the same text. The native text box handles the keyboard and text selection.
+The offline editor and playground turn on multiline colors as you type. The phone keyboard controls composition, selection and undo. Turn off **Multiline** to compare. Tap **Preview** for a read-only view and **Edit** to return to your text.
+
+On your site, add `data-multiline="on"` to the text box to enable live colors on touch-first devices. Without it, phones keep font-only colors. The helper pauses during swipes and resumes after scrolling stops. It uses font-only colors above 65,536 UTF-16 units on phones. Most characters count as one unit. Many emoji count as two.
 
 On your own site, call `Tintline.preview` on demand. Give the target `pre` the same `tintline` class, language and palette as the text box.
 

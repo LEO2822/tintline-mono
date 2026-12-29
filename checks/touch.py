@@ -7,6 +7,35 @@ from PIL import Image
 from checks.web_fonts import contains
 from tintline.color import PALETTES, Role
 
+SAMPLE = """/* one
+return "blue";
+*/
+function x() {
+return "blue";
+}
+const s = `one
+return "blue";
+end`;"""
+
+
+def check_rows(field, palette=2):
+    """The same return statement needs three distinct colors."""
+    top, line = field.evaluate("""e=>{
+      const s=getComputedStyle(e)
+      return [e.clientTop+parseFloat(s.paddingTop)-e.scrollTop,parseFloat(s.lineHeight)]
+    }""")
+    image = Image.open(BytesIO(field.screenshot())).convert("RGB")
+    colors = PALETTES[palette][2].split()
+    for row, expected in [
+        (1, {Role.COMMENT}),
+        (4, {Role.KEYWORD, Role.STRING}),
+        (7, {Role.STRING}),
+    ]:
+        y = round(top + row * line)
+        strip = image.crop((0, y, image.width, round(y + line)))
+        found = {role for role in Role if contains(strip, colors[role])}
+        assert found == expected, (row, expected, found, top, line, image.size)
+
 
 def check_native_input(page):
     field = page.get_by_role("textbox", name="Source")
@@ -100,12 +129,34 @@ def check_touch(browser, file, *, playground=False):
         preview = page.locator("#preview")
         button = page.locator("#show-preview" if playground else "#read")
         assert field.is_visible() and button.is_visible() and preview.is_hidden()
+        multi = page.locator("#multiline" if playground else "#multi")
+        assert multi.is_visible() and multi.is_checked()
         assert field.evaluate("e=>Tintline.attach(e).refresh()")
+        multi.uncheck()
+        assert not field.evaluate("e=>Tintline.attach(e).refresh()")
+        multi.check()
+        field.fill(SAMPLE)
+        field.evaluate("e=>{e.setSelectionRange(0,0);e.scrollTop=e.scrollLeft=0}")
+        page.wait_for_function(
+            "Tintline.attach(document.querySelector('textarea')).refresh()"
+        )
+        check_rows(field)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert field.evaluate("e=>document.activeElement===e")
+        assert page.get_by_role("textbox").count() == 1
         source = "/* comment\nreturn 42;\n*/\nconst n = `one\nreturn 42;\nthree`;\n<img src=x>\n"
         field.fill(source)
+        page.wait_for_function("""()=>{
+          const e=document.querySelector('textarea')
+          return Tintline.attach(e).active && e.previousElementSibling.textContent===e.value
+        }""")
         field.evaluate("e=>e.setSelectionRange(3,10)")
         button.click()
         assert preview.is_visible() and field.is_hidden()
+        assert multi.is_disabled()
+        page.wait_for_function(
+            "!Tintline.attach(document.querySelector('textarea')).active"
+        )
         assert preview.text_content() == source
         assert not preview.locator("img").count()
         assert (
@@ -128,6 +179,7 @@ def check_touch(browser, file, *, playground=False):
             assert not preview.locator("[data-tintline=comment]").count()
         button.click()
         assert preview.is_hidden() and field.is_visible()
+        assert multi.is_enabled()
         assert field.input_value() == source
         assert field.evaluate("e=>[e.selectionStart,e.selectionEnd]") == [3, 10]
         long_text = "line\n" * 100 + "\n"
@@ -151,6 +203,7 @@ def check_touch(browser, file, *, playground=False):
         assert field.input_value() == long_text
         assert abs(field.evaluate("e=>e.scrollTop") - scroll) <= 1
         field.fill("x" * 65537)
+        assert not field.evaluate("e=>Tintline.attach(e).refresh()")
         button.click()
         assert field.is_visible() and preview.is_hidden()
         assert (

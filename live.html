@@ -142,9 +142,22 @@
     }
     @media (pointer: coarse) {
       select,
-      button {
+      button,
+      label:not([hidden]) {
         min-height: 2.75rem;
         padding-inline: 0.35rem;
+      }
+    }
+    @media (pointer: coarse) and (max-width: 38rem) {
+      #settings:not([hidden]) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      select,
+      button,
+      label:not([hidden]) {
+        min-width: 0;
+        margin-left: 0;
       }
     }
     @media (max-width: 450px) {
@@ -222,7 +235,7 @@ Line three`;</textarea>
       </div>
       <small>
         <span class="base" role="status">The font is coloring the text on its own.</span>
-        <span class="extra">The helper is keeping strings and comments in color across lines.</span>
+        <span class="extra">Multiline colors are on while you type.</span>
         Copy your edits before closing.
       </small>
     </main>
@@ -256,14 +269,11 @@ Line three`;</textarea>
       } else preview.replaceChildren();
       code.hidden = show;
       preview.hidden = !show;
+      multi.disabled = show;
       to.scrollTop = top;
       to.scrollLeft = left;
       read.textContent = show ? "Edit" : "Preview";
-      base.textContent = show
-        ? "Read-only preview with multiline colors."
-        : read.hidden
-          ? fontOnly
-          : "Choose Preview to see colors across lines.";
+      base.textContent = show ? "Read-only preview with multiline colors." : fontOnly;
     }
     function sync() {
       code.dataset.language = language.value;
@@ -271,13 +281,13 @@ Line three`;</textarea>
         { python: "python", sql: "sql", mysql: "sql", rust: "rust" }[language.value] ?? "c";
       code.dataset.palette = theme.value;
       code.dataset.multiline = multi.checked ? "on" : "off";
-      multi.parentElement.hidden = !fine.matches || !window.Tintline;
+      multi.parentElement.hidden = !window.Tintline;
       read.hidden = fine.matches || !window.Tintline;
       view(!read.hidden && !preview.hidden);
     }
     read.addEventListener("click", () => view(preview.hidden));
     code.addEventListener("input", () => {
-      if (!read.hidden) base.textContent = "Choose Preview to see colors across lines.";
+      if (!read.hidden && base.textContent !== fontOnly) base.textContent = fontOnly;
     });
     settings.hidden = false;
     settings.addEventListener("change", sync);

@@ -918,6 +918,18 @@ footer {
     font-size: 13px;
   }
 }
+@media (max-width: 520px) {
+  .switches:has(#preview-option:not([hidden])) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .switches:has(#preview-option:not([hidden])) .switch:not([hidden]) {
+    flex-direction: column;
+    gap: 6px;
+    padding-block: 6px;
+  }
+}
 @media (max-width: 390px) {
   .switch span:first-child {
     display: none;
