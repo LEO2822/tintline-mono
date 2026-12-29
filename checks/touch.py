@@ -1,4 +1,4 @@
-"""Check a touch-first device without layering anything over the keyboard input."""
+"""Check live touch editing and the read-only preview in the same native field."""
 
 from io import BytesIO
 
@@ -6,6 +6,74 @@ from PIL import Image
 
 from checks.web_fonts import contains
 from tintline.color import PALETTES, Role
+
+
+def check_native_input(page):
+    field = page.get_by_role("textbox", name="Source")
+    assert page.evaluate("!ctrl.refresh() && matchMedia('(pointer:coarse)').matches")
+    page.evaluate("field.dataset.multiline='on'")
+    page.wait_for_function("ctrl.active")
+    field.fill("/*\nword\n*/\nconst price = 42;")
+    field.evaluate("e=>e.setSelectionRange(3,7)")
+    if page.context.browser.browser_type.name == "chromium":
+        driver = page.context.new_cdp_session(page)
+        try:
+            for word in ["n", "にほん", "日本語"]:
+                driver.send(
+                    "Input.imeSetComposition",
+                    {
+                        "text": word,
+                        "selectionStart": len(word),
+                        "selectionEnd": len(word),
+                    },
+                )
+                page.wait_for_function("ctrl.active && ink().textContent===field.value")
+                assert field.input_value() == f"/*\n{word}\n*/\nconst price = 42;"
+                assert field.evaluate(
+                    "e=>e.selectionStart===e.selectionEnd && document.activeElement===e"
+                )
+            driver.send("Input.insertText", {"text": "日本語"})
+            field.press("ControlOrMeta+z")
+            assert field.input_value() == "/*\nword\n*/\nconst price = 42;"
+        finally:
+            driver.detach()
+    else:
+        page.evaluate("field.dispatchEvent(new Event('compositionstart'))")
+        page.keyboard.insert_text("日本語")
+        page.wait_for_function("ctrl.active && ink().textContent===field.value")
+        page.evaluate("field.dispatchEvent(new Event('compositionend'))")
+        assert field.input_value() == "/*\n日本語\n*/\nconst price = 42;"
+    assert page.evaluate("new FormData(field.form).get('source')===field.value")
+    field.fill("/*\n" + ("x" * 80 + "\n") * 150 + "*/")
+    # Firefox can finish scrolling to the insertion caret after the paste.
+    # Let that native scroll settle before starting a separate swipe.
+    field.blur()
+    page.wait_for_function("ctrl.active && ink().textContent.includes('xxxxx')")
+    page.evaluate(
+        "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"
+    )
+    assert page.evaluate("""()=>{
+      if(!ctrl.refresh())return false
+      field.dispatchEvent(new Event("touchmove"))
+      field.scrollTop=2400
+      field.scrollLeft=200
+      return !ctrl.active && getComputedStyle(field).color!=="rgba(0, 0, 0, 0)"
+    }""")
+    page.wait_for_function("""()=>{
+      const first=Math.max(0, Math.floor(field.scrollTop/32)-3)
+      return ctrl.active && parseFloat(ink().style.left)===12-field.scrollLeft &&
+        parseFloat(ink().style.top)===8+first*32-field.scrollTop
+    }""")
+    assert page.evaluate("""()=>{
+      if (field.scrollTop!==2400 || field.scrollLeft!==200) return false
+      field.value="/*\\n"+"row\\n".repeat(16400)+"*/"
+      if(ctrl.refresh() || field.textLength<=65536) return false
+      field.form.reset()
+      return ctrl.refresh()
+    }""")
+    page.evaluate("field.dispatchEvent(new Event('touchmove'));ctrl.destroy()")
+    page.wait_for_timeout(180)
+    assert page.evaluate("!ctrl.active && !ink() && field.value===field.defaultValue")
 
 
 def check_touch(browser, file, *, playground=False):
@@ -32,7 +100,7 @@ def check_touch(browser, file, *, playground=False):
         preview = page.locator("#preview")
         button = page.locator("#show-preview" if playground else "#read")
         assert field.is_visible() and button.is_visible() and preview.is_hidden()
-        assert not field.evaluate("e=>Tintline.attach(e).refresh()")
+        assert field.evaluate("e=>Tintline.attach(e).refresh()")
         source = "/* comment\nreturn 42;\n*/\nconst n = `one\nreturn 42;\nthree`;\n<img src=x>\n"
         field.fill(source)
         field.evaluate("e=>e.setSelectionRange(3,10)")

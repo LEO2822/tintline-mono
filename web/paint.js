@@ -6,6 +6,8 @@ const metrics =
     " ",
   );
 const px = (n) => `${n}px`;
+export const chromium = () =>
+  navigator.userAgentData?.brands?.some((entry) => entry.brand === "Chromium");
 
 function shown(style) {
   return style.visibility === "visible" && style.opacity === "1" && style.display !== "none";
@@ -55,7 +57,7 @@ function fragment(runs) {
 
 export function preview(text, language) {
   if (typeof text !== "string" || typeof language !== "string")
-    throw new TypeError("Expected strings");
+    throw new TypeError("Expected text");
   if (text.length > 65536) return null;
   const ranges = regions(text, language, 1000);
   return ranges && fragment(parts(text, ranges, 0, text.length));
@@ -69,24 +71,23 @@ export function painter(field, read, build = model) {
   layer.translate = false;
   layer.hidden = true;
   // Changing only color avoids re-shaping every row on Chromium.
-  if (navigator.userAgentData?.brands?.some(({ brand }) => brand === "Chromium"))
-    layer.dataset.fill = "";
+  if (chromium()) layer.dataset.fill = "";
   const ink = document.createElement("div");
   ink.className = "tintline";
   layer.append(ink);
   let text, lang, doc, first, last;
   function draw() {
+    const { language, palette, comments, highlight, multiline } = field.dataset;
     if (
       (!read && field.wrap !== "off") ||
       field.disabled ||
       field.textLength > maxLength ||
-      field.dataset.highlight === "off" ||
-      field.dataset.multiline === "off" ||
-      !Object.hasOwn(profiles, field.dataset.language)
+      highlight === "off" ||
+      multiline === "off" ||
+      !Object.hasOwn(profiles, language)
     )
       return false;
     const value = read ? read() : field.value;
-    const language = field.dataset.language;
     if (value !== text || lang !== language) {
       doc = build(value, language);
       text = value;
@@ -112,7 +113,7 @@ export function painter(field, read, build = model) {
     const start = Math.max(0, Math.floor(field.scrollTop / step) - 3);
     const end = Math.min(count, start + Math.ceil(height / step) + 7);
     if (start >= end) return false;
-    if (first !== start || last !== end) {
+    if (start !== first || end !== last) {
       const runs = doc.view ? doc.view(start, end) : visible(doc, start, end);
       if (!runs) return false;
       ink.replaceChildren(fragment(runs));
@@ -120,9 +121,7 @@ export function painter(field, read, build = model) {
       last = end;
     }
     for (const key of metrics) ink.style[key] = style[key];
-    ink.dataset.palette = field.dataset.palette;
-    ink.dataset.comments = field.dataset.comments ?? "";
-    ink.dataset.language = lang;
+    Object.assign(ink.dataset, { palette, comments: comments ?? "", language });
     ink.style.top = px(top + start * step - field.scrollTop);
     ink.style.left = px(parseFloat(style.paddingLeft) - field.scrollLeft);
     Object.assign(layer.style, {
@@ -135,7 +134,7 @@ export function painter(field, read, build = model) {
     // A site's stronger color rule must never leave two copies of the text.
     layer.hidden = false;
     return (
-      getComputedStyle(field).color === "rgba(0, 0, 0, 0)" &&
+      style.color === "rgba(0, 0, 0, 0)" &&
       shown(getComputedStyle(layer)) &&
       shown(getComputedStyle(ink))
     );

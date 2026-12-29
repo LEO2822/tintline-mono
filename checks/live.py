@@ -13,7 +13,7 @@ from checks.live_safety import (
     check_limits,
     check_writes,
 )
-from checks.touch import check_touch
+from checks.touch import check_native_input, check_touch
 from tintline.base import ROOT
 
 HTML = """<!doctype html><meta charset=utf-8>
@@ -195,6 +195,12 @@ def main():
             try:
                 check_font_failure(browser, Path(path))
                 check_touch(browser, ROOT / "downloads/TintlineMono-live.html")
+                touch = browser.new_page(offline=True, has_touch=True)
+                try:
+                    setup(touch, fixture.as_uri())
+                    check_native_input(touch)
+                finally:
+                    touch.close()
                 check_offline(browser, ROOT / "live.html")
                 check_offline(browser, ROOT / "downloads/TintlineMono-live.html")
                 page = browser.new_page(offline=True)

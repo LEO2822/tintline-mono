@@ -54,8 +54,8 @@
     "./tintline-editor.js"
   ],
   "scripts": {
-    "build:live": "bun build web/auto.js --target browser --format iife --minify --outfile tintline-live.js",
-    "build:editor": "bun build web/auto-editor.js --target browser --format iife --minify --outfile tintline-editor.js",
+    "build:live": "bun build web/auto.js --target browser --format iife --minify --define import.meta.compact=true --outfile tintline-live.js",
+    "build:editor": "bun build web/auto-editor.js --target browser --format iife --minify --define import.meta.compact=false --outfile tintline-editor.js",
     "build:grammars": "bun checks/grammars.js",
     "build": "uv run --locked build.py && bun run build:live && bun run build:editor && bun run build:grammars && uv run --locked release.py",
     "release": "bun run check && uv run --locked -m checks.package",

@@ -7,7 +7,7 @@
   display: none;
 }
 
-@media screen and (forced-colors: none) and (pointer: fine) {
+@media screen and (forced-colors: none) {
   @supports selector(:has(+ textarea)) {
     .tintline-live > .tintline[data-language] {
       --tintline-live: 1;

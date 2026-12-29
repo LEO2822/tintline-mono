@@ -1,3 +1,6 @@
+// The small standalone helper scans in one pass. Leave checkpoints out of that build.
+const incremental = import.meta.compact !== true;
+
 export const profiles = Object.freeze({
   javascript: "c",
   typescript: "c",
@@ -65,22 +68,17 @@ export function regions(text, language, limit = Infinity, full = false, task) {
   // Most code needs only delimiters. If an expression needs operator context,
   // restart once with the full scanner, including everything before it.
   const next =
-    script && !full && !task && !text.startsWith("#!") ? nextToken.go : nextToken[language];
+    script && !full && (!incremental || !task) && !text.startsWith("#!")
+      ? nextToken.go
+      : nextToken[language];
   const comment = python ? "#" : sql ? "--" : "//";
   const ranges = [];
-  let [i, statement, operand, control, member, templates, parens, blocks] = task?.resume ?? [
-    0,
-    true,
-    true,
-    false,
-    false,
-    [],
-    [],
-    [],
-  ];
+  let [i, statement, operand, control, member, templates, parens, blocks] = (incremental
+    ? task?.resume
+    : null) ?? [0, true, true, false, false, [], [], []];
   while (i < text.length) {
     // Pause only between tokens. Offsets and lookarounds stay relative to the full text.
-    if (task && i >= task.until) {
+    if (incremental && task && i >= task.until) {
       task.resume = [i, statement, operand, control, member, templates, parens, blocks];
       return ranges;
     }
@@ -241,6 +239,6 @@ export function regions(text, language, limit = Infinity, full = false, task) {
       ranges.push([start, i, kind]);
     }
   }
-  if (task) task.resume = null;
+  if (incremental && task) task.resume = null;
   return ranges;
 }

@@ -1,5 +1,6 @@
 import { background } from "./background.js";
 import { attach as connect } from "./live.js";
+import { chromium } from "./paint.js";
 
 export { preview } from "./live.js";
 
@@ -10,7 +11,7 @@ export function sourceText(field) {
   if (
     !(field instanceof HTMLPreElement) ||
     field.contentEditable !== "plaintext-only" ||
-    !navigator.userAgentData?.brands?.some(({ brand }) => brand === "Chromium")
+    !chromium()
   )
     return null;
   let text = "";

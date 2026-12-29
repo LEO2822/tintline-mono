@@ -17,11 +17,10 @@ function track(field, name, key, schedule, signal) {
     descriptor = read(target, name);
   }
   const original = descriptor[key];
-  if (typeof original !== "function" || (own && !own.configurable)) return false;
+  if (typeof original !== "function" || own?.configurable === false) return false;
   function changed(...args) {
-    const result = original.apply(this, args);
     schedule();
-    return result;
+    return original.apply(this, args);
   }
   write(field, name, { ...descriptor, enumerable: !!own?.enumerable, [key]: changed });
   signal.addEventListener("abort", () => {
@@ -41,12 +40,11 @@ export function attach(field, { configure } = {}) {
   if (!read && !(field instanceof HTMLTextAreaElement)) throw new TypeError("Expected textarea");
   const host = field.parentElement;
   const { layer, draw } = painter(field, read, build);
-  let frame,
-    timer,
-    composing = false;
+  let frame, timer, paused;
   const listen = (target, type, handler = schedule) =>
-    target?.addEventListener(type, handler, { signal });
-  const capable = matchMedia("screen and (forced-colors:none) and (pointer:fine)");
+    target?.addEventListener(type, handler, { signal, passive: true });
+  const fine = matchMedia("(pointer: fine)");
+  const touch = () => !read && !fine.matches && field.dataset.multiline === "on";
   const tracked =
     read ||
     (Object.isExtensible(field) &&
@@ -56,39 +54,43 @@ export function attach(field, { configure } = {}) {
   function refresh() {
     cancelAnimationFrame(frame);
     frame = 0;
-    let ok = false;
+    let ok;
     try {
-      ok = !!(
-        !composing &&
+      ok =
+        !paused &&
         tracked &&
-        capable.matches &&
+        (fine.matches || (touch() && field.textLength <= 65536)) &&
         !signal.aborted &&
-        field.isConnected &&
         field.parentElement === host &&
         host?.matches(".tintline-live") &&
-        draw()
-      );
+        draw();
+      return !!ok;
     } finally {
       layer.hidden = !ok;
     }
-    return ok;
   }
   function schedule() {
     if (!frame && !signal.aborted) frame = requestAnimationFrame(refresh);
   }
-  listen(field, "compositionstart", () => {
+  function pause(wait) {
+    paused = layer.hidden = true;
     clearTimeout(timer);
-    composing = layer.hidden = true;
-  });
-  listen(field, "compositionend", () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      composing = false;
-      schedule();
-    }, 120);
-  });
-  for (const event of ["input", "scroll", "focus", "change", "selectionchange"])
-    listen(field, event);
+    if (wait)
+      timer = setTimeout(() => {
+        paused = false;
+        schedule();
+      }, 100);
+  }
+  // Phone keyboards may compose every word. Keep painting the unmodified
+  // textarea, but yield to native scrolling while a finger moves the text.
+  const resume = () => (paused ? pause(true) : schedule());
+  listen(field, "compositionstart", () => !touch() && pause());
+  listen(field, "compositionend", resume);
+  listen(field, "blur", resume);
+  listen(field, "touchmove", () => touch() && pause(true));
+  listen(field, "scroll", () => (paused && touch() ? pause(true) : schedule()));
+  listen(field, "input");
+  listen(field, "change");
   listen(field.form, "reset");
   listen(window, "pageshow");
   listen(window, "resize");
@@ -96,12 +98,11 @@ export function attach(field, { configure } = {}) {
   const fontsReady = () => document.fonts.ready.then(schedule);
   listen(document.fonts, "loading", fontsReady);
   fontsReady();
-  listen(capable, "change");
-  listen(matchMedia("(prefers-color-scheme:dark)"), "change");
+  listen(fine, "change");
+  listen(matchMedia("(forced-colors:none)"), "change");
   const resize = new ResizeObserver(schedule);
   const changes = new MutationObserver(schedule);
-  for (const node of [field, host]) {
-    if (!node) continue;
+  for (const node of host ? [field, host] : [field]) {
     resize.observe(node);
     changes.observe(node, { attributes: true, childList: true });
   }
