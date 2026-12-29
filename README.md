@@ -46,7 +46,7 @@ uv run codeblock.py --standalone --language python --palette auto example.py -o 
 | Variable | A continuous 100 to 900 weight axis with nine named styles |
 | ASCII and Latin | Small Regular web files for known character sets |
 | Stylesheet | Six palettes, automatic light and dark mode, language hints and a plain-text switch |
-| Optional HTML exporters | Build-time hints for multiline examples in nine languages |
+| Optional HTML exporters | Build-time hints for nine languages, with separate SQL and MySQL settings |
 | `tintline-live.js` and `tintline-live.css` | Multiline colors in a native text box, under 5 KB with gzip |
 | `tintline-editor.js` and `tintline-live.css` | Incremental editing for larger files, under 7 KB with gzip. Use only one helper. |
 

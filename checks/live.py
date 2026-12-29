@@ -163,6 +163,25 @@ def check_offline(browser, file):
     page.wait_for_function("!ctrl.active")
     assert page.evaluate("Tintline.sourceText(field)") == text
     assert page.locator(".base").is_visible()
+    page.locator("#language").select_option("mysql")
+    text = "SELECT 'it\\'s ok', `order`, n--1; # 'ignored'\nSELECT 42;"
+    field.fill(text)
+    page.locator("#multi").check()
+    page.wait_for_function(
+        "ctrl.active && ink().dataset.language==='mysql' && ink().textContent===Tintline.sourceText(field)"
+    )
+    assert page.locator("[data-tintline]").all_text_contents() == [
+        "'it\\'s ok'",
+        "`order`",
+        "-",
+        "# 'ignored'",
+    ]
+    assert page.evaluate("""() => {
+        const token = ink().querySelector('[data-tintline="plain"]')
+        return getComputedStyle(token).fontFeatureSettings.includes('calt')
+          && !getComputedStyle(token).fontFeatureSettings.includes('ss03')
+          && getComputedStyle(ink()).fontFeatureSettings.includes('ss03')
+    }""")
     assert not errors, errors
     page.close()
 

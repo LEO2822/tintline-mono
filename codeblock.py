@@ -10,6 +10,7 @@ from pathlib import Path
 PROFILES = {
     "python": "python",
     "sql": "sql",
+    "mysql": "sql",
     "rust": "rust",
     "javascript": "c",
     "typescript": "c",
@@ -56,12 +57,12 @@ def _end_string(text, start, quote, language, escapes=False):
     multiple = (
         len(quote) == 3
         or quote == "`"
-        or (language in {"sql", "rust"} and not character)
+        or (language in {"sql", "mysql", "rust"} and not character)
     )
     i = start + len(quote)
     while i < len(text):
         if text.startswith(quote, i):
-            if language == "sql" and text.startswith(quote * 2, i):
+            if language in {"sql", "mysql"} and text.startswith(quote * 2, i):
                 i += 2
                 continue
             return i + len(quote)
@@ -70,7 +71,7 @@ def _end_string(text, start, quote, language, escapes=False):
         if (
             text[i] == "\\"
             and (language != "sql" or escapes)
-            and not (quote == "`" and language == "go")
+            and quote != "`"
             and not (character and text.startswith("\n", i + 1))
         ):
             i += 1
@@ -230,11 +231,14 @@ def _tokens(text, language):
     if language in {"javascript", "typescript"}:
         yield from _script_tokens(text, language)
         return
-    line_comment = {"python": "#", "sql": "--", "json": None}.get(language, "//")
+    line_comment = {"python": "#", "sql": "--", "mysql": "--", "json": None}.get(
+        language, "//"
+    )
+    mysql = language == "mysql"
     raw, closing = RAW.get(language, (None, None))
     c_family = language in {"cpp", "c"}
     quotes = '"' if language == "json" else "\"'"
-    if language == "go":
+    if language == "go" or mysql:
         quotes += "`"
     i = 0
     while i < len(text):
@@ -254,7 +258,17 @@ def _tokens(text, language):
             end = text.find(delimiter, opening.end())
             i = len(text) if end < 0 else end + len(delimiter)
             kind, force = "string", True
-        elif line_comment and text.startswith(line_comment, i):
+        elif (
+            mysql
+            and text.startswith("--", i)
+            and i + 2 < len(text)
+            and not (ord(text[i + 2]) <= 32 or text[i + 2] == "\x7f")
+        ):
+            kind = "plain"
+            i += 1
+        elif (mysql and text[i] == "#") or (
+            line_comment and text.startswith(line_comment, i)
+        ):
             i = _end_line(text, i, c_family)
             kind = "comment"
         elif (
@@ -285,15 +299,15 @@ def _tokens(text, language):
                 quote *= 3
                 force = True
             i = _end_string(text, i, quote, language)
-            kind = "string"
+            kind = "plain" if mysql and quote == "`" else "string"
         else:
             i += 1
             continue
-        yield start, i, kind, force
+        yield start, i, kind, force or mysql
 
 
 def regions(text, language):
-    """Yield the half-open ranges that need explicit string or comment color."""
+    """Yield half-open ranges that need a string, comment or plain-text override."""
     for start, end, kind, force in _tokens(text, language):
         # A script change or fallback font can split even a single line.
         token = text[start:end]

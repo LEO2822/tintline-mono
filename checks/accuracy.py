@@ -21,6 +21,7 @@ PROFILES = {
     "python": {"ss01": True},
     "rust": {"ss02": True, "ss05": True},
     "sql": {"ss03": True},
+    "mysql": {"ss03": True},
     "javascript": {"ss02": True, "ss09": True},
     "typescript": {"ss02": True, "ss10": True},
     "c": {"ss02": True, "ss11": True},
@@ -111,10 +112,10 @@ def predictions(shape, language, source, auto, blocks):
 
     for start, end, kind in hints:
         append(source[pos:start], normal)
-        append(
-            source[start:end],
-            {"calt": False, "ss06" if kind == "string" else "ss07": True},
-        )
+        features = {"calt": False}
+        if kind != "plain":
+            features["ss06" if kind == "string" else "ss07"] = True
+        append(source[start:end], features)
         pos = end
     append(source[pos:], normal)
     return predicted

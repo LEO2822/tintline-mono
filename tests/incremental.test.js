@@ -35,6 +35,8 @@ test("restart around multiline constructs, recovery, and edited lookahead", () =
     ["rust", 'r###"', '"###'],
     ["rust", "/* /*", "*/ */"],
     ["sql", "$body$", "$body$"],
+    ["mysql", "'can\\'t", "'"],
+    ["mysql", "`table", "`"],
     ["python", '"""', '"""'],
     ["json", '"', '"'],
     ["javascript", "if ((test)) {", "}/[/*]/.test(value)"],

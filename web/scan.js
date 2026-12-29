@@ -7,6 +7,7 @@ export const profiles = Object.freeze({
   cpp: "c",
   go: "c",
   sql: "sql",
+  mysql: "sql",
   json: "c",
 });
 
@@ -30,6 +31,7 @@ const nextToken = {
   python: /["'#]/g,
   rust: /["'/rbc]/g,
   sql: /["'/$eE-]/g,
+  mysql: /["'`/#]|--/g,
   c: /["'/\d]/g,
   cpp: /["'/\dRuUL]/g,
   go: /["'/`]/g,
@@ -54,7 +56,9 @@ export function regions(text, language, limit = Infinity, full = false, task) {
   const script = !nextToken[language];
   const cFamily = language === "c" || language === "cpp";
   const rust = language === "rust";
-  const sql = language === "sql";
+  const mysql = language === "mysql";
+  const postgres = language === "sql";
+  const sql = mysql || postgres;
   const python = language === "python";
   const json = language === "json";
   const opener = raw[language];
@@ -100,7 +104,16 @@ export function regions(text, language, limit = Infinity, full = false, task) {
       const end = text.indexOf(close, opener.lastIndex);
       i = end < 0 ? text.length : end + close.length;
       force = true;
-    } else if (!json && (text.startsWith(comment, i) || (script && !i && text.startsWith("#!")))) {
+    } else if (mysql && ch === "-" && /[^\0- \x7f]/.test(text[i + 2] ?? "")) {
+      // Break a--b before the font interprets the pair as a SQL comment.
+      kind = "plain";
+      i++;
+    } else if (
+      !json &&
+      ((mysql && ch === "#") ||
+        text.startsWith(comment, i) ||
+        (script && !i && text.startsWith("#!")))
+    ) {
       kind = "comment";
       // Script comments stop at four line endings. C lines can splice after a backslash.
       i += at(script ? /.*/y : cFamily ? /(?:\\[ \t]*\n|[^\n])*/y : /[^\n]*/y, text, i)[0].length;
@@ -113,7 +126,7 @@ export function regions(text, language, limit = Infinity, full = false, task) {
         if (text.startsWith("*/", i)) {
           depth--;
           i += 2;
-        } else if ((rust || sql) && text.startsWith("/*", i)) {
+        } else if ((rust || postgres) && text.startsWith("/*", i)) {
           depth++;
           i += 2;
           force = true;
@@ -150,14 +163,20 @@ export function regions(text, language, limit = Infinity, full = false, task) {
       i++;
       continue;
     } else {
-      const escaped = sql && at(escapeSQL, text, i);
-      if (escaped || ch === '"' || (!json && ch === "'") || (language === "go" && ch === "`")) {
+      const escaped = postgres && at(escapeSQL, text, i);
+      if (
+        escaped ||
+        ch === '"' ||
+        (!json && ch === "'") ||
+        ((language === "go" || mysql) && ch === "`")
+      ) {
         if (escaped) i++;
         const triple = python && text.startsWith(ch.repeat(3), i);
         const quote = triple ? ch.repeat(3) : text[i];
         const character = rust && ch === "'";
         i += quote.length;
         force = triple || escaped;
+        if (mysql && ch === "`") kind = "plain";
         while (i < text.length) {
           if (text.startsWith(quote, i)) {
             i += quote.length;
@@ -166,7 +185,7 @@ export function regions(text, language, limit = Infinity, full = false, task) {
             break;
           else if (
             text[i] === "\\" &&
-            (!sql || escaped) &&
+            (!postgres || escaped) &&
             ch !== "`" &&
             !(character && text[i + 1] === "\n")
           ) {
@@ -217,7 +236,7 @@ export function regions(text, language, limit = Infinity, full = false, task) {
         continue;
       }
     }
-    if (force || /[^ -~]/.test(text.slice(start, i))) {
+    if (mysql || force || /[^ -~]/.test(text.slice(start, i))) {
       if (ranges.length >= limit) return null;
       ranges.push([start, i, kind]);
     }

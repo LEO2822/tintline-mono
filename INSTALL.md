@@ -155,6 +155,11 @@ Keep the wrapper around the text box. Choose a palette and a fixed whole-pixel l
 | --- | --- |
 | `javascript`, `typescript`, `c`, `cpp`, `go`, `json` | `c` |
 | `python`, `rust`, `sql` | Same as the language |
+| `mysql` | `sql` |
+
+Use `sql` for standard quotes and PostgreSQL dollar quotes. Choose `mysql` for default MySQL backslash escapes, backtick identifiers and `#` comments. In `mysql`, `a--b` stays code.
+
+The live helper and both HTML exporters understand this distinction. The font alone uses the same SQL rules for both. The helper does not read server settings such as `ANSI_QUOTES` or `NO_BACKSLASH_ESCAPES`. It colors the contents of executable comments as comments.
 
 The script finds existing fields when it loads. For a field added later, call `Tintline.attach(field)`. Calling it again returns the same controller.
 
@@ -330,7 +335,7 @@ uv run codeblock.py --standalone --language python --palette auto example.py -o 
 
 The resulting page needs no installation or network. It includes the stylesheet, the license and one font. ASCII text gets the ASCII cut. Latin-1 text gets the Latin cut. Other input gets Regular. Characters outside the family still need a local fallback font.
 
-The exporters and live helper use the nine language names above. They recognize Python triple quotes, JavaScript templates, common regular expressions, Rust and C++ raw strings, and PostgreSQL dollar quotes. Nested Rust and SQL comments are supported. A dollar-quoted function body keeps the outer string color. Use a language parser for exact syntax.
+The exporters and live helper recognize Python triple quotes, JavaScript templates, common regular expressions, Rust and C++ raw strings, and PostgreSQL dollar quotes. Rust and PostgreSQL comments can nest. A dollar-quoted function body keeps the outer string color.
 
 You can also add the spans directly inside a `tintline` element.
 

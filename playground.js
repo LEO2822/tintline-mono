@@ -51,6 +51,13 @@ GROUP BY name
 HAVING COUNT(*) > 2
 ORDER BY orders DESC
 LIMIT 10;`,
+  mysql: `# Recent orders
+SELECT \`order\`, total
+FROM purchases
+WHERE customer =
+  'Lina\\'s Bakery'
+ORDER BY total DESC
+LIMIT 5;`,
   ts: `type Pixel = { color: string; opacity: number };
 
 function describe(pixel: Pixel) {
@@ -112,6 +119,7 @@ const comments = {
   ts: "c",
   py: "python",
   sql: "sql",
+  mysql: "sql",
   rs: "rust",
   c: "c",
   cpp: "c",
@@ -141,6 +149,7 @@ function updateSnippet() {
     py: 'print("Hello, world!")',
     rs: 'println!("Hello, world!");',
     sql: "SELECT 'Hello, world!';",
+    mysql: "SELECT 'Hello, world!';",
     c: 'puts("Hello, world!");',
     cpp: 'std::cout &lt;&lt; "Hello, world!";',
     go: 'fmt.Println("Hello, world!")',
