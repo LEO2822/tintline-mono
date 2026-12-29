@@ -21,6 +21,70 @@ TRACK = """() => {
 }"""
 
 
+def check_size_transitions(page, state, *, paste):
+    field = page.locator("#source")
+    for size in (16_384, 16_385, 65_536, 65_537, 16_384):
+        # Include one character that occupies two JavaScript string offsets.
+        body = ("const answer = 42;\n" * (size // 19 + 1))[: size - 8]
+        source = f"/*\n🌏\n{body}*/"
+        if paste:
+            field.evaluate(
+                """async(e,text)=>{
+              e.focus()
+              e.select()
+              await navigator.clipboard.writeText(text)
+              window.pasteType=null
+              e.addEventListener('input',ev=>{
+                if(ev.isTrusted) window.pasteType=ev.inputType
+              },{once:true})
+            }""",
+                source,
+            )
+            page.keyboard.press("ControlOrMeta+v")
+            assert page.evaluate("window.pasteType") == "insertFromPaste"
+        else:
+            # Simulating thousands of individual paragraph insertions measures
+            # the test driver. Exercise the same size transitions in one event.
+            field.evaluate(
+                """(e,text)=>{
+                e.value=text
+                e.dispatchEvent(new Event('input'))
+            }""",
+                source,
+            )
+        assert field.evaluate("e=>e.textLength") == size
+        assert field.input_value() == source
+        if size == 16_384:
+            assert field.evaluate("""async e=>{
+              const m=document.getElementById('mirror')
+              for(let i=0;i<100;i++){
+                const ranges=CSS.highlights?.get('tl-comment')
+                if (ranges && [...ranges].some(r=>r.startOffset===0 && r.endOffset===e.textLength))
+                  return true
+                if (!m.hidden && m.querySelector('[data-token=comment]')?.textContent===e.value)
+                  return true
+                await new Promise(requestAnimationFrame)
+              }
+              return false
+            }""")
+        else:
+            if size <= 65_536:
+                page.locator("#status", has_text="Live color paused").wait_for()
+            assert field.evaluate("""e=>!CSS.highlights?.size &&
+                document.getElementById('mirror').hidden &&
+                getComputedStyle(e).color!=='rgba(0, 0, 0, 0)'""")
+        page.tap("#preview")
+        if size <= 65_536:
+            state(page)
+            assert page.locator("#result code").text_content() == source
+            assert page.locator("#save").is_enabled()
+        else:
+            state(page, "size")
+            assert page.locator("#save").is_disabled()
+        page.tap("#edit")
+        assert field.input_value() == source
+
+
 def check_composition(page, wait):
     field = page.locator("#source")
     field.fill("/*\n")

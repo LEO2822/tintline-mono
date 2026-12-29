@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+from checks.paste import headless_shell
 from checks.precision_safety import (
     check_edits,
     check_hidden_preview,
@@ -15,7 +16,7 @@ from checks.precision_safety import (
     check_worker_failure,
     delay_confirmation,
 )
-from checks.precision_touch import check_touch_input
+from checks.precision_touch import check_size_transitions, check_touch_input
 from checks.touch import SAMPLE, check_rows
 from checks.web_fonts import contains
 from tintline.base import ROOT
@@ -24,10 +25,11 @@ from tintline.color import PALETTES, Role
 EDITOR = (ROOT / "downloads/TintlineMono-precision.html").as_uri()
 
 
-def open_editor(browser, errors, *, mobile=False, init=None):
+def open_editor(browser, errors, *, mobile=False, init=None, paste=False):
     page = browser.new_page(
         offline=True,
         has_touch=mobile,
+        permissions=["clipboard-write", "clipboard-read"] if paste else None,
         viewport={"width": 390 if mobile else 1280, "height": 850},
     )
     page.set_default_timeout(6000)
@@ -157,8 +159,8 @@ def wait_for_colors(page, role="string"):
     ), role
 
 
-def check_phone(browser, errors):
-    page = open_editor(browser, errors, mobile=True)
+def check_phone(browser, errors, *, paste=False):
+    page = open_editor(browser, errors, mobile=True, paste=paste)
     try:
         state(page)
         field = page.locator("#source")
@@ -176,6 +178,7 @@ def check_phone(browser, errors):
         assert field.is_visible() and not page.locator("#result").is_visible()
         assert page.locator("#live").is_visible()
         wait_for_colors(page, "keyword")
+        check_size_transitions(page, state, paste=paste)
         for sample in [SAMPLE, SAMPLE[:-2]]:
             field.fill(sample)
             state(page, "editing")
@@ -233,11 +236,13 @@ def check_phone(browser, errors):
 def main():
     with TemporaryDirectory(dir=ROOT / ".work") as folder, sync_playwright() as pw:
         for engine in (pw.chromium, pw.firefox, pw.webkit):
-            browser = engine.launch()
+            # Only the dedicated shell has an isolated in-memory clipboard.
+            paste = engine.name == "chromium"
+            browser = engine.launch(executable_path=headless_shell() if paste else None)
             errors = []
             try:
                 check_desktop(browser, Path(folder), errors)
-                check_phone(browser, errors)
+                check_phone(browser, errors, paste=paste)
                 check_touch_input(browser, errors, open_editor, state, wait_for_colors)
                 check_restore(browser, open_editor, errors, state)
                 check_no_script(browser, EDITOR)
