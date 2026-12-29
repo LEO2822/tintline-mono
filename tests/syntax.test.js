@@ -32,6 +32,24 @@ const scripts = [
 const typed = ["const val = get<T>(EXPR);", "obj.call?.<string>(EXPR);"];
 const tags = ["const el = <A x={EXPR} />;", "const el = <UI.B>/* raw */{EXPR}</UI.B>;"];
 
+test("import types accept options without swallowing the next statement", () => {
+  for (const mode of ["typescript", "tsx"]) {
+    for (const prefix of ["", "typeof "]) {
+      for (const attr of ['type: "json"', '"resolution-mode": "import"']) {
+        const src = `type A = ${prefix}import("m", {with:{${attr}}}).default;\nlet i = 42;`;
+        const { expected, actual } = inspect("a.ts", mode, src);
+        expect(expected).not.toBeNull();
+        expect(actual).toEqual(expected);
+      }
+      for (const incomplete of ['"pkg", {with: {', '"pkg").', '"pkg", 1)']) {
+        expect(() => parseCode(`type T = ${prefix}import(${incomplete}`, mode)).toThrow(
+          SyntaxError,
+        );
+      }
+    }
+  }
+});
+
 for (const [language, wrappers] of [
   ["javascript", scripts],
   ["typescript", [...scripts, ...typed]],

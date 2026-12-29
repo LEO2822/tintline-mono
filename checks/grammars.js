@@ -127,6 +127,13 @@ const additions = {
       'TypeofType { kw<"typeof"> (typeofExpression | ImportType { kw<"import"> "(" String ")" }) }',
     ],
     [
+      'kw<"import"> "(" String ")"',
+      'kw<"import"> "(" String ("," ObjectExpression { "{" commaSep<Property> "}" } ","?)? ")"',
+      2,
+    ],
+    // A qualified type can refer to a reserved name such as a default export.
+    ['"." TypeName | noSemiType', '"." PropertyName | noSemiType'],
+    [
       'NewSignature { kw<"new"> ParamTypeList "=>" type }',
       'NewSignature { tskw<"abstract">? kw<"new"> TypeParamList? ParamTypeList "=>" type }',
     ],

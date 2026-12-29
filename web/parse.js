@@ -15,9 +15,18 @@ const script = js.configure({
         t.function(t.variableName),
       "CallExpression/InstantiationExpression/MemberExpression/PropertyName TaggedTemplateExpression/InstantiationExpression/MemberExpression/PropertyName":
         t.function(t.propertyName),
-      "NewExpression/InstantiationExpression/VariableName": t.className,
+      "NewExpression/InstantiationExpression/VariableName NewExpression/MemberExpression/PropertyName NewExpression/InstantiationExpression/MemberExpression/PropertyName":
+        t.className,
+      "ClassExpression/VariableDefinition ClassDeclaration/VariableName ClassExpression/VariableName ClassDeclaration/MemberExpression/PropertyName ClassExpression/MemberExpression/PropertyName":
+        t.className,
+      "CallExpression/MemberExpression/PrivatePropertyName CallExpression/InstantiationExpression/MemberExpression/PrivatePropertyName TaggedTemplateExpression/MemberExpression/PropertyName TaggedTemplateExpression/MemberExpression/PrivatePropertyName":
+        t.function(t.propertyName),
+      "MethodType/PropertyDefinition MethodDeclaration/PropertyDefinition MethodDeclaration/PrivatePropertyDefinition":
+        t.function(t.propertyName),
+      "FunctionExpression/VariableDefinition": t.function(t.variableName),
+      "IndexedType/PropertyName": t.typeName,
       TemplateType: t.string,
-      out: t.modifier,
+      "out accessor": t.modifier,
     }),
   ],
 });
@@ -129,7 +138,8 @@ function collect(tree, source, language, checkTime) {
       paint(node.from);
       // A cursor may lose a parent selector across a packed tree boundary.
       // Resolve the syntax node so calls still match after a long chain.
-      const rule = getStyleTags(node.node);
+      const current = node.node;
+      const rule = getStyleTags(current);
       let role = rule && highlighter.style(rule.tags);
       if (language === "python") {
         const annotation =
@@ -137,9 +147,12 @@ function collect(tree, source, language, checkTime) {
         annotations.push(annotation);
         if (annotation && !role && (node.name === "VariableName" || node.name === "PropertyName"))
           role = "type";
+      } else if (node.name === "PropertyDefinition" && current.parent.name === "Property") {
+        // Object methods and ordinary keys share the same syntax node.
+        if (current.parent.getChild("ParamList")) role = "call";
       } else if (
         node.name === "Star" ||
-        ((role === "keyword" || role === "value") && node.node.parent?.name === "TupleType")
+        ((role === "keyword" || role === "value") && current.parent?.name === "TupleType")
       )
         role = null;
       else if (
