@@ -222,7 +222,17 @@ for (const view of ["edit", "preview"]) {
     (opening ? result : field).scrollTop = offset;
   });
 }
-compact.addEventListener("change", syncColors);
+// A rapid resize can return to the original media query before its change
+// event runs, with the focused pane changed in between.
+function syncLayout() {
+  if (
+    (field.dataset.highlight === "tokens") !== !!(editing() && enabled()) ||
+    (dirty && !editing())
+  )
+    syncColors();
+}
+compact.addEventListener("change", syncLayout);
+window.addEventListener("resize", syncLayout);
 window.addEventListener("beforeprint", () => {
   if (dirty) plainPreview();
 });

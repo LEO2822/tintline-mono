@@ -1,0 +1,151 @@
+"""Exercise the two offline typing paths on narrow and changing viewports."""
+
+from checks.touch import SAMPLE, check_rows
+
+NO_RANGES = "HTMLTextAreaElement.prototype.createValueRange = undefined"
+BROKEN_RANGES = """HTMLTextAreaElement.prototype.createValueRange = () => {
+  throw Error('This browser has a partial implementation')
+}"""
+TRACK = """() => {
+  window.jobs = []
+  const send = Worker.prototype.postMessage
+  Worker.prototype.postMessage = function(msg) {
+    jobs.push(msg.mode)
+    return send.apply(this, arguments)
+  }
+}"""
+
+
+def check_composition(page, wait):
+    field = page.locator("#source")
+    field.fill("/*\n")
+    page.evaluate(TRACK)
+    if page.context.browser.browser_type.name == "chromium":
+        driver = page.context.new_cdp_session(page)
+        try:
+            for word in ("n", "にほん", "日本語"):
+                driver.send(
+                    "Input.imeSetComposition",
+                    {
+                        "text": word,
+                        "selectionStart": len(word),
+                        "selectionEnd": len(word),
+                    },
+                )
+                page.wait_for_timeout(225)
+                wait(page, "comment")
+                assert field.input_value() == "/*\n" + word
+                assert field.evaluate("""e => e === document.activeElement &&
+                    e.selectionStart === e.textLength && e.selectionEnd === e.textLength""")
+                assert page.evaluate("""() => {
+                  const field = document.getElementById('source')
+                  const ranges = CSS.highlights?.get('tl-comment')
+                  if (ranges) return [...ranges][0].endOffset === field.textLength
+                  return document.querySelector('#mirror [data-token=comment]')?.textContent === field.value
+                }""")
+                assert page.evaluate("jobs.length>0 && jobs.every(j=>j==='draft')")
+            driver.send("Input.insertText", {"text": "日本語"})
+        finally:
+            driver.detach()
+    else:
+        # Firefox's automation insert commits a whole word before it returns.
+        # Keep composition explicitly open to check the intermediate state.
+        field.evaluate("""e=>{
+          e.dispatchEvent(new Event('compositionstart'))
+          e.setRangeText("日本語",e.textLength,e.textLength,"end")
+          e.dispatchEvent(new InputEvent("input",{isComposing:true}))
+        }""")
+        page.wait_for_timeout(245)
+        wait(page, "comment")
+        assert field.input_value() == "/*\n日本語"
+        assert page.evaluate("jobs.length>0 && jobs.every(j=>j==='draft')")
+        field.evaluate("e=>e.dispatchEvent(new Event('compositionend'))")
+    page.wait_for_timeout(275)
+    assert page.evaluate("jobs.filter(j=>j==='check').length") == 1
+    if page.context.browser.browser_type.name == "chromium":
+        field.press("ControlOrMeta+z")
+        assert field.input_value() == "/*\n"
+
+
+def check_layer(page, wait):
+    field = page.locator("#source")
+    layer = page.locator("#mirror")
+    assert layer.get_attribute("aria-hidden") == "true"
+    assert layer.evaluate("e=>e.inert && getComputedStyle(e).pointerEvents==='none'")
+    assert page.get_by_role("textbox").count() == 1
+    field.fill(SAMPLE)
+    wait(page)
+    assert layer.is_visible()
+    check_rows(field)
+    page.select_option("#palette", "paper")
+    check_rows(field, 1)
+    source = "/* <img src=x> & </pre>\n" + "x\t🌱👩🏽‍🏫 漢字\n" * 100 + "*/\n"
+    field.fill(source)
+    field.blur()
+    wait(page, "comment")
+    assert not page.locator("img").count()
+    assert layer.text_content() == field.input_value() == source
+    page.evaluate(
+        "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"
+    )
+    assert field.evaluate("""e=>{
+      e.dispatchEvent(new Event("touchmove"))
+      e.scrollTop=550
+      return document.getElementById('mirror').hidden && getComputedStyle(e).color!=='rgba(0, 0, 0, 0)'
+    }""")
+    wait(page, "comment")
+    for width in (320, 500, 768, 390):
+        page.set_viewport_size({"width": width, "height": 735})
+        page.evaluate(
+            "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"
+        )
+        assert field.evaluate("""e=>{
+          const m=document.getElementById('mirror')
+          return !m.hidden && e.scrollTop>100 && Math.abs(m.scrollTop-e.scrollTop)<=1 &&
+            Math.abs(m.scrollHeight-e.scrollHeight)<=1 && e.clientWidth===m.clientWidth &&
+            Math.abs(e.getBoundingClientRect().top-m.getBoundingClientRect().top)<1
+        }"""), width
+    for text in ("// العربية", "/* \u202e comments */", "a" * 16385):
+        field.fill(text)
+        page.wait_for_timeout(250)
+        assert field.input_value() == text
+        assert layer.is_hidden()
+        assert field.evaluate("e=>getComputedStyle(e).color!=='rgba(0, 0, 0, 0)'")
+    field.fill(SAMPLE)
+    wait(page)
+    page.emulate_media(forced_colors="active")
+    layer.wait_for(state="hidden")
+    assert field.input_value() == SAMPLE
+    page.emulate_media(forced_colors="none")
+    wait(page)
+    check_rows(field, 1)
+
+
+def check_touch_input(browser, errors, start, state, wait):
+    variants = [NO_RANGES]
+    if browser.browser_type.name == "chromium":
+        variants.extend([None, BROKEN_RANGES])
+    for init in variants:
+        page = start(browser, errors, mobile=True, init=init)
+        try:
+            state(page)
+            field = page.locator("#source")
+            page.set_viewport_size({"width": 1000, "height": 800})
+            field.focus()
+            page.set_viewport_size({"width": 1000, "height": 400})
+            wait(page, "keyword")
+            assert field.is_visible() and field.evaluate(
+                "e=>e===document.activeElement"
+            )
+            assert page.locator("#edit").get_attribute("aria-pressed") == "true"
+            page.set_viewport_size({"width": 1000, "height": 800})
+            page.locator('#source[data-highlight="off"]').wait_for()
+            page.set_viewport_size({"width": 1000, "height": 400})
+            wait(page, "keyword")
+            assert field.evaluate("e=>e===document.activeElement")
+            page.set_viewport_size({"width": 390, "height": 850})
+            if init:
+                check_layer(page, wait)
+            check_composition(page, wait)
+        finally:
+            page.close()

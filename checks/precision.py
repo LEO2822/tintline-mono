@@ -15,6 +15,7 @@ from checks.precision_safety import (
     check_worker_failure,
     delay_confirmation,
 )
+from checks.precision_touch import check_touch_input
 from checks.touch import SAMPLE, check_rows
 from checks.web_fonts import contains
 from tintline.base import ROOT
@@ -230,6 +231,7 @@ def main():
             try:
                 check_desktop(browser, Path(folder), errors)
                 check_phone(browser, errors)
+                check_touch_input(browser, errors, open_editor, state, wait_for_colors)
                 check_restore(browser, open_editor, errors, state)
                 check_no_script(browser, EDITOR)
                 check_worker_failure(browser, open_editor, errors, state)
