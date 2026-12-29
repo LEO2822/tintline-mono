@@ -1,0 +1,227 @@
+import { createRunner, workerBlob } from "./precision-runner.js";
+
+const samples = {
+  javascript: `// A weekend in Kyoto
+const city = "Kyoto";
+const days = 3;
+
+const plan = \`\${city}
+\${days - 1} nights\`;
+
+if (/Kyoto/.test(plan)) {
+  console.log(plan);
+}`,
+  typescript: `type Route = {
+  stops: string[];
+  active: boolean;
+};
+
+const route = {
+  stops: ["Kyoto", "Osaka"],
+  active: true,
+} satisfies Route;
+
+const first = route.stops[0];`,
+  jsx: `function Station({ name }) {
+  return (
+    <section className="station">
+      {/* Labels stay readable. */}
+      <h2>{name}</h2>
+      {name && <span>Open</span>}
+    </section>
+  );
+}`,
+  tsx: `type Stop = { name: string };
+
+const stops: Stop[] = [
+  { name: "Kyoto" },
+  { name: "Osaka" },
+];
+
+const view = (
+  <List<Stop> rows={stops} />
+);
+const count = stops.length;`,
+  python: `# A weekend in Kyoto
+route = {
+    "city": "Kyoto", "days": 3
+}
+
+msg = f"""{route["city"]}
+{route["days"] - 1} nights"""
+
+print(msg)`,
+  rust: `/* A trip plan
+   /* includes a return ticket */
+   for two */
+fn main() {
+    let name = r#"Kyoto"#;
+    let nights = 2u32;
+    println!("{name}: {nights}");
+}`,
+};
+
+const byId = (id) => document.getElementById(id);
+const field = byId("source");
+const language = byId("language");
+const palette = byId("palette");
+const result = byId("result");
+const save = byId("save");
+const status = byId("status");
+document.documentElement.dataset.running = "";
+field.removeAttribute("data-language");
+field.removeAttribute("data-palette");
+field.dataset.highlight = "off";
+const reasons = {
+  syntax: "The parser could not read this code. Showing font colors.",
+  worker: "This browser could not start the parser. Try opening the file in a browser tab.",
+  complexity: "The code is too complex for this preview. Try a shorter section.",
+  size: "The preview limit is 65,536 UTF-16 units. Try a shorter section.",
+  tokens: "Too many colored words. Try a shorter section.",
+  time: "The parser reached its time limit. Try a shorter section.",
+  characters: "The text contains a character that HTML cannot save.",
+  empty: "Paste or type some code.",
+};
+
+let program;
+let pending;
+let timer;
+let composing = false;
+let sample = samples.javascript;
+if (!field.value) field.value = sample;
+const runner = createRunner(() => (program ??= workerBlob(byId("engine").textContent)), publish);
+
+function state(key, label, message) {
+  status.dataset.state = key;
+  if (key === "pending") status.setAttribute("aria-busy", "true");
+  result.setAttribute("aria-busy", String(key === "pending"));
+  if (status.textContent !== message) status.textContent = message;
+  if (key !== "pending") status.removeAttribute("aria-busy");
+  byId("mode").textContent = label;
+}
+
+function plainPreview(reason) {
+  const pre = document.createElement("pre");
+  pre.className = "tintline";
+  pre.dataset.palette = palette.value;
+  const basic = reason === "syntax" || reason === "worker";
+  if (basic) {
+    const lang = language.value;
+    pre.dataset.language = { jsx: "javascript", tsx: "typescript" }[lang] ?? lang;
+  } else pre.dataset.highlight = "off";
+  pre.textContent = reason === "size" ? reasons.size : field.value;
+  result.replaceChildren(pre);
+  followSource();
+  return basic;
+}
+
+function fallback(reason) {
+  save.disabled = true;
+  const basic = plainPreview(reason);
+  state(reason, basic ? "Font only" : "Plain text", reasons[reason]);
+}
+
+function followSource() {
+  cancelAnimationFrame(syncFrame);
+  syncFrame = requestAnimationFrame(() => {
+    if (field.clientHeight && result.clientHeight) result.scrollTop = field.scrollTop;
+  });
+}
+let syncFrame;
+field.addEventListener("scroll", followSource);
+
+function publish({ html, reason }) {
+  if (!pending || pending.text !== field.value || pending.language !== language.value) return;
+  if (!html) {
+    fallback(Object.hasOwn(reasons, reason) ? reason : "complexity");
+    return;
+  }
+  // The worker produces fixed markup from validated ranges and escaped text.
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const pre = template.content.firstElementChild;
+  if (pre?.textContent !== pending.text) return fallback("characters");
+  pre.dataset.palette = palette.value;
+  result.replaceChildren(pre);
+  followSource();
+  save.disabled = false;
+  state("ready", "Parser", "Ready to save.");
+}
+
+function refresh(delay = 0) {
+  clearTimeout(timer);
+  runner.cancel();
+  pending = null;
+  save.disabled = true;
+  byId("lines").textContent = "";
+  if (field.textLength > 65_536) return fallback("size");
+  const text = field.value;
+  if (!text) return fallback("empty");
+  const lines = text.split("\n").length;
+  byId("lines").textContent = `${lines} ${lines === 1 ? "line" : "lines"}`;
+  plainPreview();
+  state("pending", "Checking…", "Checking code…");
+  if (composing) return;
+  pending = { text, language: language.value };
+  timer = setTimeout(() => runner.run(text, language.value), delay);
+}
+
+field.addEventListener("compositionstart", () => {
+  composing = true;
+  refresh();
+});
+field.addEventListener("compositionend", () => {
+  composing = false;
+  refresh();
+});
+field.addEventListener("input", () => {
+  sample = null;
+  refresh(140);
+});
+language.addEventListener("change", () => {
+  if (sample !== null && field.value === sample) {
+    sample = samples[language.value];
+    field.value = sample;
+  }
+  refresh();
+});
+palette.addEventListener("change", () => {
+  const pre = result.firstElementChild;
+  if (pre) pre.dataset.palette = palette.value;
+});
+for (const view of ["edit", "preview"]) {
+  byId(view).addEventListener("click", () => {
+    byId("panes").dataset.view = view;
+    for (const id of ["edit", "preview"])
+      byId(id).setAttribute("aria-pressed", String(id === view));
+  });
+}
+
+save.addEventListener("click", () => {
+  if (save.disabled || pending?.text !== field.value || pending?.language !== language.value) {
+    refresh();
+    return;
+  }
+  const page = `<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'">
+<title>Code sample · Tintline Mono</title><style>${byId("sample-style").textContent}${byId("export-style").textContent}</style>
+<main>${result.firstElementChild.outerHTML}${byId("license").innerHTML}</main></html>`;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([page], { type: "text/html;charset=utf-8" }));
+  link.download = `tintline-${language.value}.html`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+window.addEventListener("pagehide", () => {
+  cancelAnimationFrame(syncFrame);
+  clearTimeout(timer);
+  runner.close();
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refresh();
+});
+refresh();

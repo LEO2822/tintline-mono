@@ -1,7 +1,12 @@
 """Bundle optional parsers separately from the font and live helper."""
 
+import gzip
 import subprocess
+from base64 import b64encode
+from hashlib import sha256
+from html import escape
 
+from codeblock import embedded_css, license_details
 from tintline.base import ROOT
 
 
@@ -28,3 +33,42 @@ def parser_module():
     if "*/" in notices:
         raise ValueError("Invalid parser notice")
     return f"/*\n{notices}*/\n" + bundle_script("precision-api", module=True)
+
+
+def styles(path):
+    css = subprocess.check_output(["bun", "build", "--minify", path], cwd=ROOT).decode(
+        "utf-8"
+    )
+    if "</style" in css.lower():
+        raise ValueError("Cannot inline stylesheet")
+    return css
+
+
+def portable_precision():
+    page = (ROOT / "web/precision.html").read_text(encoding="utf-8")
+    mark = (ROOT / "mark.svg").read_text(encoding="utf-8").strip()
+    worker = bundle_script("precision-worker").encode()
+    compressed = b64encode(gzip.compress(worker, mtime=0)).decode("ascii")
+    script = bundle_script("precision")
+    if "</script" in script.lower() or "\r" in script:
+        raise ValueError("Cannot inline parser controller")
+    digest = b64encode(sha256(script.encode()).digest()).decode("ascii")
+    shared = embedded_css("Regular") + styles("tintline-tokens.css")
+    replacements = {
+        "__SCRIPT__": digest,
+        "<!-- MARK -->": mark.replace("<svg ", '<svg aria-hidden="true" '),
+        "<!-- FONT -->": license_details(),
+        "<!-- NOTICES -->": escape(parser_notices()),
+        '<link rel="stylesheet" href="tintline-tokens.css">': f'<style id="sample-style">{shared}</style>',
+        '<link rel="stylesheet" href="precision.css">': f"<style>{styles('web/precision.css')}</style>",
+        '<link rel="stylesheet" href="sample.css">': f'<style id="export-style" media="not all">{styles("web/sample.css")}</style>',
+        '<script id="engine" type="application/octet-stream"></script>': (
+            f'<script id="engine" type="application/octet-stream">{compressed}</script>'
+        ),
+        '<script src="precision.js"></script>': f"<script>{script}</script>",
+    }
+    for key, value in replacements.items():
+        if page.count(key) != 1:
+            raise ValueError(f"Expected one {key} in the editor")
+        page = page.replace(key, value)
+    return page

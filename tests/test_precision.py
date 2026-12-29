@@ -1,0 +1,49 @@
+"""Verify what a user gets when they open the single-file editor."""
+
+import base64
+import gzip
+import re
+import unittest
+from hashlib import sha256
+
+from tintline.precision import bundle_script, portable_precision
+
+
+class PrecisionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = portable_precision()
+
+    def test_current_self_contained_build(self):
+        self.assertTrue(self.html == portable_precision())
+        self.assertLess(len(self.html.encode()), 230_000)
+        self.assertEqual(self.html.count("data:font/woff2;base64,"), 1)
+        self.assertIn("SIL OPEN FONT LICENSE", self.html)
+        self.assertIn("@lezer/javascript", self.html)
+        self.assertIn("MIT License", self.html)
+        self.assertNotIn("<link ", self.html)
+        self.assertNotIn("<script src=", self.html)
+        self.assertNotIn('src="http', self.html)
+        self.assertNotIn("__SCRIPT__", self.html)
+
+    def test_only_controller_script_allowed(self):
+        scripts = re.findall(r"<script>(.*?)</script>", self.html, flags=re.DOTALL)
+        self.assertEqual(len(scripts), 1)
+        digest = base64.b64encode(sha256(scripts[0].encode()).digest()).decode()
+        self.assertIn(f"script-src 'sha256-{digest}';", self.html)
+        self.assertIn("default-src 'none'", self.html)
+        self.assertIn("worker-src blob:", self.html)
+        self.assertNotIn("unsafe-eval", self.html)
+        self.assertLess(len(scripts[0].encode()), 10_000)
+
+    def test_worker_program_round_trip(self):
+        worker = re.search(
+            r'<script id="engine" type="application/octet-stream">([^<]+)</script>',
+            self.html,
+        )
+        self.assertIsNotNone(worker)
+        packed = base64.b64decode(worker[1], validate=True)
+        self.assertLess(len(packed), 100_000)
+        self.assertTrue(
+            gzip.decompress(packed) == bundle_script("precision-worker").encode()
+        )
