@@ -178,3 +178,33 @@ for (const [source,language,mode] of messages) {
                         last <= start < end <= len(text), (language, text, result)
                     )
                     last = end
+
+    def test_addresses_in_jsx_text_do_not_start_comments(self):
+        for language in ("jsx", "tsx"):
+            script = "const e=<p>a</p>; /* https://x.dev*/ const u = `https://${x+2}/`;"
+            (result,) = self.send((script, language, "draft"))
+            tokens = [(script[a:b], role) for a, b, role in result["tokens"]]
+            self.assertIn(("/* https://x.dev*/", "comment"), tokens)
+            self.assertIn(("2", "number"), tokens)
+            text = (
+                "const view = <p>See https://x.dev/return?ok=true and HTTP://b.test/4</p>; "
+                'const n = 2; // real\nconst more = <Link href="https://site.test">https://'
+            )
+            fast, slow = self.send((text, language, "draft"), (text, language, "check"))
+            self.assertEqual(fast, slow)
+            self.assertEqual(
+                [(text[a:b], k) for a, b, k in fast["tokens"]],
+                [
+                    ("const", "keyword"),
+                    ("const", "keyword"),
+                    ("2", "number"),
+                    ("// real", "comment"),
+                    ("const", "keyword"),
+                    ('"https://site.test"', "string"),
+                ],
+            )
+            text = "const node = <X config={{ http:// note\n 1 }} />;"
+            (draft,) = self.send((text, language, "draft"))
+            self.assertIn(
+                ("// note", "comment"), [(text[a:b], k) for a, b, k in draft["tokens"]]
+            )

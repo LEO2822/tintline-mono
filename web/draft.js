@@ -14,6 +14,15 @@ function prefix(text, first, protectedRuns) {
   return line;
 }
 
+// A URL in JSX text is not a line comment. Mask only addresses after a tag
+// and outside expression braces. Keep every UTF-16 offset unchanged.
+function scanText(text, language) {
+  if ((language !== "jsx" && language !== "tsx") || !text.includes("://")) return text;
+  return text.replace(/>[^<>{}`*;]+/g, (body) =>
+    body.replace(/\b(?:https?|wss?|ftp):\/\/[^\s$"'\\]*/gi, (url) => "x".repeat(url.length)),
+  );
+}
+
 function protectedRanges(text, lang) {
   return regions(text, lang, rangeLimit, true, { all: true, until: Infinity });
 }
@@ -31,7 +40,7 @@ function suffix(text, lang, before, first, runs) {
     return text.length;
   const stop = text.indexOf("\n", i) + 1;
   if (!stop || stop === text.length) return text.length;
-  before.runs ??= protectedRanges(old, lang);
+  before.runs ??= protectedRanges(scanText(old, before.language), lang);
   const earlier = before.runs;
   if (!earlier) return text.length;
   let a = runs.length;
@@ -52,7 +61,8 @@ export function draft(text, language, words, before) {
   if (before?.language === language && before.text === text) return before.tokens;
   const lang = language === "jsx" ? "javascript" : language === "tsx" ? "typescript" : language;
   const script = lang === "javascript" || lang === "typescript";
-  const runs = protectedRanges(text, lang);
+  const scanned = scanText(text, language);
+  const runs = protectedRanges(scanned, lang);
   if (!runs) return null;
   let start = 0;
   let stop = text.length;
@@ -67,7 +77,7 @@ export function draft(text, language, words, before) {
   const word = /[\p{L}\p{M}\p{N}_$]+/gu;
   function code(from, to) {
     if (from >= to) return;
-    const slice = text.slice(from, to);
+    const slice = scanned.slice(from, to);
     for (const match of slice.matchAll(word)) {
       const name = match[0];
       const a = from + match.index;
