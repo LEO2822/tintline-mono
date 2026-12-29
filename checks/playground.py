@@ -10,7 +10,7 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
-from checks.touch import check_touch
+from checks.touch import check_history, check_touch
 from release import SITE
 from tintline.base import ROOT
 
@@ -361,6 +361,7 @@ def main():
             try:
                 check_strict(browser, url)
                 check_touch(browser, ROOT / "index.html", playground=True)
+                check_history(browser, ROOT)
                 for width in (1440, 768, 390, 320):
                     check(
                         browser,

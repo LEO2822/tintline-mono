@@ -173,7 +173,8 @@ ${sample[current]}</pre>`;
   }
   const editor = format === "live";
   const field = `<textarea ${props}${editor ? ' data-multiline="on"' : ""}
-  wrap="off" spellcheck="false"
+  wrap="off" spellcheck="false" writingsuggestions="false"
+  autocapitalize="off" autocorrect="off"
   aria-label="Source" rows="6"
   style="${style};
     line-height: ${panel.style.getPropertyValue("--row")}; width: 100%;
@@ -414,13 +415,22 @@ const dot: Pixel = {
   color: "#9566ed",
   opacity: 0.75,
 };`;
-  code.value = examples.js;
+  if (code.value === code.defaultValue) code.value = examples.js;
 }
 if (!live) comments.js = "doc";
 code.dataset.comments = comments[current];
 theme();
 typography();
 edited();
+// Form controls can return after pageshow without input or change events.
+window.addEventListener("pageshow", () => {
+  setTimeout(() => {
+    recount = true;
+    theme();
+    typography();
+    if (!preview.hidden) previewMode(true);
+  }, 0);
+});
 
 const proof = document.getElementById("glyphs");
 const alphabet = proof.querySelector(".alphabet");

@@ -45,7 +45,7 @@
           data-comments="c"
           wrap="off"
           spellcheck="false"
-          autocomplete="off"
+          writingsuggestions="false"
           autocapitalize="off"
           autocorrect="off"
           aria-label="Source"
@@ -227,6 +227,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     settings.hidden = false;
     settings.addEventListener("change", sync);
     fine.addEventListener("change", sync);
+    window.addEventListener("pageshow", () => setTimeout(sync, 0));
     sync();
     </script>
   </body>

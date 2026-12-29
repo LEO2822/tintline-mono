@@ -143,7 +143,7 @@ Keep both `tintline-live` files beside `tintline.css`. The optional helper runs 
 <div class="tintline-live">
   <textarea class="tintline" data-palette="ink" data-comments="c"
     data-language="javascript" data-multiline="on" wrap="off" spellcheck="false"
-    autocapitalize="off" autocorrect="off"
+    autocapitalize="off" autocorrect="off" writingsuggestions="false"
     aria-label="Source" rows="6" style="font-size:16px; line-height:24px">/* A comment
 return 42;
 */ return 42;</textarea>

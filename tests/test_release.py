@@ -53,6 +53,13 @@ class ReleaseTest(unittest.TestCase):
                 f"{package['name']}-{version}.tgz", (ROOT / filename).read_text()
             )
 
+    def test_demos_allow_browser_restoration_without_inline_suggestions(self):
+        for name in ("index.html", "live.html", "example.html", "web/precision.html"):
+            source = (ROOT / name).read_text(encoding="utf-8")
+            field = re.search(r"<textarea\b[^>]*>", source)[0]
+            self.assertNotIn('autocomplete="off"', field, name)
+            self.assertIn('writingsuggestions="false"', field, name)
+
     def test_package_guide_links_resolve_offline(self):
         staged = inputs(ROOT)
         guide = staged["README.md"].decode()

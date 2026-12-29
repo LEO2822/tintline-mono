@@ -105,6 +105,42 @@ def check_native_input(page):
     assert page.evaluate("!ctrl.active && !ink() && field.value===field.defaultValue")
 
 
+def check_history(browser, root):
+    draft = "// Draft 219\nfn add() -> u32 { 47 }"
+    for file in (
+        "index.html",
+        "downloads/TintlineMono-live.html",
+        "downloads/TintlineMono-precision.html",
+        "downloads/TintlineMono-demo.html",
+    ):
+        page = browser.new_page(
+            offline=True, has_touch=True, viewport={"width": 390, "height": 844}
+        )
+        try:
+            page.set_default_timeout(6000)
+            page.goto((root / file).as_uri())
+            if "precision" in file:
+                page.locator("#status[data-state=ready]").wait_for()
+                page.tap("#edit")
+            field = page.locator("textarea")
+            field.fill(draft)
+            language = page.locator("#language")
+            if language.count():
+                language.select_option("rust")
+            page.goto((root / "example.html").as_uri())
+            page.go_back()
+            page.evaluate(
+                "()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"
+            )
+            assert field.input_value() == draft, file
+            if language.count():
+                assert language.input_value() == "rust", file
+            if "live" in file:
+                assert field.get_attribute("data-language") == "rust"
+        finally:
+            page.close()
+
+
 def check_touch(browser, file, *, playground=False):
     page = browser.new_page(
         offline=True,
@@ -225,6 +261,20 @@ def check_touch(browser, file, *, playground=False):
             assert preview.text_content() == source
             page.locator("#highlight").uncheck()
             assert field.is_visible() and button.is_disabled() and preview.is_hidden()
+        # Simulate a browser that restores form values without sending input events.
+        page.evaluate("""() => {
+          dispatchEvent(new PageTransitionEvent("pageshow", {persisted:true}))
+          document.querySelector("textarea").value="/* restored */"
+          document.querySelector("#palette, #theme").value="lagoon"
+          const language=document.querySelector("#language")
+          if(language)language.value="rust"
+        }""")
+        page.wait_for_function(
+            "document.querySelector('textarea').dataset.palette==='lagoon'"
+        )
+        assert field.input_value() == "/* restored */"
+        if not playground:
+            assert field.get_attribute("data-language") == "rust"
         assert not errors, errors
     finally:
         page.close()
