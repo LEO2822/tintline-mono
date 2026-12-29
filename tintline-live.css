@@ -8,10 +8,10 @@
 }
 
 @media screen and (forced-colors: none) {
-  @supports selector(:has(+ textarea)) {
+  @supports selector(:has(*)) {
     .tintline-live > .tintline[data-language] {
       --tintline-live: 1;
-      caret-color: var(--tintline-ink, auto);
+      caret-color: var(--tintline-ink);
       transition: none;
     }
 

@@ -44,6 +44,7 @@ class PrecisionTest(unittest.TestCase):
         self.assertIsNotNone(worker)
         packed = base64.b64decode(worker[1], validate=True)
         self.assertLess(len(packed), 100_000)
+        self.assertNotIn(b"import.meta", gzip.decompress(packed))
         # Header with no filename, zero timestamp, maximum compression and neutral OS.
         self.assertEqual(packed[:10], bytes.fromhex("1f8b08000000000002ff"))
         self.assertTrue(

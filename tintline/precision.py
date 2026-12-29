@@ -1,5 +1,6 @@
 """Bundle optional parsers separately from the font and live helper."""
 
+import json
 import subprocess
 from base64 import b64encode
 from hashlib import sha256
@@ -9,9 +10,35 @@ from zopfli.gzip import compress
 
 from codeblock import embedded_css, license_details
 from tintline.base import ROOT
+from tintline.vocabulary import RUST, SCRIPT, TYPESCRIPT
+from tintline.words import PYTHON, PYTHON_TYPES, TYPES, VALUES
+
+
+def draft_words():
+    """Share the font's vocabulary with the offline typing pass."""
+    kinds = dict.fromkeys((TYPES + " " + PYTHON_TYPES).split(), "type")
+    kinds.update(dict.fromkeys(VALUES.split(), "value"))
+    return {
+        name: {key: kinds.get(key, "keyword") for key in words.split()}
+        for name, words in (
+            ("javascript", SCRIPT),
+            ("typescript", TYPESCRIPT),
+            ("python", PYTHON),
+            ("rust", RUST),
+        )
+    }
 
 
 def bundle_script(entry, *, module=False):
+    defines = []
+    if entry == "precision-worker":
+        words = json.dumps(draft_words(), separators=(",", ":"))
+        defines = [
+            "--define",
+            "import.meta.compact=false",
+            "--define",
+            f"import.meta.words={words}",
+        ]
     return subprocess.check_output(
         [
             "bun",
@@ -20,6 +47,7 @@ def bundle_script(entry, *, module=False):
             "--target=browser",
             "--format=esm" if module else "--format=iife",
             "--minify",
+            *defines,
         ],
         cwd=ROOT,
     ).decode("utf-8")

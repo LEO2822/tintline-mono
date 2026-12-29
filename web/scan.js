@@ -234,7 +234,8 @@ export function regions(text, language, limit = Infinity, full = false, task) {
         continue;
       }
     }
-    if (mysql || force || /[^ -~]/.test(text.slice(start, i))) {
+    // Native text highlights need even simple ASCII strings the font normally paints.
+    if ((incremental && task?.all) || mysql || force || /[^ -~]/.test(text.slice(start, i))) {
       if (ranges.length >= limit) return null;
       ranges.push([start, i, kind]);
     }

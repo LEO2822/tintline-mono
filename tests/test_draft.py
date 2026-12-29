@@ -1,0 +1,112 @@
+"""Check the offline editor's typing protocol against the worker bundle."""
+
+import itertools
+import json
+import subprocess
+import unittest
+
+from tintline.base import ROOT
+from tintline.precision import bundle_script
+
+
+class DraftTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.worker = bundle_script("precision-worker")
+
+    def send(self, *messages):
+        script = (
+            """
+globalThis.self = {postMessage:result=>console.log(JSON.stringify(result))};
+"""
+            + self.worker
+        )
+        script += f"\nconst messages={json.dumps(messages)};\n"
+        script += """
+for (const [source,language,mode] of messages) {
+  self.onmessage({data:{source,language,mode}})
+}
+"""
+        output = subprocess.check_output(
+            ["bun", "-"], input=script, cwd=ROOT, text=True
+        )
+        return [json.loads(line) for line in output.splitlines()]
+
+    def test_partial_edit_never_grants_export(self):
+        text = '/*\nreturn "blue";\n*/\nfunction f(){\nreturn "blue";\n}\nconst a=`hi\nreturn "blue";'
+        hot, checked, save, ready, view, invalid_view = self.send(
+            (text, "javascript", "draft"),
+            (text, "javascript", "check"),
+            (text, "javascript"),
+            (text + "`;", "javascript"),
+            (text + "`;", "javascript", "view"),
+            (text, "javascript", "view"),
+        )
+        self.assertEqual(hot, checked)
+        self.assertTrue(hot["draft"])
+        self.assertNotIn("html", hot)
+        self.assertEqual(save, {"reason": "syntax"})
+        self.assertIn("html", ready)
+        self.assertNotIn("tokens", ready)
+        self.assertEqual(ready["html"], view["html"])
+        self.assertTrue(view["tokens"])
+        self.assertEqual(invalid_view, save)
+        self.assertEqual(
+            [(text[a:b], role) for a, b, role in hot["tokens"]],
+            [
+                ('/*\nreturn "blue";\n*/', "comment"),
+                ("function", "keyword"),
+                ("f", "call"),
+                ("return", "keyword"),
+                ('"blue"', "string"),
+                ("const", "keyword"),
+                ('`hi\nreturn "blue";', "string"),
+            ],
+        )
+
+    def test_precise_prefix_and_fresh_multiline_boundaries(self):
+        before = "const view = <A<T> n={42} />;\n/*\nlabel\n*/ let x = 1;"
+        after = before.replace("*/", "more")
+        replaced = after.replace("/*", "`")
+        first, second, third, different = self.send(
+            (before, "tsx", "check"),
+            (after, "tsx", "draft"),
+            (replaced, "tsx", "draft"),
+            (replaced, "python", "draft"),
+        )
+        stop = before.index("\n")
+        self.assertEqual(
+            [t for t in first["tokens"] if t[0] < stop], second["tokens"][:-1]
+        )
+        self.assertEqual(second["tokens"][-1], [stop + 1, len(after), "comment"])
+        self.assertEqual(third["tokens"][-1], [stop + 1, len(replaced), "string"])
+        self.assertNotIn([0, 5, "keyword"], different["tokens"])
+
+    def test_each_language_and_limits(self):
+        cases = [
+            ("rust", 'let label = r##"one\nfn main(){}'),
+            ("python", 'def x():\n    return """first\nreturn 42'),
+            ("typescript", "const v = `abc${1+1} def\nreturn true"),
+            ("javascript", "const n = 3; /* open\nreturn n;"),
+            ("jsx", "return <pre>{/* open\nreturn true;"),
+            ("tsx", "const view = <X<T>>{/* open\nreturn true;"),
+        ]
+        results = self.send(*[(s, lang, "draft") for lang, s in cases])
+        for (lang, text), result in zip(cases, results, strict=True):
+            tokens = result["tokens"]
+            self.assertEqual(tokens[0][2], "keyword", lang)
+            self.assertEqual(tokens[-1][1], len(text), lang)
+            self.assertEqual(tokens[-1][2], "comment" if "/*" in text else "string")
+            self.assertTrue(all(t[0] < t[1] for t in tokens))
+            self.assertTrue(all(a[1] <= b[0] for a, b in itertools.pairwise(tokens)))
+        many, large, bad, unicode = self.send(
+            ("1 " * 1001, "python", "draft"),
+            ("let " * 4097, "javascript", "draft"),
+            ("\0", "javascript", "draft"),
+            ('"🌳"; const x = `tree${2}`;', "javascript", "draft"),
+        )
+        self.assertIsNone(many["tokens"])
+        self.assertEqual(large, {"reason": "size"})
+        self.assertIsNone(bad["tokens"])
+        self.assertEqual(unicode["tokens"][1], [6, 11, "keyword"])
+        self.assertIn([23, 24, "number"], unicode["tokens"])
