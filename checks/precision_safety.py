@@ -134,10 +134,10 @@ def check_edits(page, wait):
 def check_hidden_preview(page, wait):
     page.select_option("#language", "javascript")
     page.evaluate("""() => {
-        window.jobs = 0
+        window.jobs = []
         const post = Worker.prototype.postMessage
         Worker.prototype.postMessage = function(...args) {
-          window.jobs++
+          window.jobs.push(args[0].mode || "preview")
           return post.apply(this, args)
         }
     }""")
@@ -147,7 +147,7 @@ def check_hidden_preview(page, wait):
     for number in range(10):
         field.fill(source + f"let x = {number};")
         wait(page, "editing")
-    assert page.evaluate("window.jobs") == 0
+    assert page.evaluate("window.jobs") == []
     assert result.text_content() == ""
     # Let Firefox finish scrolling to the paste caret before a separate user scroll.
     field.blur()
@@ -158,7 +158,7 @@ def check_hidden_preview(page, wait):
     assert field.evaluate("e => e.scrollTop") == 9000
     page.tap("#preview")
     wait(page)
-    assert page.evaluate("window.jobs") == 1
+    assert page.evaluate("window.jobs.length") == 1
     assert result.locator("span").count() == 3002
     assert abs(result.evaluate("e => e.scrollTop") - 9000) <= 1
     result.evaluate("e => {e.scrollTop = 5500}")
@@ -171,7 +171,12 @@ def check_hidden_preview(page, wait):
     assert not result.locator("span").count()
     page.set_viewport_size({"width": 1050, "height": 700})
     wait(page)
-    assert page.evaluate("window.jobs") == 2
+    assert (
+        page.evaluate(
+            "window.jobs.filter(mode=>mode==='preview'||mode==='view').length"
+        )
+        == 2
+    )
     assert result.locator('[data-token="number"]').text_content() == "77"
 
 

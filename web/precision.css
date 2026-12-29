@@ -186,6 +186,9 @@ h2 {
   font: 400 0.8rem / 1.4 var(--mono);
   font-feature-settings: "calt" 0;
 }
+#live-option {
+  display: none;
+}
 #result,
 textarea {
   height: var(--pane-height);
@@ -281,7 +284,28 @@ summary {
     background: #e7b75e;
   }
 }
-@media (max-width: 48rem) {
+@media (max-width: 48rem), (pointer: coarse) and (max-height: 32rem) {
+  @media screen and (forced-colors: none) {
+    #live-option:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.75rem;
+      margin-block: -0.65rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    #live {
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+      accent-color: #167750;
+    }
+    #input h2 {
+      flex-wrap: wrap;
+    }
+  }
   :root {
     --pane-height: clamp(15rem, 46svh, 32rem);
   }

@@ -1,4 +1,6 @@
 import { enableCheck } from "./device-check.js";
+import { editLimit } from "./draft.js";
+import { liveColors } from "./precision-colors.js";
 import { createRunner, workerBlob } from "./precision-runner.js";
 
 const samples = {
@@ -68,7 +70,12 @@ const language = byId("language");
 const palette = byId("palette");
 const result = byId("result");
 const panes = byId("panes");
-const compact = matchMedia("(max-width: 48rem)");
+const compact = matchMedia("(max-width:48rem), (pointer:coarse) and (max-height:32rem)");
+const colors = matchMedia("screen and (forced-colors:none)");
+const toggle = byId("live");
+const paint = liveColors(field, toggle);
+const editing = () => compact.matches && panes.dataset.view === "edit";
+const enabled = () => paint && toggle.checked && colors.matches && !document.hidden;
 const save = byId("save");
 const status = byId("status");
 const notice = byId("notice");
@@ -94,6 +101,8 @@ let timer;
 let composing = false;
 let sample = null;
 let dirty = false;
+let fastFrame;
+let savedTokens;
 const load = () => (program ??= workerBlob(byId("engine").textContent));
 const runner = createRunner(load, publish);
 enableCheck(load);
@@ -136,8 +145,12 @@ function followSource() {
 let syncFrame;
 field.addEventListener("scroll", followSource);
 
-function publish({ html, reason }) {
+function publish({ html, reason, tokens }) {
   if (!pending || pending.text !== field.value || pending.language !== language.value) return;
+  if (dirty) {
+    if (editing() && enabled()) paint(tokens);
+    return;
+  }
   if (!html) {
     fallback(Object.hasOwn(reasons, reason) ? reason : "complexity");
     return;
@@ -149,6 +162,8 @@ function publish({ html, reason }) {
   if (pre?.textContent !== pending.text) return fallback("characters");
   pre.dataset.palette = palette.value;
   result.replaceChildren(pre);
+  savedTokens = tokens;
+  if (editing() && enabled()) paint(tokens);
   followSource();
   save.disabled = false;
   state("ready", "Parser", "Ready to save.");
@@ -156,28 +171,66 @@ function publish({ html, reason }) {
 
 function refresh(delay = 0) {
   clearTimeout(timer);
-  runner.cancel();
+  cancelAnimationFrame(fastFrame);
+  const edit = editing();
+  runner.cancel(edit);
   pending = null;
+  savedTokens = null;
   dirty = false;
   save.disabled = true;
   byId("lines").textContent = "";
+  if (!edit || !field.textLength || field.textLength > editLimit) paint?.();
   if (field.textLength > 65_536) return fallback("size");
   const text = field.value;
   if (!text) return fallback("empty");
   const lines = text.split("\n").length;
   byId("lines").textContent = `${lines} ${lines === 1 ? "line" : "lines"}`;
-  if (compact.matches && panes.dataset.view === "edit") {
+  if (edit) {
     dirty = true;
     if (result.firstChild) result.replaceChildren();
     state("editing", "Editing", "Tap Preview to check and save.");
+    if (!enabled() || text.length > editLimit) return;
+    pending = { text, language: language.value };
+    fastFrame = requestAnimationFrame(() => runner.run(text, language.value, "draft"));
+    if (composing) return;
+    timer = setTimeout(() => {
+      cancelAnimationFrame(fastFrame);
+      runner.run(text, language.value, "check");
+    }, 180);
     return;
   }
   plainPreview();
   state("pending", "Checking…", "Checking code…");
   if (composing) return;
   pending = { text, language: language.value };
-  timer = setTimeout(() => runner.run(text, language.value), delay);
+  timer = setTimeout(
+    () =>
+      runner.run(text, language.value, enabled() && text.length <= editLimit ? "view" : undefined),
+    delay,
+  );
 }
+
+function syncColors() {
+  const active = editing() && enabled();
+  field.dataset.highlight = active ? "tokens" : "off";
+  if (active) field.dataset.palette = palette.value;
+  else field.removeAttribute("data-palette");
+  paint?.(active ? savedTokens : null);
+  if (dirty || (active && !savedTokens && field.textLength <= editLimit && save.disabled))
+    refresh();
+}
+
+toggle.addEventListener("change", syncColors);
+colors.addEventListener("change", syncColors);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearTimeout(timer);
+    cancelAnimationFrame(fastFrame);
+    runner.close();
+    paint?.();
+  } else if (status.dataset.state === "pending") refresh();
+  else syncColors();
+});
 
 field.addEventListener("compositionstart", () => {
   composing = true;
@@ -187,11 +240,18 @@ field.addEventListener("compositionend", () => {
   composing = false;
   refresh();
 });
+field.addEventListener("blur", () => {
+  if (composing) {
+    composing = false;
+    refresh();
+  }
+});
 field.addEventListener("input", () => {
   sample = null;
   refresh(140);
 });
 language.addEventListener("change", () => {
+  paint?.();
   if (sample !== null && field.value === sample) {
     sample = samples[language.value];
     field.value = sample;
@@ -199,24 +259,28 @@ language.addEventListener("change", () => {
   refresh();
 });
 palette.addEventListener("change", () => {
+  if (editing() && enabled()) field.dataset.palette = palette.value;
   const pre = result.firstElementChild;
   if (pre) pre.dataset.palette = palette.value;
 });
+function setView(view) {
+  panes.dataset.view = view;
+  for (const id of ["edit", "preview"]) byId(id).setAttribute("aria-pressed", String(id === view));
+}
+// Mark the focused wide pane before a keyboard or rotation shrinks the screen.
+field.addEventListener("focus", () => setView("edit"));
+result.addEventListener("focus", () => setView("preview"));
 for (const view of ["edit", "preview"]) {
   byId(view).addEventListener("click", () => {
     if (panes.dataset.view === view) return;
     const opening = view === "preview";
     const offset = (opening ? field : result).scrollTop;
-    panes.dataset.view = view;
-    for (const id of ["edit", "preview"])
-      byId(id).setAttribute("aria-pressed", String(id === view));
-    if (opening && dirty) refresh();
+    setView(view);
+    syncColors();
     (opening ? result : field).scrollTop = offset;
   });
 }
-compact.addEventListener("change", () => {
-  if (!compact.matches && dirty) refresh();
-});
+compact.addEventListener("change", syncColors);
 window.addEventListener("beforeprint", () => {
   if (dirty) plainPreview();
 });
@@ -243,6 +307,8 @@ save.addEventListener("click", () => {
 
 window.addEventListener("pagehide", () => {
   composing = false;
+  cancelAnimationFrame(fastFrame);
+  paint?.();
   cancelAnimationFrame(syncFrame);
   clearTimeout(timer);
   runner.close();

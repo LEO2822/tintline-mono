@@ -10,6 +10,7 @@ from zopfli.gzip import compress
 
 from codeblock import embedded_css, license_details
 from tintline.base import ROOT
+from tintline.color import Role
 from tintline.vocabulary import RUST, SCRIPT, TYPESCRIPT
 from tintline.words import PYTHON, PYTHON_TYPES, TYPES, VALUES
 
@@ -73,6 +74,15 @@ def styles(path):
     return css
 
 
+def highlight_styles():
+    """Use the same roles and custom properties as the exported code."""
+    rules = "".join(
+        f"textarea::highlight(tl-{name}){{color:var(--tl-{name})}}"
+        for name in (role.name.lower() for role in Role)
+    )
+    return f"@media screen and (forced-colors:none){{{rules}}}"
+
+
 def portable_precision():
     page = (ROOT / "web/precision.html").read_text(encoding="utf-8")
     mark = (ROOT / "mark.svg").read_text(encoding="utf-8").strip()
@@ -91,7 +101,7 @@ def portable_precision():
         "<!-- FONT -->": license_details(),
         "<!-- NOTICES -->": escape(parser_notices()),
         '<link rel="stylesheet" href="tintline-tokens.css">': f'<style id="sample-style">{shared}</style>',
-        '<link rel="stylesheet" href="precision.css">': f"<style>{styles('web/precision.css')}</style>",
+        '<link rel="stylesheet" href="precision.css">': f"<style>{styles('web/precision.css')}{highlight_styles()}</style>",
         '<link rel="stylesheet" href="sample.css">': f'<style id="export-style" media="not all">{styles("web/sample.css")}</style>',
         '<script id="engine" type="application/octet-stream"></script>': (
             f'<script id="engine" type="application/octet-stream">{compressed}</script>'

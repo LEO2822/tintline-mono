@@ -15,6 +15,7 @@ from checks.precision_safety import (
     check_worker_failure,
     delay_confirmation,
 )
+from checks.touch import SAMPLE, check_rows
 from checks.web_fonts import contains
 from tintline.base import ROOT
 from tintline.color import PALETTES, Role
@@ -131,6 +132,20 @@ def check_desktop(browser, directory, errors):
         page.close()
 
 
+def wait_for_colors(page, role="string"):
+    # The offline editor blocks eval, including string-based wait predicates.
+    assert page.evaluate(
+        """async role=>{
+      for(let n=0; n<100; n++){
+        if(CSS.highlights.get('tl-'+role)?.size) return true
+        await new Promise(requestAnimationFrame)
+      }
+      return false
+    }""",
+        role,
+    ), role
+
+
 def check_phone(browser, errors):
     page = open_editor(browser, errors, mobile=True)
     try:
@@ -148,6 +163,29 @@ def check_phone(browser, errors):
         page.set_viewport_size({"width": 412, "height": 880})
         page.tap("#edit")
         assert field.is_visible() and not page.locator("#result").is_visible()
+        native = field.evaluate(
+            "e=>!!(e.createValueRange && window.Highlight && CSS.highlights)"
+        )
+        assert page.locator("#live").is_visible() == native
+        if native:
+            wait_for_colors(page, "keyword")
+            for sample in [SAMPLE, SAMPLE[:-2]]:
+                field.fill(sample)
+                state(page, "editing")
+                wait_for_colors(page)
+                check_rows(field)
+                assert field.input_value() == sample
+            page.tap("#preview")
+            state(page, "syntax")
+            assert page.evaluate("CSS.highlights.size===0")
+            page.tap("#edit")
+            wait_for_colors(page)
+            check_rows(field)
+            page.locator("#live").uncheck()
+            assert page.evaluate("CSS.highlights.size===0")
+            page.locator("#live").check()
+            wait_for_colors(page)
+            check_rows(field)
         text = 's = f"""{row["label"]}\n{value + 7} days"""\n# 🌱'
         field.fill(text)
         page.select_option("#language", "python")

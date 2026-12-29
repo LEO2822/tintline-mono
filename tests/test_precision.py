@@ -6,6 +6,7 @@ import re
 import unittest
 from hashlib import sha256
 
+from tintline.color import Role
 from tintline.precision import bundle_script, portable_precision
 
 
@@ -17,6 +18,7 @@ class PrecisionTest(unittest.TestCase):
     def test_current_self_contained_build(self):
         self.assertTrue(self.html == portable_precision())
         self.assertLess(len(self.html.encode()), 230_000)
+        self.assertNotIn('autocomplete="off"', self.html)
         self.assertEqual(self.html.count("data:font/woff2;base64,"), 1)
         self.assertIn("SIL OPEN FONT LICENSE", self.html)
         self.assertIn("@lezer/javascript", self.html)
@@ -35,6 +37,14 @@ class PrecisionTest(unittest.TestCase):
         self.assertIn("worker-src blob:", self.html)
         self.assertNotIn("unsafe-eval", self.html)
         self.assertLess(len(scripts[0].encode()), 10_000)
+        self.assertNotIn("import.meta", scripts[0])
+
+    def test_native_editor_uses_the_export_palette(self):
+        for role in Role:
+            name = role.name.lower()
+            self.assertIn(
+                f"textarea::highlight(tl-{name}){{color:var(--tl-{name})}}", self.html
+            )
 
     def test_worker_program_round_trip(self):
         worker = re.search(
