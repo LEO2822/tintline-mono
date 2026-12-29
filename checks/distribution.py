@@ -104,6 +104,8 @@ def verify_consumer(package: Path, sources: dict[str, bytes]) -> None:
             )
         consumer = folder / "consumer.mts"
         consumer.write_bytes((ROOT / "tests/consumer.mts").read_bytes())
+        for name in ("tintline-precision.mjs", "tintline-precision.d.mts"):
+            (folder / name).write_bytes((ROOT / "downloads" / name).read_bytes())
         subprocess.run(
             [
                 "bun",
@@ -168,6 +170,11 @@ def verify() -> None:
         raise ValueError("Stale portable editor")
     if downloads["tintline-precision.mjs"] != parser_module().encode():
         raise ValueError("Stale parser module")
+    if (
+        downloads["tintline-precision.d.mts"]
+        != (ROOT / "web/precision-api.d.mts").read_bytes()
+    ):
+        raise ValueError("Stale parser types")
     if downloads["TintlineMono-precision.html"] != portable_precision().encode():
         raise ValueError("Stale precision editor")
     verify_consumer(package, files)

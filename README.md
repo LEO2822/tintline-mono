@@ -94,6 +94,7 @@ source -> temporary build -> fonts and browser tests -> offline install -> local
 | `downloads/TintlineMono-live.html` | One-file editor with multiline colors on desktop and a preview on touch screens |
 | `downloads/TintlineMono-precision.html` | Offline parser with six language modes and a button to save a script-free page |
 | `downloads/tintline-precision.mjs` | Optional parser and static renderer with embedded Lezer license notices |
+| `downloads/tintline-precision.d.mts` | Optional TypeScript declarations for the parser |
 | `downloads/SHA256SUMS` | Checksums for all downloads |
 | `dist/TintlineMono-site.zip` | Static website with a playground and local download links |
 | `dist/tintline-mono-0.4.0.tgz` | Local package with editor and static rendering modules plus TypeScript declarations |

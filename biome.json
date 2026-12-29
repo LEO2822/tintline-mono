@@ -11,6 +11,7 @@
       "web/*.css",
       "web/*.html",
       "web/*.d.ts",
+      "web/*.d.mts",
       "tests/*.js",
       "tests/*.mts",
       "biome.json",

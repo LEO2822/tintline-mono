@@ -157,6 +157,10 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(editor.count("<script>"), 2)
             self.assertLess(len(editor.encode()), 100_000)
             parser = (output / "tintline-precision.mjs").read_bytes()
+            self.assertEqual(
+                (output / "tintline-precision.d.mts").read_bytes(),
+                (ROOT / "web/precision-api.d.mts").read_bytes(),
+            )
             self.assertLess(len(gzip.compress(parser)), 100_000)
             self.assertNotIn(b"sourceMappingURL", parser)
             self.assertIn(b"@lezer/rust", parser)

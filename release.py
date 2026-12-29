@@ -51,6 +51,7 @@ SITE = [
     "downloads/TintlineMono-live.html",
     "downloads/TintlineMono-precision.html",
     "downloads/tintline-precision.mjs",
+    "downloads/tintline-precision.d.mts",
     "downloads/SHA256SUMS",
 ]
 
@@ -133,6 +134,7 @@ def release(output: Path):
         "TintlineMono-live.html": portable_demo(live=True).encode(),
         "TintlineMono-precision.html": portable_precision().encode(),
         "tintline-precision.mjs": parser_module().encode(),
+        "tintline-precision.d.mts": (ROOT / "web/precision-api.d.mts").read_bytes(),
     }
     for filename, data in extras.items():
         (output / filename).write_bytes(data)

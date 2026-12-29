@@ -290,6 +290,8 @@ function codeBlock(source, language) {
 
 Choose `javascript`, `typescript`, `jsx`, `tsx`, `python` or `rust`. Use `typescript` for angle-bracket casts. Use `tsx` for typed components.
 
+For TypeScript projects, put `tintline-precision.d.mts` beside `tintline-precision.mjs`. Import from the `.mjs` file as shown above. The type file adds no browser code.
+
 The parser understands nested expressions and multiline strings. It does not check types or resolve names. A successful parse cannot guarantee every color.
 
 Pass valid Unicode text. The renderer rejects NUL and lone UTF-16 surrogates because HTML cannot preserve them. Both renderers normalize line endings to LF.
