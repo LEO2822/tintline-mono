@@ -248,6 +248,16 @@ const html = renderCode(source, "javascript", "auto");
 
 ### Parse difficult code
 
+For a single example, download `TintlineMono-precision.html` from the site and open it in a browser. It keeps the text on your device.
+
+1. Choose the language. On a phone, tap **Edit**.
+2. Paste your code. Tap **Preview** on a phone.
+3. Pick a palette and select **Save HTML**.
+
+The saved page includes the text, colors, font and license. It works offline with scripts disabled. If the parser stops, you can still edit and copy your code. A basic preview uses the font's own rules and may give simpler colors.
+
+### Use the parser in a site build
+
 Download `tintline-precision.mjs` separately from the site. It runs locally during a site build. Include `tintline.css` and `tintline-tokens.css` on the published page. Readers only need the HTML, CSS and font.
 
 ```js

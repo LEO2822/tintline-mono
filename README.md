@@ -2,7 +2,7 @@
 
 Tintline Mono colors code as you type. It works in a plain text box or a code block. The browser needs one font file and no highlighting script. Text remains editable, searchable and copyable.
 
-[Playground](index.html) · [Font-only demo](downloads/TintlineMono-demo.html) · [Offline editor](downloads/TintlineMono-live.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
+[Playground](index.html) · [Font-only demo](downloads/TintlineMono-demo.html) · [Offline editor](downloads/TintlineMono-live.html) · [Precision editor](downloads/TintlineMono-precision.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
 
 This is a public preview, version 0.4.0. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
@@ -11,7 +11,7 @@ The full Regular web font is 47.8 KB. The variable web font is 81.2 KB. See the 
 | What you need | What to load |
 | --- | --- |
 | Everyday code | One font and `tintline.css` |
-| Nested expressions, JSX or Python template strings | [Parse during the build](INSTALL.md#parse-difficult-code) with the optional [standalone module](downloads/tintline-precision.mjs). |
+| Nested expressions, JSX or Python template strings | [Open the precision editor](downloads/TintlineMono-precision.html) or [parse during the build](INSTALL.md#use-the-parser-in-a-site-build) with the [standalone module](downloads/tintline-precision.mjs). |
 | Starred documentation comments | The font recognizes common lines like ` * Read this`. Add `data-comments="doc"` for short lines or other indentation. |
 | Published multiline code | [Generate HTML once](INSTALL.md#keep-multiline-examples-in-color) in JavaScript or Python. No browser script. |
 | Editable multiline code | [Add the local editor helper](INSTALL.md#edit-across-lines) for desktop text boxes. |
@@ -81,7 +81,7 @@ uv run --locked -m playwright install --only-shell chromium firefox webkit
 bun run release
 ```
 
-The release command checks the source and builds a temporary copy under `.work/`. It tests all eight fonts, three browser engines, both editors and an offline package installation. A failed check leaves the previous downloads in place. Changes to the source during the checks cancel the release.
+The release command checks the source and builds a temporary copy under `.work/`. It tests all eight fonts, three browser engines, the editors and an offline package installation. A failed check leaves the previous downloads in place. Changes to the source during the checks cancel the release.
 
 ```text
 source -> temporary build -> fonts and browser tests -> offline install -> local downloads
@@ -92,6 +92,7 @@ source -> temporary build -> fonts and browser tests -> offline install -> local
 | `downloads/TintlineMono.zip` | Fonts, stylesheets, license, guide, no-script demo, optional helper and Python exporter |
 | `downloads/TintlineMono-demo.html` | Shareable, editable offline demo with the full Regular font |
 | `downloads/TintlineMono-live.html` | One-file editor with multiline colors on desktop and a preview on touch screens |
+| `downloads/TintlineMono-precision.html` | Offline parser with six language modes and a button to save a script-free page |
 | `downloads/tintline-precision.mjs` | Optional parser and static renderer with embedded Lezer license notices |
 | `downloads/SHA256SUMS` | Checksums for all downloads |
 | `dist/TintlineMono-site.zip` | Static website with a playground and local download links |

@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from codeblock import embedded_css, license_details
 from tintline.base import ROOT, STYLES, WEB_CUTS
-from tintline.precision import parser_module
+from tintline.precision import parser_module, portable_precision
 
 FONTS = [
     *(f"fonts/TintlineMono-{s}.ttf" for s in [*STYLES.values(), "Variable"]),
@@ -49,6 +49,7 @@ SITE = [
     "downloads/TintlineMono.zip",
     "downloads/TintlineMono-demo.html",
     "downloads/TintlineMono-live.html",
+    "downloads/TintlineMono-precision.html",
     "downloads/tintline-precision.mjs",
     "downloads/SHA256SUMS",
 ]
@@ -130,6 +131,7 @@ def release(output: Path):
     extras = {
         "TintlineMono-demo.html": portable_demo().encode(),
         "TintlineMono-live.html": portable_demo(live=True).encode(),
+        "TintlineMono-precision.html": portable_precision().encode(),
         "tintline-precision.mjs": parser_module().encode(),
     }
     for filename, data in extras.items():
