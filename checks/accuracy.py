@@ -121,18 +121,31 @@ def predictions(shape, language, source, auto, blocks):
     return predicted
 
 
-def reference(source, language, lexer_name=None):
+def tokens(source, language, lexer_name=None):
     # Embedded PostgreSQL lexers restart their offsets inside a dollar quote.
     # Use token order and reject any stream that changes the original text.
     lexer = get_lexer_by_name(lexer_name or language)
-    expected = []
+    offset = 0
     for _, kind, part in lexer.get_tokens_unprocessed(source):
-        if not source.startswith(part, len(expected)):
-            raise ValueError(f"{lexer.name} changed text at {len(expected)}")
-        expected.extend([category(kind, language)] * len(part))
-    if len(expected) != len(source):
+        if not source.startswith(part, offset):
+            raise ValueError(f"{lexer.name} changed text at {offset}")
+        yield offset, kind, part
+        offset += len(part)
+    if offset != len(source):
         raise ValueError(f"{lexer.name} skipped input")
+
+
+def reference(source, language, lexer_name=None):
+    expected = []
+    for _, kind, part in tokens(source, language, lexer_name):
+        expected.extend([category(kind, language)] * len(part))
     return expected
+
+
+def group(role):
+    if role in (Role.TYPE, Role.VALUE):
+        return Role.KEYWORD
+    return None if role == Role.CALL else role
 
 
 def score(shape, language, source, auto, verbose, blocks, lexer_name=None):
@@ -148,10 +161,7 @@ def score(shape, language, source, auto, verbose, blocks, lexer_name=None):
             if ch.isspace():
                 continue
             want = expected[pos + i]
-            if got in (Role.TYPE, Role.VALUE):
-                got = Role.KEYWORD
-            if got == Role.CALL:
-                got = None
+            got = group(got)
             counts[(want, got)] += 1
             if want != got:
                 mismatches.append(ch)

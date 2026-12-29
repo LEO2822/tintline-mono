@@ -18,11 +18,42 @@ from checks.comparison import DemoFont
 from checks.continuations import rows
 from checks.examples import samples
 from checks.holdout import EXTRA, additional, select, sources
+from checks.labels import labels, score_sample
 from tests.shaping import Shape
 from tintline.color import Role
 
 
 class AccuracyTest(unittest.TestCase):
+    def test_ambiguous_labels_are_selected_before_shaping(self):
+        samples = [
+            ("cpp", '#include "foo.h"\nconst p = nullptr;', '#include"foo.h"nullptr'),
+            ("typescript", "const v: string = z.string();", "string"),
+            ("rust", "self.thing = Some(1);", "selfSome"),
+            ("javascript", 'const text = "z.string()";', ""),
+        ]
+        for language, source, marked in samples:
+            chars = labels(source, language)
+            self.assertEqual(
+                "".join(source[i] for i, _, reason in chars if reason), marked
+            )
+
+    def test_full_label_counts_are_unchanged_and_no_positions_are_lost(self):
+        rows = [
+            ("a.ts", "typescript", "const v: string = z.string();"),
+            ("b.cpp", "cpp", '#include "path.h"\nvoid* p = nullptr;'),
+            ("c.sql", "mysql", "SELECT `order`, 'Lina\\'s', n--1; # done"),
+        ]
+        with TTFont(FONT) as font:
+            shape = Shape(font)
+        full, subset, excluded = score_sample(shape, rows)
+        expected = Counter()
+        for _, language, text in rows:
+            expected.update(score(shape, language, text, False, False, True))
+        self.assertEqual(full, expected)
+        self.assertTrue(excluded)
+        self.assertEqual(full.total(), subset.total() + excluded.total())
+        self.assertLessEqual(subset, full)
+
     def test_nested_lexer_offsets_do_not_replace_outer_tokens(self):
         source = (
             "-- keep\nCREATE FUNCTION f() RETURNS int AS $$SELECT 1;$$ LANGUAGE sql;"
