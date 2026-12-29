@@ -10,6 +10,22 @@ const destination = resolve(".work/grammars");
 // TypeScript dialect. Python template strings have the same shape as f-strings.
 const additions = {
   javascript: [
+    // The editor grammar accepts unfinished patterns while the user types.
+    // A saved preview must close every pattern on the same line.
+    [
+      String.raw`RegExp[isolate] { "/" (![/\\\n[] | "\\" ![\n] | "[" (![\n\\\]] | "\\" ![\n])* "]")+ ("/" $[dgimsuvy]*)? }`,
+      String.raw`RegExp[isolate] { "/" (![/\\\n\r\u2028\u2029[] | "\\" ![\n\r\u2028\u2029] | "[" (![\n\r\u2028\u2029\\\]] | "\\" ![\n\r\u2028\u2029])* "]")+ "/" $[dgimsuvy]* }`,
+    ],
+    [String.raw`('"' | "\n")`, `'"'`],
+    [String.raw`("'" | "\n")`, `"'"`],
+    [String.raw`stringContentSingle { ![\\\n'`, String.raw`stringContentSingle { ![\\\n\r'`],
+    [String.raw`stringContentDouble { ![\\\n"`, String.raw`stringContentDouble { ![\\\n\r"`],
+    ["| ![xu])", String.raw`| "\r\n" | ![xu])`],
+    [
+      "InterpolationStart expression? InterpolationEnd",
+      "InterpolationStart expression InterpolationEnd",
+    ],
+    ["InterpolationStart type? InterpolationEnd", "InterpolationStart type InterpolationEnd"],
     ['"0x" (hex', '"0" $[xX] (hex'],
     ['"0b" $[01_]', '"0" $[bB] $[01_]'],
     ['"0o" $[0-7_]', '"0" $[oO] $[0-7_]'],
@@ -172,6 +188,28 @@ const additions = {
 // The postfix non-null operator is only legal in TypeScript, on the same
 // line as the preceding expression. A new line can start a negated call.
 const tokenChanges = {
+  python: [
+    [
+      "skipEscape(input, escaped)",
+      "if (escaped == carriageReturn && input.next == newline) input.advance()\n          $&",
+    ],
+    ["peeked == backslash))", "peeked == backslash || isLineBreak(peeked)))"],
+    [
+      "input.advance(2)\n    } else if (input.next == quote",
+      "input.advance(2)\n      if (peeked == carriageReturn && input.next == newline) input.advance()\n    } else if (input.next == quote",
+    ],
+    [
+      `} else if (input.next == newline) {
+      if (long) {
+        input.advance()
+      } else if (input.pos == start) {
+        input.acceptToken(stringEnd)
+        return
+      }`,
+      `} else if (isLineBreak(input.next)) {
+      if (long) input.advance()`,
+    ],
+  ],
   rust: [
     ["const _b = 98,", "$& _c = 99,"],
     ["input.next == _b", "(input.next == _b || input.next == _c)", 2],

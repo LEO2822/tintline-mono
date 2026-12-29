@@ -82,6 +82,13 @@ function guardDepth(source) {
 
 const typeNodes = new Set(["TypeDef", "TypeParam", "TypeDefinition"]);
 
+function tagName(source, tag) {
+  let child = tag.firstChild.nextSibling;
+  while (child.name === "BlockComment" || child.name === "LineComment") child = child.nextSibling;
+  if (child.name === "JSXEndTag") return "";
+  return source.slice(child.from, child.to).replace(/\s/g, "");
+}
+
 function collect(tree, source, language, checkTime) {
   const tokens = [];
   const stack = [];
@@ -111,6 +118,14 @@ function collect(tree, source, language, checkTime) {
       if ((++count & 127) === 0) checkTime();
       if (stack.length >= 1024) throw new RangeError("complexity");
       if (node.type.isError) throw new SyntaxError("syntax");
+      if (node.name === "JSXElement") {
+        const element = node.node;
+        if (
+          element.lastChild.name === "JSXCloseTag" &&
+          tagName(source, element.firstChild) !== tagName(source, element.lastChild)
+        )
+          throw new SyntaxError("mismatched JSX tags");
+      }
       paint(node.from);
       // A cursor may lose a parent selector across a packed tree boundary.
       // Resolve the syntax node so calls still match after a long chain.
