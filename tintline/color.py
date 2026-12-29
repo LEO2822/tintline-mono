@@ -163,7 +163,7 @@ class Rules:
             substitutions += f" sub @end{tag} by @{target};"
             if tag == "Key":
                 self.group("sqlEnd", [f"{base}.Hint" for base in bases])
-                substitutions += " sub @sqlEnd by @vKey;"
+                substitutions += " sub @sqlEnd by @vKey; sub @vMaybe by @confirmed;"
         self.definitions.append(f"lookup to{tag} {{ {substitutions} }} to{tag};")
         return copies
 

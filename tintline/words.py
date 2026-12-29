@@ -1,5 +1,6 @@
 """Whole tokens shared across languages. Ordinary words need nearby code evidence."""
 
+from collections import Counter
 from string import ascii_letters, ascii_lowercase, ascii_uppercase
 
 from tintline.color import Role, Rules
@@ -200,14 +201,15 @@ def keywords(rules: Rules):
         sub @srcCall' lookup toCall;
     """,
     )
-    rules.scan("SqlWords", word_rules(rules, sql, fold=True), "ss03")
+    paint = word_painter(rules, words, sql, *LOCAL_WORDS.values())
+    rules.scan("SqlWords", word_rules(rules, sql, paint, fold=True), "ss03")
     # SQL mode can share the uppercase matcher with the default mode. Put
     # lowercase letters in a separate alphabet while preserving word ends.
     rules.group("sqlEnds", [rules.bases[name] + ".Hint" for name in maybe])
     rules.stage("sub @endMaybe by @sqlEnds; sub @srcMaybe by @vMaybe;", "ss03")
     shared = dict.fromkeys(SQL.split(), "Key")
     regular = {k: v for k, v in words.items() if k not in shared}
-    rules.scan("Words", word_rules(rules, regular, shared=shared))
+    rules.scan("Words", word_rules(rules, regular, paint, shared=shared))
     rules.stage("sub @vMaybe by @srcMaybe;", "ss03")
     # Undo the filters before reading language-only words. This leaves the
     # end markers intact and keeps local words out of every other filter.
@@ -217,14 +219,8 @@ def keywords(rules: Rules):
     for tag in (*DICTIONARIES, "ss03"):
         rules.stage("lookup RestoreInitial;", tag)
     for tag, extra in LOCAL_WORDS.items():
-        rules.scan("Local" + tag, word_rules(rules, extra), tag)
+        rules.scan("Local" + tag, word_rules(rules, extra, paint), tag)
     rules.stage("sub @vCall by @srcCall; sub period.Range by period;")
-    # Whole-word matches mark only the last letter. One reverse pass fills
-    # the rest, stopping at the same non-word boundary used for the match.
-    rules.scan(
-        "FillWord",
-        "\n".join(f"rsub @src{tag}' @v{tag} by @v{tag};" for tag in LEXICON),
-    )
     # A known language can recognize short statements without a punctuation hint.
     rules.stage(
         """
@@ -267,7 +263,42 @@ def allow_words(rules, words, allowed, soft=()):
     return "\n".join(body)
 
 
-def word_rules(rules, words, *, fold=False, shared=None):
+def word_painter(rules, *dictionaries):
+    """Share repeated substitution lists, without a second scan of the line."""
+    counts = Counter(
+        (role, len(word))
+        for dictionary in dictionaries
+        for word, role in dictionary.items()
+    )
+    counts.update(("Maybe", len(word)) for word in LEADING)
+    rules.group("stem", ["@srcCall", "@vMaybe"])
+    rules.group("last", ["@vCall", "@vHint"])
+    shared = set()
+    for tag in LEXICON:
+        body = []
+        for (role, size), count in sorted(counts.items()):
+            # Inline costs four bytes per substitution. A shared rule adds
+            # two bytes for each input class and an offset and counts.
+            if tag != role or 4 * (size - 1) * count <= 6 * size + 8:
+                continue
+            shared.add((tag, size))
+            cells = ["@stem"] * (size - 1) + ["@last"]
+            body.append("sub " + " ".join(f"{c}' lookup to{tag}" for c in cells) + ";")
+        if body:
+            rules.definitions.append(
+                f"lookup Paint{tag} {{ lookupflag IgnoreMarks; {' '.join(body)} }} Paint{tag};"
+            )
+
+    def paint(letters, tag):
+        if (tag, len(letters)) in shared:
+            first, *tail = letters
+            return f"{first}' lookup Paint{tag} " + " ".join(f"{c}'" for c in tail)
+        return " ".join(f"{c}' lookup to{tag}" for c in letters)
+
+    return paint
+
+
+def word_rules(rules, words, paint, *, fold=False, shared=None):
     # Keep the left guard separate. The remaining rules share one class-indexed
     # subtable, so the shaper can jump straight to the matching initial letter.
     initials = "letters" if fold else "initials"
@@ -283,22 +314,19 @@ def word_rules(rules, words, *, fold=False, shared=None):
         for i, c in enumerate(word):
             end = ".Call" if i == len(word) - 1 else ""
             seq.append(f"[{c}{end} {c.lower()}{end}]" if fold else rules.cmap[c] + end)
-        match = " ".join(f"{g}'" for g in seq)
         # After another plain word, defer common verbs to the evidence pass.
         # A statement can still start with "return name" or "from x import y".
         if word in LEADING:
-            body.append(
-                f"sub [@word @vCall @vMaybe @vPossibleType] space {match} lookup toMaybe;"
-            )
-        body.append(f"sub {match} lookup to{words[word]};")
+            prefix = "[@word @vCall @vMaybe @vPossibleType] space"
+            body.append(f"sub {prefix} {paint(seq, 'Maybe')};")
+        body.append(f"sub {paint(seq, words[word])};")
     if shared:
         body.append("subtable;")
         for word in sorted(shared, key=lambda w: (len(w), w)):
-            middle = " ".join(f"[{c} {c.lower()}.Maybe]'" for c in word[:-1])
+            seq = [f"[{c} {c.lower()}.Maybe]" for c in word[:-1]]
             last = word[-1]
-            body.append(
-                f"sub {middle} [{last}.Call {last.lower()}.Hint]' lookup toKey;"
-            )
+            seq.append(f"[{last}.Call {last.lower()}.Hint]")
+            body.append(f"sub {paint(seq, 'Key')};")
     return "\n".join(body)
 
 

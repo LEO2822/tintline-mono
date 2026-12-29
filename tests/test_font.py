@@ -328,8 +328,8 @@ class FamilyTest(unittest.TestCase):
                         base[name] = None
 
                 for lookup in font["GSUB"].table.LookupList.Lookup:
-                    self.assertIn(lookup.LookupType, (1, 6, 8))
-                    if lookup.LookupType == 6:
+                    self.assertIn(lookup.LookupType, (1, 5, 6, 8))
+                    if lookup.LookupType in (5, 6):
                         # Contextual rules dispatch to the same single substitutions.
                         continue
                     for table in lookup.SubTable:
@@ -345,6 +345,34 @@ class FamilyTest(unittest.TestCase):
                                 base.get(old, old), base.get(new, new), (old, new)
                             )
                             self.assertEqual(metrics[old], metrics[new], (old, new))
+
+    def test_shared_word_painters_visit_each_cell_once(self):
+        for path in self.root.iterdir():
+            with self.subTest(path=path.name), TTFont(path) as font:
+                lookups = font["GSUB"].table.LookupList.Lookup
+                painters = [lookup for lookup in lookups if lookup.LookupType == 5]
+                self.assertTrue(painters)
+                for lookup in painters:
+                    for table in lookup.SubTable:
+                        self.assertIn(table.Format, (2, 3))
+                        rules = (
+                            [table]
+                            if table.Format == 3
+                            else [
+                                rule
+                                for group in table.SubClassSet
+                                if group
+                                for rule in group.SubClassRule
+                            ]
+                        )
+                        for rule in rules:
+                            actions = rule.SubstLookupRecord
+                            self.assertEqual(
+                                [item.SequenceIndex for item in actions],
+                                list(range(rule.GlyphCount)),
+                            )
+                            (target,) = {item.LookupListIndex for item in actions}
+                            self.assertEqual(lookups[target].LookupType, 1)
 
     def test_color_glyphs_share_outlines_and_have_a_fallback(self):
         for path in self.root.iterdir():
