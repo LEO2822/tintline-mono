@@ -67,6 +67,8 @@ const field = byId("source");
 const language = byId("language");
 const palette = byId("palette");
 const result = byId("result");
+const panes = byId("panes");
+const compact = matchMedia("(max-width: 48rem)");
 const save = byId("save");
 const status = byId("status");
 const notice = byId("notice");
@@ -91,6 +93,7 @@ let pending;
 let timer;
 let composing = false;
 let sample = null;
+let dirty = false;
 const load = () => (program ??= workerBlob(byId("engine").textContent));
 const runner = createRunner(load, publish);
 enableCheck(load);
@@ -155,6 +158,7 @@ function refresh(delay = 0) {
   clearTimeout(timer);
   runner.cancel();
   pending = null;
+  dirty = false;
   save.disabled = true;
   byId("lines").textContent = "";
   if (field.textLength > 65_536) return fallback("size");
@@ -162,6 +166,12 @@ function refresh(delay = 0) {
   if (!text) return fallback("empty");
   const lines = text.split("\n").length;
   byId("lines").textContent = `${lines} ${lines === 1 ? "line" : "lines"}`;
+  if (compact.matches && panes.dataset.view === "edit") {
+    dirty = true;
+    if (result.firstChild) result.replaceChildren();
+    state("editing", "Editing", "Tap Preview to check and save.");
+    return;
+  }
   plainPreview();
   state("pending", "Checking…", "Checking code…");
   if (composing) return;
@@ -194,11 +204,22 @@ palette.addEventListener("change", () => {
 });
 for (const view of ["edit", "preview"]) {
   byId(view).addEventListener("click", () => {
-    byId("panes").dataset.view = view;
+    if (panes.dataset.view === view) return;
+    const opening = view === "preview";
+    const offset = (opening ? field : result).scrollTop;
+    panes.dataset.view = view;
     for (const id of ["edit", "preview"])
       byId(id).setAttribute("aria-pressed", String(id === view));
+    if (opening && dirty) refresh();
+    (opening ? result : field).scrollTop = offset;
   });
 }
+compact.addEventListener("change", () => {
+  if (!compact.matches && dirty) refresh();
+});
+window.addEventListener("beforeprint", () => {
+  if (dirty) plainPreview();
+});
 
 save.addEventListener("click", () => {
   if (save.disabled || pending?.text !== field.value || pending?.language !== language.value) {

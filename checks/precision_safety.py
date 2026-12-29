@@ -131,6 +131,44 @@ def check_edits(page, wait):
     assert page.locator("#result span").count() == 3
 
 
+def check_hidden_preview(page, wait):
+    page.select_option("#language", "javascript")
+    page.evaluate("""() => {
+        window.jobs = 0
+        const post = Worker.prototype.postMessage
+        Worker.prototype.postMessage = function(...args) {
+          window.jobs++
+          return post.apply(this, args)
+        }
+    }""")
+    source = "".join(f"let v{i} = {i}; // note\n" for i in range(1000))
+    field = page.locator("#source")
+    result = page.locator("#result")
+    for number in range(10):
+        field.fill(source + f"let x = {number};")
+        wait(page, "editing")
+    assert page.evaluate("window.jobs") == 0
+    assert result.text_content() == ""
+    field.evaluate("e => {e.scrollTop = 9000}")
+    page.tap("#preview")
+    wait(page)
+    assert page.evaluate("window.jobs") == 1
+    assert result.locator("span").count() == 3002
+    assert abs(result.evaluate("e => e.scrollTop") - 9000) <= 1
+    result.evaluate("e => {e.scrollTop = 5500}")
+    page.tap("#edit")
+    assert abs(field.evaluate("e => e.scrollTop") - 5500) <= 1
+    field.fill("let latest = 77;")
+    wait(page, "editing")
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert result.text_content() == field.input_value()
+    assert not result.locator("span").count()
+    page.set_viewport_size({"width": 1050, "height": 700})
+    wait(page)
+    assert page.evaluate("window.jobs") == 2
+    assert result.locator('[data-token="number"]').text_content() == "77"
+
+
 def check_no_script(browser, url):
     page = browser.new_page(
         java_script_enabled=False, offline=True, viewport={"width": 350, "height": 710}

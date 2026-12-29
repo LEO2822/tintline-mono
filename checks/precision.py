@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 
 from checks.precision_safety import (
     check_edits,
+    check_hidden_preview,
     check_no_script,
     check_restore,
     check_worker_failure,
@@ -174,7 +175,7 @@ def check_phone(browser, errors):
         picture = Image.open(BytesIO(block.screenshot())).convert("RGB")
         for role in (Role.KEYWORD, Role.NUMBER):
             assert contains(picture, PALETTES[1][2].split()[role]), role
-        page.set_viewport_size({"width": 1050, "height": 700})
+        check_hidden_preview(page, state)
         assert field.is_visible() and page.locator("#result").is_visible()
     finally:
         page.close()
