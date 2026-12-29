@@ -24,6 +24,9 @@ SOURCES = [
     "bun.lock",
     "source/GeistMono.ttf",
     "source/OFL.txt",
+    "web/precision.css",
+    "web/precision.html",
+    "web/sample.css",
 ]
 OUTPUTS = [
     *SCRIPTS,
