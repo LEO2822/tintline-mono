@@ -10,7 +10,38 @@ const destination = resolve(".work/grammars");
 // TypeScript dialect. Python template strings have the same shape as f-strings.
 const additions = {
   javascript: [
-    ['(incdec | LogicOp<"!">)', "(incdec | nonNull)"],
+    ['"0x" (hex', '"0" $[xX] (hex'],
+    ['"0b" $[01_]', '"0" $[bB] $[01_]'],
+    ['"0o" $[0-7_]', '"0" $[oO] $[0-7_]'],
+    ["else @right,", "$& doSemi @right,"],
+    [
+      'kw<"while"> ParenthesizedExpression semi',
+      'kw<"while"> ParenthesizedExpression (!doSemi ";")?',
+    ],
+    [
+      '(Star ckw<"as"> VariableDefinition | commaSep<VariableDefinition | ImportGroup>)',
+      'commaSep<Star ckw<"as"> VariableDefinition | VariableDefinition | ImportGroup>',
+    ],
+    [
+      'commaSep<PropertyName ("=" expressionNoComma)',
+      'commaSep<(PropertyName | String) ("=" expressionNoComma)',
+    ],
+    [
+      "expressionNoComma !call questionDot? ArgList",
+      "expressionNoComma !call (questionDot TypeArgList?)? ArgList",
+    ],
+    [
+      'PostfixExpression { expressionNoComma !postfix (incdec | LogicOp<"!">) }',
+      "PostfixExpression { expressionNoComma !postfix incdec } | nonNullExpression",
+    ],
+    [
+      "AssignmentExpression {",
+      "nonNullExpression[@name=PostfixExpression] { expressionNoComma !postfix nonNull }\n\n$&",
+    ],
+    [
+      "(VariableName | MemberExpression) !assign",
+      "(VariableName | MemberExpression | ParenthesizedExpression | nonNullExpression) !assign",
+    ],
     ["incdecPrefix[@name=ArithOp]", "$&\n nonNull[@name=LogicOp]"],
     ["![\\n]*", "![\\n\\r\\u2028\\u2029]*", 2],
     ['JSXEscape { "{" "..."? expression "}" }', 'JSXEscape { "{" ("..."? expression)? "}" }'],
@@ -47,7 +78,7 @@ const additions = {
       "ExportDeclaration {\n",
       '$&  Decorator+ kw<"export"> kw<"default">? ClassDeclaration |\n' +
         '  kw<"export"> ckw<"as"> tskw<"namespace"> VariableName semi |\n' +
-        '  kw<"export"> kw<"import"> VariableDefinition "=" expression semi |\n',
+        '  kw<"export"> kw<"import"> tskw<"type">? VariableDefinition "=" expression semi |\n',
     ],
     ["CallSignature { ParamTypeList", "CallSignature { TypeParamList? ParamTypeList"],
     [
@@ -59,14 +90,17 @@ const additions = {
     ["PatternProperty {", "PatternProperty[@dynamicPrecedence=-1] {"],
     [
       "(VariableName | MemberExpression | ArrayPattern | ObjectPattern) ~assign",
-      "(VariableName | MemberExpression | ArrayPattern | ObjectPattern | ArrayExpression) ~assign",
+      "(VariableName | MemberExpression | ArrayPattern | ObjectPattern | ArrayExpression | ParenthesizedExpression | nonNullExpression) ~assign",
     ],
     ['kw<"class"> VariableDefinition TypeParamList?\n  (', 'kw<"class"> classHeader\n  ('],
     [
       "\nClassDeclaration {\n",
       "\nclassHeader { VariableDefinition? TypeParamList? }\n\nClassDeclaration {\n",
     ],
-    ["classItem { MethodDeclaration |", "classItem { IndexSignature semi | MethodDeclaration |"],
+    [
+      "classItem { MethodDeclaration |",
+      "classItem { propModifier* IndexSignature semi | MethodDeclaration |",
+    ],
     ['("." PropertyDefinition)* Block\n', '("." PropertyDefinition)* (Block | semi)\n'],
     [
       'kw<"export"> Star (ckw<"as"> (VariableName | String))?',
@@ -80,7 +114,10 @@ const additions = {
       'NewSignature { kw<"new"> ParamTypeList "=>" type }',
       'NewSignature { tskw<"abstract">? kw<"new"> TypeParamList? ParamTypeList "=>" type }',
     ],
-    ["ImportDeclaration {\n", '$&  kw<"import"> VariableDefinition "=" expression semi |\n'],
+    [
+      "ImportDeclaration {\n",
+      '$&  kw<"import"> tskw<"type">? VariableDefinition "=" expression semi |\n',
+    ],
     [
       "ClassDeclaration | expression semi)",
       "ClassDeclaration | InterfaceDeclaration | expression semi)",
