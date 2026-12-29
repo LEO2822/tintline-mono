@@ -24,16 +24,7 @@ document.documentElement.dataset.running = "";
 field.removeAttribute("data-language");
 field.removeAttribute("data-palette");
 field.dataset.highlight = "off";
-const reasons = {
-  syntax: "The parser could not read this code. Showing font colors.",
-  worker: "This browser could not start the parser. Try opening the file in a browser tab.",
-  complexity: "The code is too complex for this preview. Try a shorter section.",
-  size: "The preview limit is 65,536 UTF-16 units. Try a shorter section.",
-  tokens: "Too many colored words. Try a shorter section.",
-  time: "The parser reached its time limit. Try a shorter section.",
-  characters: "The text contains a character that HTML cannot save.",
-  empty: "Paste or type some code.",
-};
+const reasons = notice.dataset;
 
 let program;
 let pending;

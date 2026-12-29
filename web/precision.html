@@ -73,6 +73,16 @@
             </label>
             <span id="lines"></span>
           </h2>
+          <pre
+            id="mirror"
+            class="tintline"
+            data-highlight="tokens"
+            dir="ltr"
+            translate="no"
+            inert
+            aria-hidden="true"
+            hidden
+          ></pre>
           <textarea
             class="tintline"
             data-language="javascript"
@@ -95,7 +105,18 @@
       </div>
       <div class="foot">
         <p id="status">Using the font alone. Enable scripts to preview and save.</p>
-        <span id="notice" role="status"></span>
+        <span
+          id="notice"
+          role="status"
+          data-syntax="The parser could not read this code. Showing font colors."
+          data-worker="This browser could not start the parser. Try opening the file in a browser tab."
+          data-complexity="The code is too complex for this preview. Try a shorter section."
+          data-size="The preview limit is 65,536 UTF-16 units. Try a shorter section."
+          data-tokens="Too many colored words. Try a shorter section."
+          data-time="The parser reached its time limit. Try a shorter section."
+          data-characters="The text contains a character that HTML cannot save."
+          data-empty="Paste or type some code."
+        ></span>
         <p id="draft-note">Copy your edits before reloading or closing.</p>
       </div>
       <details>

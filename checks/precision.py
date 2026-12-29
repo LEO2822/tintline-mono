@@ -137,7 +137,10 @@ def wait_for_colors(page, role="string"):
     assert page.evaluate(
         """async role=>{
       for(let n=0; n<100; n++){
-        if(CSS.highlights.get('tl-'+role)?.size) return true
+        if(CSS.highlights?.get('tl-'+role)?.size) return true
+        const layer=document.getElementById('mirror')
+        if(!layer.hidden && layer.textContent===document.getElementById('source').value &&
+           layer.querySelector('[data-token="'+role+'"]')) return true
         await new Promise(requestAnimationFrame)
       }
       return false
@@ -163,29 +166,29 @@ def check_phone(browser, errors):
         page.set_viewport_size({"width": 412, "height": 880})
         page.tap("#edit")
         assert field.is_visible() and not page.locator("#result").is_visible()
-        native = field.evaluate(
-            "e=>!!(e.createValueRange && window.Highlight && CSS.highlights)"
+        assert page.locator("#live").is_visible()
+        wait_for_colors(page, "keyword")
+        for sample in [SAMPLE, SAMPLE[:-2]]:
+            field.fill(sample)
+            state(page, "editing")
+            wait_for_colors(page)
+            check_rows(field)
+            assert field.input_value() == sample
+        page.tap("#preview")
+        state(page, "syntax")
+        assert page.evaluate(
+            "!CSS.highlights?.size && document.getElementById('mirror').hidden"
         )
-        assert page.locator("#live").is_visible() == native
-        if native:
-            wait_for_colors(page, "keyword")
-            for sample in [SAMPLE, SAMPLE[:-2]]:
-                field.fill(sample)
-                state(page, "editing")
-                wait_for_colors(page)
-                check_rows(field)
-                assert field.input_value() == sample
-            page.tap("#preview")
-            state(page, "syntax")
-            assert page.evaluate("CSS.highlights.size===0")
-            page.tap("#edit")
-            wait_for_colors(page)
-            check_rows(field)
-            page.locator("#live").uncheck()
-            assert page.evaluate("CSS.highlights.size===0")
-            page.locator("#live").check()
-            wait_for_colors(page)
-            check_rows(field)
+        page.tap("#edit")
+        wait_for_colors(page)
+        check_rows(field)
+        page.locator("#live").uncheck()
+        assert page.evaluate(
+            "!CSS.highlights?.size && document.getElementById('mirror').hidden"
+        )
+        page.locator("#live").check()
+        wait_for_colors(page)
+        check_rows(field)
         text = 's = f"""{row["label"]}\n{value + 7} days"""\n# 🌱'
         field.fill(text)
         page.select_option("#language", "python")

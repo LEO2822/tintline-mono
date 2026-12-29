@@ -189,7 +189,11 @@ h2 {
 #live-option {
   display: none;
 }
+#input {
+  position: relative;
+}
 #result,
+#mirror,
 textarea {
   height: var(--pane-height);
   overflow: auto;
@@ -200,6 +204,7 @@ details pre {
   overflow-wrap: anywhere;
 }
 textarea,
+#mirror,
 #result pre {
   display: block;
   width: 100%;
@@ -210,6 +215,32 @@ textarea,
   overflow-wrap: anywhere;
   tab-size: 2;
   border: none;
+}
+#mirror {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+#mirror::after {
+  content: "\200b";
+}
+#mirror[hidden] {
+  display: none;
+}
+@media screen and (forced-colors: none) {
+  #mirror:not([hidden]) + textarea {
+    color: transparent;
+    caret-color: var(--tintline-ink);
+  }
+  #mirror:not([hidden]) + textarea::selection {
+    color: transparent;
+    background: #6299ef66;
+  }
 }
 textarea {
   background: var(--panel);

@@ -132,6 +132,11 @@ def check_edits(page, wait):
 
 
 def check_hidden_preview(page, wait):
+    field = page.locator("#source")
+    # Switching languages can start a draft for the previous short example.
+    # Start empty so each job below belongs to one of the measured pastes.
+    field.fill("")
+    wait(page, "empty")
     page.select_option("#language", "javascript")
     page.evaluate("""() => {
         window.jobs = []
@@ -142,11 +147,11 @@ def check_hidden_preview(page, wait):
         }
     }""")
     source = "".join(f"let v{i} = {i}; // note\n" for i in range(1000))
-    field = page.locator("#source")
     result = page.locator("#result")
     for number in range(10):
         field.fill(source + f"let x = {number};")
         wait(page, "editing")
+    page.evaluate("() => new Promise(r => setTimeout(r, 260))")
     assert page.evaluate("window.jobs") == []
     assert result.text_content() == ""
     # Let Firefox finish scrolling to the paste caret before a separate user scroll.
@@ -233,8 +238,7 @@ def check_worker_failure(browser, start, errors, wait):
         wait(page, "worker")
         page.tap("#edit")
         live = page.locator("#live")
-        if not live.is_visible():
-            return
+        assert live.is_visible()
         page.locator("#status", has_text="Turn it on to retry").wait_for()
         assert not live.is_checked()
         field = page.locator("#source")
@@ -252,5 +256,7 @@ def check_worker_failure(browser, start, errors, wait):
         live.check()
         assert page.locator("#save").is_enabled()
         assert field.input_value() == "const value = 7;"
+        assert page.evaluate("""!!(CSS.highlights?.get('tl-keyword')?.size ||
+              document.querySelector('#mirror:not([hidden]) [data-token=keyword]'))""")
     finally:
         page.close()
