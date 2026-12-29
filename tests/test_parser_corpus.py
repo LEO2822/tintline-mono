@@ -6,10 +6,25 @@ from fontTools.ttLib import TTFont
 from checks.benchmark import FONT
 from checks.field import multilingual
 from checks.parser_corpus import measure, parser_results, python_labels
+from checks.precision_report import report
 from tests.shaping import Shape
 
 
 class ParserCorpus(unittest.TestCase):
+    def test_combined_scores_identify_duplicates_and_preserve_unscored_rows(self):
+        sample = ("alpha.js", "javascript", "const m = 42;")
+        other = ("broken.py", "python", "def (")
+        with TTFont(FONT) as font:
+            shape = Shape(font)
+            text = report([("A", [sample]), ("B", iter([sample, other]))], shape)
+            again = report([("A", [sample]), ("B", [other, sample])], shape)
+            self.assertEqual(text, again)
+            self.assertIn("2 distinct texts", text)
+            self.assertIn("Total 3 2 1 0 20 4 ", text)
+            self.assertNotIn("const m", text)
+            with self.assertRaises(ValueError):
+                report([("missing", [])], shape)
+
     def test_field_sample_is_deterministic_and_keeps_non_ascii_text(self):
         rows = [
             ("alpha.js", "javascript", "const 雨 = 42;\r\n".encode()),

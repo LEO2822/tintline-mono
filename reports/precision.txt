@@ -1,0 +1,40 @@
+First two samples plus Preact and React Redux
+Sample SHA-256 1a12e5b5323d9dc8c307a97cc188a6ee918f15abf49fae062f5edd19097671b7
+Language Files Parsed Unscored Rejected Visible Marked FontWrong FontMissed HelperWrong HelperMissed ParserWrong ParserMissed
+javascript 112 112 0 0 339965 114088 7108 5191 1164 0 0 0
+jsx 126 126 0 0 606948 155849 2417 1298 996 0 0 0
+python 96 86 10 0 525125 214563 5039 47246 3046 230 2 0
+rust 96 96 0 0 401011 137572 79 2844 44 31 16 14
+Total 615 605 10 0 2558930 806147 18760 63419 6000 263 18 14
+tsx 38 38 0 0 153389 37151 536 1902 111 2 0 0
+typescript 147 147 0 0 532492 146924 3581 4938 639 0 0 0
+
+Solid and Immer
+Sample SHA-256 6febaf40cebaabd35367ebf7fab7bb1fa9717eb7aee191017462a300fb0b6781
+Language Files Parsed Unscored Rejected Visible Marked FontWrong FontMissed HelperWrong HelperMissed ParserWrong ParserMissed
+javascript 29 29 0 0 111955 30946 148 90 45 2 0 0
+jsx 11 11 0 0 5568 1145 61 0 29 0 0 0
+Total 122 122 0 0 534069 133432 1717 5410 304 9 0 0
+tsx 12 12 0 0 55406 12154 91 0 59 0 0 0
+typescript 70 70 0 0 361140 89187 1417 5320 171 7 0 0
+
+Eight additional projects
+Sample SHA-256 aaf55faef99a642532451b06a150c907655f5b24842fc787c7afdd2ad1bebd19
+Language Files Parsed Unscored Rejected Visible Marked FontWrong FontMissed HelperWrong HelperMissed ParserWrong ParserMissed
+javascript 96 96 0 0 121638 56162 1053 3272 69 44 0 0
+jsx 9 9 0 0 4036 1355 1 107 18 0 0 0
+python 96 96 0 0 504837 267407 3253 75856 2780 193 62 0
+rust 94 94 0 0 914430 441197 4162 52563 128 526 2 100
+Total 404 404 0 0 1904998 886657 13735 139175 4032 816 64 100
+tsx 13 13 0 0 4635 1280 12 0 5 0 0 0
+typescript 96 96 0 0 355422 119256 5254 7377 1032 53 0 0
+
+Combined, counting each file once per occurrence (1139 distinct texts)
+Language Files Parsed Unscored Rejected Visible Marked FontWrong FontMissed HelperWrong HelperMissed ParserWrong ParserMissed
+javascript 237 237 0 0 573558 201196 8309 8553 1278 46 0 0
+jsx 146 146 0 0 616552 158349 2479 1405 1043 0 0 0
+python 192 182 10 0 1029962 481970 8292 123102 5826 423 64 0
+rust 190 190 0 0 1315441 578769 4241 55407 172 557 18 114
+Total 1141 1131 10 0 4997997 1826236 34212 208004 10336 1088 82 114
+tsx 63 63 0 0 213430 50585 639 1902 175 2 0 0
+typescript 313 313 0 0 1249054 355367 10252 17635 1842 60 0 0
