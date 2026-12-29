@@ -42,9 +42,9 @@ all 2,131,117 non-space characters
 all        string     320,693   325,228   321,125     98.6    99.9
 all        comment    599,117   599,117   599,203    100.0   100.0
 all        number      13,234    13,985    13,898     94.6    95.2
-all        keyword    147,811   176,005   163,511     84.0    90.4
+all        keyword    148,939   177,133   163,511     84.1    91.1
 subset 2,053,385 non-space characters
 subset     string     320,693   322,812   321,125     99.3    99.9
 subset     comment    599,117   599,117   599,203    100.0   100.0
 subset     number      13,234    13,323    13,703     99.3    96.6
-subset     keyword    147,811   149,486   163,304     98.9    90.5
+subset     keyword    148,939   150,614   163,304     98.9    91.2

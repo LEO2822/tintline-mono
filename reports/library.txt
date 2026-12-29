@@ -13,7 +13,7 @@ Source SHA-256 ab25992d084cb938fc14e412d6d90782a555708f046eca92d96439cef49b0f28
 3,346,824 non-space characters
    string  465,184 match  474,419 predicted  902,610 reference   precision 98.05%  recall 51.54%
   comment  394,136 match  411,333 predicted  398,572 reference   precision 95.82%  recall 98.89%
-   number  47,932 match  69,592 predicted  47,960 reference   precision 68.88%  recall 99.94%
+   number  47,932 match  69,661 predicted  47,960 reference   precision 68.81%  recall 99.94%
   keyword  197,526 match  239,940 predicted  197,625 reference   precision 82.32%  recall 99.95%
 
 $ uv run --locked -m checks.accuracy --library --blocks

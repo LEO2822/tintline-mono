@@ -25,7 +25,7 @@ comment   142,268    151,483    164,755
 number    15,969     16,561     21,598
 keyword   70,816    122,286     85,518
 
-Tintline Mono Regular e2019369d9a5dd929a6a7821fbd9f7150dfcf1a875197c8db19972504b094587
+Tintline Mono Regular 71ed5ac625940fc0d870a1a2723508c438757d0365d1e45e57520ca6852f7689
 
 Mode default font settings
 language      characters    strings      comments      numbers      keywords
