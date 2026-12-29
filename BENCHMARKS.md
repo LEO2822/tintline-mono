@@ -8,7 +8,7 @@
 - See [device coverage](reports/devices.md) for what ran on Android, macOS and desktop browsers.
 
 Measurements used an Apple M4 Max on macOS 27.3 arm64 on 29 December 2026 local time.
-The phone layout tests and download sizes use the files in `3fa26f7`. The earlier desktop benchmarks used `618a6e6`.
+The typing tests, paste tests and download sizes use the files in `3fa26f7`. The earlier font and parser timings used `618a6e6`.
 The font files and parser module are unchanged. The syntax comparison also passed on the new build.
 
 ## Difficult syntax
@@ -122,11 +122,11 @@ The last column measures paste to the editor's multiline layer. Times are indepe
 
 | Lines | Plain text box | Font only | Small helper | Large helper in text box | Fast editor | Fast editor colors |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1,000 | 15.5 | 15.9 | 17.6 | 17.8 | 16.8 | 16.8 |
-| 10,000 | 330.1 | 380.1 | 392.5 | 388.2 | 60.4 | 115.7 |
-| 25,000 | 1,994.4 | 2,114.8 | 2,144.5 | 2,141.3 | 141.7 | 248.9 |
+| 1,000 | 15.2 | 15 | 18.1 | 18.1 | 18.2 | 18.2 |
+| 10,000 | 375.2 | 419.4 | 446.1 | 629.3 | 85.1 | 148.2 |
+| 25,000 | 2,239.7 | 2,561.9 | 2,221.3 | 2,363.4 | 180.1 | 298.8 |
 
-With 25,000 lines, the plain text box took 1.99 seconds. The [optional faster field](INSTALL.md#opt-in-to-faster-pastes) uses Chromium's plain-text editable element.
+With 25,000 lines, the plain text box took 2.24 seconds. The [optional faster field](INSTALL.md#opt-in-to-faster-pastes) uses Chromium's plain-text editable element.
 It keeps native undo. Fields in forms and other browsers keep the ordinary text box.
 [All 45 measurements](reports/paste.json) use the headless Chromium shell. No physical clipboard or screen timing was measured.
 
@@ -138,15 +138,17 @@ These are the median and 95th percentile of 32 key presses after warm-up. A dash
 
 | Engine | Starting lines | Font only | Small helper | Large helper | Fast editor |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Chromium | 10,000 | 15.9 / 17.4 | 22.85 / 24 | 20.85 / 22.7 | 17.65 / 19 |
-| Firefox | 10,000 | 3 / 4 | 14.5 / 17 | 2 / 3 | - |
-| WebKit | 10,000 | 23 / 27 | 29 / 32 | 24 / 28 | - |
-| Chromium | 24,999 | 16.15 / 19.4 | 24.95 / 26.8 | 21.55 / 22.4 | 17.4 / 19.2 |
-| Firefox | 24,999 | 3 / 3 | 23 / 25 | 6 / 7 | - |
-| WebKit | 24,999 | 54 / 63 | 62.5 / 72 | 54 / 64 | - |
+| Chromium | 10,000 | 15.4 / 16.2 | 22 / 23.5 | 20.3 / 21.6 | 17.1 / 17.7 |
+| Firefox | 10,000 | 9 / 13 | 22 / 27 | 6 / 8 | - |
+| WebKit | 10,000 | 53 / 62 | 44 / 85 | 46 / 74 | - |
+| Chromium | 24,999 | 20 / 49.9 | 42.3 / 83.3 | 21.55 / 41.8 | 27 / 41.2 |
+| Firefox | 24,999 | 11 / 15 | 74 / 133 | 10.5 / 17 | - |
+| WebKit | 24,999 | 134.5 / 208 | 72 / 89 | 60 / 73 | - |
 
 The table uses middle edits. Enter adds one line. The [smaller cases](reports/live.json) use longer rows than the [largest cases](reports/large.json).
-Timer precision and frame scheduling differ by engine. WebKit can still lag on large inputs.
+Use the [large helper](INSTALL.md#edit-across-lines) for long desktop files. It had a lower median than the small helper at 24,999 lines in all three engines.
+WebKit can still lag at this size. Each editor uses a different test page. CPU load, timer precision and frame scheduling affect the results.
+For example, the same font-only WebKit test took a median 54 ms in the earlier run and 134.5 ms in this run.
 
 In the [scanner test](reports/incremental.json), one middle edit rescanned at most 2,049 of 374,957 text units.
 The median fell from 8.294 to 0.295 ms across 41 trials. This includes rebuilding line positions and excludes browser work.

@@ -100,7 +100,7 @@ uv run --no-project --python 3.13 --with 'fontbakery[googlefontsalwayslatest]==1
 - The [comparison](precision.txt) covers comments, strings and numbers. It cannot prove every other color is correct.
 - Quick colors can differ from the finished preview. The [typing limits](../INSTALL.md#parse-difficult-code) bound the work during editing.
 - A physical phone still needs checks for the composition underline, wrapped caret placement, screen reader speech and battery use.
-- At 24,999 lines, middle edits with the large helper took a median 54 ms in WebKit. The font alone took 54 ms.
+- At 24,999 lines, middle edits with the large helper took a median 60 ms in WebKit. The font alone took 134.5 ms in this run.
 - The live layer falls back to the font beyond [its limits](../INSTALL.md#edit-across-lines). A plain browser text box can still stall during huge pastes.
 - WebKit's simulated `keyboard.insert_text` took about 54 seconds for 10,000 lines. A 100,000-line run stalled and was stopped.
   This automation sent multiple paragraph events. It does not measure a physical paste.
