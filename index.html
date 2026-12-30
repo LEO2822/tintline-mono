@@ -272,6 +272,7 @@
         aria-label="Editable playground"
         data-theme="ink"
       >
+        <div class="sweep" aria-hidden="true"><i></i><i></i><i></i></div>
         <h2>Paste some code</h2>
         <div class="editor-top js" hidden>
           <fieldset class="samples" aria-label="Example code">
@@ -398,6 +399,80 @@ paint("Hello, world!", 2);</textarea>
             </label>
           </div>
         </div>
+        <fieldset class="palettes js" aria-label="Palettes" hidden>
+          <button
+            type="button"
+            class="tintline"
+            value="ink"
+            data-variable
+            data-language="javascript"
+            data-palette="ink"
+            aria-pressed="true"
+            aria-label="Ink palette"
+          >
+            tint("ink")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="paper"
+            data-variable
+            data-language="javascript"
+            data-palette="paper"
+            aria-pressed="false"
+            aria-label="Paper palette"
+          >
+            tint("paper")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="clay"
+            data-variable
+            data-language="javascript"
+            data-palette="clay"
+            aria-pressed="false"
+            aria-label="Clay palette"
+          >
+            tint("clay")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="lagoon"
+            data-variable
+            data-language="javascript"
+            data-palette="lagoon"
+            aria-pressed="false"
+            aria-label="Lagoon palette"
+          >
+            tint("lagoon")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="signal"
+            data-variable
+            data-language="javascript"
+            data-palette="signal"
+            aria-pressed="false"
+            aria-label="Signal palette"
+          >
+            tint("signal")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="duplex"
+            data-variable
+            data-language="javascript"
+            data-palette="duplex"
+            aria-pressed="false"
+            aria-label="Duplex palette"
+          >
+            tint("duplex")
+          </button>
+        </fieldset>
         <div class="notice" id="notice" role="status"></div>
         <div class="caption">
           <p id="editor-note">Type or paste code above. Everything stays in your browser.</p>

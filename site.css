@@ -789,6 +789,28 @@ input[type="range"]::-moz-range-thumb {
 .playground h2 {
   margin-bottom: clamp(24px, 4vw, 64px);
 }
+/* Three slashes in the new colors cross the panel when the palette changes. */
+.sweep {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  left: 0;
+  display: flex;
+  gap: 4vw;
+  pointer-events: none;
+  visibility: hidden;
+  transform-origin: 0 50%;
+}
+:where(.sweep) i {
+  width: 8vw;
+  background: var(--swatch-1);
+}
+:where(.sweep) i + i {
+  background: var(--swatch-2);
+}
+:where(.sweep) i + i + i {
+  background: var(--swatch-3);
+}
 .editor-top,
 .editor-bottom,
 .samples,
@@ -995,6 +1017,43 @@ input[type="range"]::-moz-range-thumb {
   gap: 5px;
   min-height: 48px;
   color: var(--fg);
+}
+
+/* The six palettes in the font. The font colors each tile on its own background. */
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: clamp(32px, 4vw, 64px);
+}
+.palettes button {
+  position: relative;
+  min-height: 84px;
+  padding-inline: 12px;
+  font-size: calc(var(--w) / 21);
+  font-weight: 700;
+  text-align: left;
+}
+.palettes [data-palette="duplex"] {
+  background: white;
+  color: var(--ink);
+}
+.palettes button::before {
+  content: "";
+  position: absolute;
+  inset: auto auto 0 0;
+  width: 100%;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(3.2px 0, 100% 0, calc(100% - 3.2px) 100%, 0 100%);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
+.palettes [aria-pressed="true"]::before {
+  transform: none;
+}
+.palettes :focus-visible {
+  z-index: 1;
+  outline-offset: -5px;
 }
 
 /* Glyphs */
@@ -1401,6 +1460,9 @@ footer {
       background-color 0.16s,
       color 0.16s;
   }
+  .palettes button::before {
+    transition: transform 0.35s var(--ease);
+  }
   .wipes {
     transition: transform 0.55s var(--ease);
   }
@@ -1529,6 +1591,14 @@ footer {
     align-items: end;
     gap: 0;
   }
+  .palettes {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .palettes button {
+    min-height: calc(var(--c) * 0.9);
+    padding-inline: 16px;
+    font-size: calc(var(--w) / 62);
+  }
   .browser {
     grid-template-columns: calc(var(--c) * 4) calc(var(--c) * 6);
     gap: 0;
@@ -1574,6 +1644,7 @@ footer {
   .slash,
   .hint,
   .mover-slab,
+  .sweep,
   .wipes,
   .card .lens {
     display: none;

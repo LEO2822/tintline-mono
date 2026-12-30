@@ -17,6 +17,7 @@ const snippet = document.getElementById("snippet");
 const formats = document.querySelector(".formats");
 const buttons = document.querySelectorAll("[data-example]");
 const more = document.getElementById("more");
+const tiles = document.querySelectorAll(".palettes button");
 const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -300,6 +301,7 @@ function theme() {
   for (const [i, color] of swatches[active].entries()) {
     panel.style.setProperty(`--swatch-${i + 1}`, color);
   }
+  for (const tile of tiles) tile.setAttribute("aria-pressed", String(tile.value === active));
   updateSnippet();
 }
 
@@ -358,8 +360,26 @@ code.addEventListener("scroll", scheduleGutter);
 preview.addEventListener("scroll", scheduleGutter);
 showPreview.addEventListener("change", () => previewMode());
 window.addEventListener("resize", scheduleGutter);
-palette.addEventListener("change", theme);
+palette.addEventListener("change", () => {
+  theme();
+  if (still.matches) return;
+  // The new colors are already in place. The slashes only pass over them.
+  const lean = "skewX(-21.8deg)";
+  document.querySelector(".sweep").animate(
+    [
+      { visibility: "visible", transform: `translateX(-120vw) ${lean}` },
+      { visibility: "visible", transform: `translateX(220vw) ${lean}` },
+    ],
+    { duration: 700, easing: "cubic-bezier(0.4, 0, 0.3, 1)" },
+  );
+});
 darkMode.addEventListener("change", theme);
+for (const tile of tiles)
+  tile.addEventListener("click", () => {
+    if (palette.value === tile.value) return;
+    palette.value = tile.value;
+    palette.dispatchEvent(new Event("change"));
+  });
 size.addEventListener("input", typography);
 highlight.addEventListener("change", typography);
 multiline.addEventListener("change", typography);

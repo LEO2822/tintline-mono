@@ -218,6 +218,7 @@ def check_no_script(browser, url):
             "#test-weight",
             "#test-color",
             "#mover",
+            ".palettes",
         ):
             assert page.locator(selector).is_hidden(), selector
         assert page.locator("#stack").is_visible()
@@ -385,8 +386,14 @@ def check(browser, width, url):
         page.wait_for_function(
             f'document.querySelector("#playground").dataset.theme === "{theme}"'
         )
+    tiles = page.locator(".palettes")
+    tiles.get_by_role("button", name="Clay palette").click()
+    assert page.locator("#palette").input_value() == "clay"
+    assert code.get_attribute("data-palette") == "clay"
     page.locator("#palette").select_option("lagoon")
     assert code.get_attribute("data-palette") == "lagoon"
+    pressed = tiles.locator('[aria-pressed="true"]')
+    assert pressed.evaluate_all("e=>e.map(b=>b.value)") == ["lagoon"]
     page.locator("#weight").select_option("700")
     expect_weights("Regular", "Bold", "Variable")
     assert code.evaluate("el=>getComputedStyle(el).fontWeight") == "700"
