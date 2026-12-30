@@ -626,6 +626,39 @@ window.addEventListener("resize", () => {
 });
 poster.classList.add("live");
 
+// Scrolling opens the yellow slash until it becomes the yellow section below.
+// It also pulls the tint line across the seven colors.
+const card = document.getElementById("card");
+const tinted = document.createElement("div");
+tinted.className = "lens";
+tinted.setAttribute("aria-hidden", "true");
+tinted.append(card.firstElementChild.cloneNode(true));
+card.append(tinted);
+let scrolled = 0;
+function scrollLenses() {
+  scrolled = 0;
+  const height = poster.clientHeight;
+  const width = poster.clientWidth;
+  const open = still.matches ? 0 : Math.min(1, Math.max(0, scrollY / (height * 0.8) - 0.1));
+  slashes[1].style.setProperty("--open", `${open ** 2 * (width + height * LEAN)}px`);
+  poster.classList.toggle("open", open > 0);
+  // The name leaves more slowly than the page, so it is still there when the color fills.
+  poster.style.translate = still.matches ? "" : `0 ${Math.max(0, scrollY) * 0.4}px`;
+  const box = card.getBoundingClientRect();
+  if (box.top > innerHeight || box.bottom < 0) return;
+  const reach = box.height * LEAN;
+  const done = (innerHeight * 0.85 - box.top) / (innerHeight * 0.75);
+  const seen = still.matches ? 0.5 : Math.min(1, Math.max(0, done));
+  tinted.style.setProperty("--x", `${box.width + reach / 2 - seen * (box.width + reach)}px`);
+}
+function scheduleLenses() {
+  if (!scrolled) scrolled = requestAnimationFrame(scrollLenses);
+}
+window.addEventListener("scroll", scheduleLenses, { passive: true });
+window.addEventListener("resize", scheduleLenses);
+still.addEventListener("change", scheduleLenses);
+scheduleLenses();
+
 const mover = document.getElementById("mover");
 const moved = document.getElementById("moved");
 const moverLine = moved.parentElement;

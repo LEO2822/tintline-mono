@@ -195,6 +195,15 @@ def check_slashes(page):
     assert int(slash.get_attribute("aria-valuenow")) < 100
     apart()
     assert lens_gap(page) < 0.6
+    # The yellow slash fills the poster on the way to the yellow section.
+    page.evaluate("scrollTo(0, document.querySelector('#poster').clientHeight * 0.88)")
+    page.wait_for_function("""() => {
+      const box = document.querySelector('#poster').getBoundingClientRect()
+      const r = document.querySelector('.yellow').getBoundingClientRect()
+      const lean = box.height * .4
+      return r.left + lean <= box.left + 1 && r.right - lean >= box.right - 1
+    }""")
+    assert lens_gap(page) < 0.6
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

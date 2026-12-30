@@ -1221,6 +1221,34 @@ input[type="range"]::-moz-range-thumb {
   font-size: 14px;
   text-align: right;
 }
+.card .lens {
+  --wide: 200cqw;
+  color: var(--ink);
+}
+.lens .token {
+  font-feature-settings: "calt" 0;
+}
+.lens div:nth-child(1) {
+  background: #ff829e;
+}
+.lens div:nth-child(2) {
+  background: #89e3ac;
+}
+.lens div:nth-child(3) {
+  background: #a2abbc;
+}
+.lens div:nth-child(4) {
+  background: #84bdff;
+}
+.lens div:nth-child(5) {
+  background: #c6a2ff;
+}
+.lens div:nth-child(6) {
+  background: #f4bf7d;
+}
+.lens div:nth-child(7) {
+  background: #69d5e5;
+}
 .details {
   display: grid;
   gap: 32px;
