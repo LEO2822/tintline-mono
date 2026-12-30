@@ -15,7 +15,9 @@
   --lilac: #c6a2ff;
   --ink: var(--night);
   --rule: #19191a33;
-  --mono: "Tintline Mono VF", "Tintline Mono", ui-monospace, monospace;
+  /* The page uses one font file. At 400 and 700 it draws the same letters as the static
+     fonts. A static name here would load a second file for every missing character. */
+  --mono: "Tintline Mono VF", ui-monospace, monospace;
   /* The logo rises 20 units for every 8 across. */
   --lean: 21.8014deg;
   --rise: 0.4;
@@ -120,7 +122,7 @@ code {
   font-family: inherit;
   font-size: inherit;
 }
-.tintline[data-variable] {
+.tintline {
   font-family: var(--mono);
 }
 button,
@@ -849,7 +851,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .samples {
   flex-wrap: wrap;
-  gap: 0 clamp(14px, 2vw, 32px);
+  gap: 0 clamp(10px, 2vw, 32px);
 }
 .samples button {
   height: 48px;

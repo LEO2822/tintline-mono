@@ -1,8 +1,10 @@
 """Exercise the local playground, including the downloadable result."""
 
+import sys
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from itertools import pairwise
 from pathlib import Path
 from shutil import copyfile
@@ -10,11 +12,14 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 
 from fontTools.ttLib import TTFont
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 from checks.touch import check_history, check_touch
 from release import SITE
 from tintline.base import ROOT
+
+VARIABLE = "TintlineMono-Variable.woff2"
 
 
 class StaticFiles(SimpleHTTPRequestHandler):
@@ -69,8 +74,9 @@ def check_strict(browser, url):
             """()=>{
           const code=document.querySelector('#code')
           const layer=document.querySelector('.tintline-layer')
+          const style=layer && getComputedStyle(layer.firstChild)
           return layer?.hidden === false && layer.textContent===code.value &&
-            getComputedStyle(layer.firstChild).fontFamily.includes('Mono VF')
+            style.fontFamily.includes('Mono VF') && style.fontWeight==='200'
         }""",
             timeout=8000,
         )
@@ -106,6 +112,14 @@ def check_snippets(page):
             "e => getComputedStyle(e).fontFamily.includes('Tintline')"
         )
         assert frame.evaluate("!!window.Tintline") == (mode == "live")
+        # The page draws Regular with the variable font. The example uses the static file.
+        loaded = frame.evaluate("""async () => {
+          document.body.getBoundingClientRect()
+          await document.fonts.ready
+          return [...document.fonts].filter(face => face.status === 'loaded')
+            .map(face => [face.family.replaceAll('"', ''), face.weight])
+        }""")
+        assert loaded == [["Tintline Mono", "400"]], loaded
         if mode == "live":
             field.fill("/* First\n return 5; */")
             frame.wait_for_function(
@@ -259,6 +273,63 @@ def check_calm(browser, url):
         context.close()
 
 
+def check_one_font(browser, url):
+    """A visit downloads one font file, and it draws what the static fonts draw."""
+    page = browser.new_page(viewport={"width": 390, "height": 760})
+    requests = []
+    page.on(
+        "request", lambda r: requests.append(r) if r.resource_type == "font" else None
+    )
+    try:
+        page.goto(url)
+        page.wait_for_load_state("networkidle")
+        assert [r.url.split("/")[-1] for r in requests] == [VARIABLE], requests
+        size = (ROOT / "fonts" / VARIABLE).stat().st_size
+        assert len(requests[0].response().body()) == size
+        for section in page.locator("main > section").all():
+            section.scroll_into_view_if_needed()
+        for weight in ("700", "300", "400"):
+            page.locator("#weight").select_option(weight)
+        page.locator("#palette").select_option("auto")
+        for scheme in ("dark", "light"):
+            page.emulate_media(color_scheme=scheme)
+        # A character that is not in the font must not start another download.
+        page.locator("#test").fill("\U0001f3a8 \u6f22")
+        page.locator("#code").fill('return "\U0001f3a8 \u6f22 cafe\u0301";\n// 0O 1lI')
+        page.locator("#sets [data-set=accents]").click()
+        page.wait_for_load_state("networkidle")
+        page.evaluate("document.fonts.ready")
+        assert len(requests) == 1, [r.url for r in requests]
+
+        page.locator("#reset-code").click()
+        page.locator("#code").blur()
+        # The reset message covers part of the editor for a moment.
+        page.wait_for_function("!document.querySelector('#notice').textContent")
+        for weight, limit in (("400", 24), ("700", 96)):
+            page.locator("#weight").select_option(weight)
+            page.wait_for_function(
+                "window.Tintline.attach(document.querySelector('#code')).active"
+            )
+            shots = []
+            for family in ("Tintline Mono VF", "Tintline Mono"):
+                page.evaluate(
+                    """async ([family, weight]) => {
+                      await document.fonts.load(`${weight} 16px "${family}"`)
+                      for (const e of document.querySelectorAll('.editor .tintline'))
+                        e.style.setProperty('font-family', `"${family}"`)
+                      await new Promise(done =>
+                        requestAnimationFrame(() => requestAnimationFrame(done)))
+                    }""",
+                    [family, weight],
+                )
+                shot = page.locator(".editor").screenshot()
+                shots.append(Image.open(BytesIO(shot)).convert("L"))
+            change = ImageChops.difference(*shots).getextrema()[1]
+            assert change <= limit, (browser.version, weight, change)
+    finally:
+        page.close()
+
+
 def check_specimen(page):
     toggle = page.get_by_role("switch", name="Punctuation")
     hero = page.locator("#stack")
@@ -365,7 +436,9 @@ def check(browser, width, url):
     page.on(
         "request",
         lambda r: (
-            fonts.add(r.url.split("/")[-1]) if r.resource_type == "font" else None
+            fonts.add(r.url.split("/")[-1])
+            if r.resource_type == "font" and r.frame == page.main_frame
+            else None
         ),
     )
     page.on("pageerror", lambda exc: errors.append(str(exc)))
@@ -387,7 +460,7 @@ def check(browser, width, url):
       } }
     })""")
     page.goto(url)
-    expect_weights("Regular", "Variable")
+    expect_weights("Variable")
     assert not errors, errors
     code = page.locator("#code")
     snippet = page.locator("#snippet")
@@ -498,10 +571,13 @@ def check(browser, width, url):
     pressed = tiles.locator('[aria-pressed="true"]')
     assert pressed.evaluate_all("e=>e.map(b=>b.value)") == ["lagoon"]
     page.locator("#weight").select_option("700")
-    expect_weights("Regular", "Bold", "Variable")
+    expect_weights("Variable")
     assert code.evaluate("el=>getComputedStyle(el).fontWeight") == "700"
+    # The copied HTML still names the static Bold, not the variable font.
+    assert "font-weight: 700" in snippet.text_content()
+    assert "data-variable" not in snippet.text_content()
     page.locator("#weight").select_option("200")
-    expect_weights("Regular", "Bold", "Variable")
+    expect_weights("Variable")
     assert code.evaluate("el=>getComputedStyle(el).fontWeight") == "200"
     assert code.evaluate("el=>getComputedStyle(el).fontFamily.includes('Mono VF')")
     check_spacing()
@@ -588,6 +664,7 @@ def check(browser, width, url):
         "font-size: 32px",
     ):
         assert setting in copied
+    expect_weights("Variable")
     page.evaluate("window.denyCopy = true")
     page.locator("#sets [data-set=accents]").click()
     accent = page.locator(".alphabet button").filter(has_text="◌").first
@@ -607,14 +684,15 @@ def check(browser, width, url):
     page.close()
 
 
-def main():
+def main(names):
     with website() as url, sync_playwright() as pw:
-        for engine in (pw.chromium, pw.firefox, pw.webkit):
+        for engine in (getattr(pw, name) for name in names):
             browser = engine.launch()
             try:
                 check_strict(browser, url)
                 check_no_script(browser, url)
                 check_calm(browser, url)
+                check_one_font(browser, url)
                 check_touch(browser, ROOT / "index.html", playground=True)
                 check_history(browser, ROOT)
                 for width in (1440, 768, 390, 320):
@@ -629,4 +707,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:] or ("chromium", "firefox", "webkit"))
