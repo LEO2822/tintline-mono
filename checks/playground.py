@@ -239,7 +239,7 @@ def check(browser, width, url):
       } }
     })""")
     page.goto(url)
-    expect_weights("Regular")
+    expect_weights("Regular", "Variable")
     assert not errors, errors
     code = page.locator("#code")
     snippet = page.locator("#snippet")
@@ -344,7 +344,7 @@ def check(browser, width, url):
     page.locator("#palette").select_option("lagoon")
     assert code.get_attribute("data-palette") == "lagoon"
     page.locator("#weight").select_option("700")
-    expect_weights("Regular", "Bold")
+    expect_weights("Regular", "Bold", "Variable")
     assert code.evaluate("el=>getComputedStyle(el).fontWeight") == "700"
     page.locator("#weight").select_option("200")
     expect_weights("Regular", "Bold", "Variable")
