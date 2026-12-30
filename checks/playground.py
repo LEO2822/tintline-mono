@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from itertools import pairwise
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
@@ -130,6 +131,73 @@ def lens_gap(page):
     }""")
 
 
+def slash_edges(page):
+    return page.evaluate("""() => {
+      const box = document.querySelector('#poster').getBoundingClientRect()
+      return [...document.querySelectorAll('.slash')].map(e => {
+        const r = e.getBoundingClientRect()
+        return [r.left - box.left + box.height * .2, e.offsetWidth]
+      })
+    }""")
+
+
+def wait_for_slashes(page):
+    page.wait_for_function("""() =>
+      !document.querySelector('#poster').matches('.moving, .held') &&
+      document.querySelector('#poster').getAnimations({subtree: true})
+        .every(a => a.playState === 'finished')""")
+
+
+def check_slashes(page):
+    """The letters stay in place under every slash, however the slashes move."""
+    page.evaluate("scrollTo(0, 0)")
+    page.wait_for_function("!document.querySelector('#poster.open')")
+    wait_for_slashes(page)
+    assert page.get_by_role("heading", level=1).text_content() == "Tintline Mono"
+    names = page.locator("#poster pre").all_text_contents()
+    assert set(names) == {'Tint()\n"line"\n//Mono'} and len(names) == 4
+    assert lens_gap(page) < 0.6
+    box = page.locator("#poster").bounding_box()
+    y = box["y"] + box["height"] / 2
+
+    def apart():
+        edges = slash_edges(page)
+        assert edges[0][0] >= -1
+        assert edges[2][0] + edges[2][1] <= box["width"] + 1, edges
+        assert all(b[0] - a[0] >= a[1] for a, b in pairwise(edges)), edges
+        return [left for left, _ in edges]
+
+    before = apart()
+    start = before[0] + slash_edges(page)[0][1] / 2
+    page.mouse.move(start, y)
+    page.mouse.down()
+    page.mouse.move(start + box["width"] * 0.2, y, steps=4)
+    page.mouse.move(box["width"] * 0.95, y, steps=4)
+    # The first slash pushes the other two against the edge and stops.
+    pushed = apart()
+    assert all(new > old for old, new in zip(before, pushed, strict=True))
+    assert lens_gap(page) < 0.6
+    page.wait_for_timeout(100)
+    page.mouse.up()
+    wait_for_slashes(page)
+    apart()
+    # A tap brings the nearest slash. Nobody has to drag.
+    page.mouse.click(box["width"] * 0.1, y)
+    wait_for_slashes(page)
+    left, width = slash_edges(page)[0]
+    assert abs(left + width / 2 - box["width"] * 0.1) < max(4, width), left
+    slash = page.get_by_role("slider", name="Mint slash")
+    slash.press("End")
+    wait_for_slashes(page)
+    assert slash.get_attribute("aria-valuenow") == "100"
+    slash.press("ArrowLeft")
+    wait_for_slashes(page)
+    assert int(slash.get_attribute("aria-valuenow")) < 100
+    apart()
+    assert lens_gap(page) < 0.6
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def check_moving_mark(page):
     mover = page.get_by_role("slider", name="Position of the mark")
     text = page.locator("#moved")
@@ -154,6 +222,32 @@ def check_moving_mark(page):
     mover.press("End")
     assert text.text_content() == 'tint("ink", 42)"'
     page.get_by_role("button", name="Slashes").click()
+
+
+def check_calm(browser, url):
+    """Reduced motion keeps every control and drops the movement."""
+    context = browser.new_context(
+        reduced_motion="reduce", viewport={"width": 390, "height": 760}
+    )
+    page = context.new_page()
+    try:
+        page.goto(url)
+        page.evaluate("document.fonts.ready")
+        assert page.evaluate("document.getAnimations().length") == 0
+        slash = page.get_by_role("slider", name="Coral slash")
+        slash.press("Home")
+        assert slash.get_attribute("aria-valuenow") == "0"
+        assert not page.locator("#poster.moving").count()
+        page.evaluate("scrollTo(0, 300)")
+        page.wait_for_timeout(100)
+        assert not page.locator("#poster.open").count()
+        page.locator("#moved").scroll_into_view_if_needed()
+        page.wait_for_timeout(200)
+        assert page.locator("#mover").input_value() == "10"
+        page.locator("#palette").select_option("clay")
+        assert page.evaluate("document.getAnimations().length") == 0
+    finally:
+        context.close()
 
 
 def check_specimen(page):
@@ -437,6 +531,7 @@ def check(browser, width, url):
           lines.textContent.split('\\n').length < 30 &&
           Math.abs(lines.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) < 2
     }"""), (browser.version, width)
+    check_slashes(page)
     check_moving_mark(page)
     check_specimen(page)
     displayed = []
@@ -510,6 +605,7 @@ def main():
             try:
                 check_strict(browser, url)
                 check_no_script(browser, url)
+                check_calm(browser, url)
                 check_touch(browser, ROOT / "index.html", playground=True)
                 check_history(browser, ROOT)
                 for width in (1440, 768, 390, 320):

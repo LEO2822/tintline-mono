@@ -462,6 +462,16 @@ input[type="range"]::-moz-range-thumb {
   font-size: 13px;
   font-weight: 700;
 }
+.live .slash {
+  cursor: grab;
+}
+.slash:focus-visible {
+  outline-offset: -8px;
+}
+.held,
+.held .slash {
+  cursor: grabbing;
+}
 .pitch {
   display: grid;
   gap: 14px;
