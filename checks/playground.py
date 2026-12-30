@@ -130,6 +130,41 @@ def check_specimen(page):
     assert hero.text_content() == marked
     assert page.locator(".tag").all_text_contents() == ["Keyword", "String", "Comment"]
 
+    sample = page.get_by_role("textbox", name="Type tester text")
+    examples = set()
+    for _ in range(8):
+        value = sample.input_value()
+        assert value not in examples
+        examples.add(value)
+        assert sample.evaluate("""e => e.scrollLeft === 0 &&
+          e.scrollWidth <= e.clientWidth + 1 && !e.list"""), (page.viewport_size, value)
+        page.locator("#next-line").click()
+    assert sample.input_value() == 'paint("mint")'
+    sample.fill("type('Tintline')")
+    page.locator("#next-line").click()
+    page.locator("#next-line").click()
+    page.locator("#restore-line").click()
+    assert sample.input_value() == "type('Tintline')"
+    assert page.locator("#restore-line").is_hidden()
+    page.locator("#test-color").uncheck()
+    assert sample.get_attribute("data-highlight") == "off"
+    page.locator("#test-color").check()
+    assert sample.get_attribute("data-highlight") == "on"
+    page.locator('.styles [value="900"]').click()
+    page.wait_for_selector("#tester.vf")
+    assert sample.evaluate("e=>getComputedStyle(e).fontWeight") == "900"
+    assert page.locator("#test-weight-value").text_content() == "900 Black"
+    page.locator("#test-weight").press("ArrowLeft")
+    assert sample.evaluate("e=>getComputedStyle(e).fontWeight") == "899"
+    assert page.locator('.styles [aria-pressed="true"]').count() == 0
+    size = page.locator("#test-size")
+    size.press("Home")
+    small = sample.evaluate("e=>parseFloat(getComputedStyle(e).fontSize)")
+    size.press("End")
+    assert sample.evaluate("e=>parseFloat(getComputedStyle(e).fontSize)") > small
+    assert sample.input_value() == "type('Tintline')"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
 
 def check_no_script(browser, url):
     page = browser.new_page(
@@ -140,10 +175,14 @@ def check_no_script(browser, url):
         for selector in (
             "#marks",
             "#sets",
+            "#next-line",
+            "#test-weight",
+            "#test-color",
         ):
             assert page.locator(selector).is_hidden(), selector
         assert page.locator("#stack").is_visible()
         assert page.locator(".masthead [download]").is_visible()
+        assert page.locator("#test").is_editable()
         assert page.locator("#code").is_editable()
     finally:
         page.close()

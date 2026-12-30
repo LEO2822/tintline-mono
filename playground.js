@@ -461,6 +461,76 @@ marks.addEventListener("click", () => {
   marks.setAttribute("aria-checked", String(!plain));
 });
 
+const tester = document.getElementById("tester");
+const line = document.getElementById("test");
+const lineWeight = document.getElementById("test-weight");
+const lineSize = document.getElementById("test-size");
+const lineColor = document.getElementById("test-color");
+const styles = tester.querySelectorAll(".styles button");
+const restore = document.getElementById("restore-line");
+let savedLine;
+const lineSamples = [
+  line.defaultValue,
+  'type("type") // type',
+  'return "return"; // return',
+  "let glyphs = 913;",
+  'if (ink) return "wet";',
+  "0O 1lI i!j {} []",
+  "// Добрый день, мир",
+  'new Color("coral", 100)',
+];
+
+for (const button of styles) button.style.setProperty("--own", button.value);
+for (const event of ["pointerenter", "focusin"]) {
+  tester
+    .querySelector(".styles")
+    .addEventListener(event, () => setWeight(tester, lineWeight.value), { once: true });
+}
+
+function updateTester() {
+  const name = weight.options[Math.round(lineWeight.value / 100) - 1].text;
+  document.getElementById("test-weight-value").value = `${lineWeight.value} ${name}`;
+  lineWeight.setAttribute("aria-valuetext", `${lineWeight.value}, ${name}`);
+  if (lineWeight.value !== "400" || tester.style.getPropertyValue("--weight"))
+    setWeight(tester, lineWeight.value);
+  for (const button of styles)
+    button.setAttribute("aria-pressed", String(button.value === lineWeight.value));
+  // Size is a share of the page width, so a line keeps its fit on any screen.
+  line.style.setProperty("--size", lineSize.value);
+  const pixels = `${Math.round(Number.parseFloat(getComputedStyle(line).fontSize))}px`;
+  document.getElementById("test-size-value").value = pixels;
+  lineSize.setAttribute("aria-valuetext", pixels);
+  line.dataset.highlight = lineColor.checked ? "on" : "off";
+}
+for (const control of [lineSize, lineWeight, lineColor])
+  control.addEventListener("input", updateTester);
+window.addEventListener("resize", updateTester);
+for (const button of styles)
+  button.addEventListener("click", () => {
+    lineWeight.value = button.value;
+    updateTester();
+  });
+restore.addEventListener("click", () => {
+  line.value = savedLine.text;
+  lineSize.value = savedLine.size;
+  restore.hidden = true;
+  updateTester();
+  line.focus({ preventScroll: true });
+  line.scrollLeft = 0;
+});
+document.getElementById("next-line").addEventListener("click", () => {
+  const index = lineSamples.indexOf(line.value);
+  if (index < 0 && line.value) {
+    savedLine = { text: line.value, size: lineSize.value };
+    restore.hidden = false;
+  }
+  line.value = lineSamples[(index + 1) % lineSamples.length];
+  // Each cell is 0.6 em. Leave room for the caret and subpixel rounding.
+  lineSize.value = Math.floor(1620 / line.value.length) / 10;
+  updateTester();
+  line.scrollLeft = 0;
+});
+
 const proof = document.getElementById("glyphs");
 const alphabet = proof.querySelector(".alphabet");
 const specimen = document.getElementById("specimen");
@@ -546,9 +616,11 @@ function updateProof() {
 }
 proofWeight.addEventListener("input", updateProof);
 showSet("latin");
+updateTester();
 updateProof();
 window.addEventListener("pageshow", () => {
   setTimeout(() => {
+    updateTester();
     updateProof();
   }, 0);
 });

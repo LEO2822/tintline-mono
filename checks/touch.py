@@ -185,7 +185,9 @@ def check_touch(browser, file, *, playground=False):
         check_rows(field)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert field.evaluate("e=>document.activeElement===e")
-        assert page.get_by_role("textbox").count() == 1
+        assert page.get_by_role("textbox").count() == (2 if playground else 1)
+        if playground:
+            assert page.get_by_role("textbox", name="Type tester text").count() == 1
         source = "/* comment\nreturn 42;\n*/\nconst n = `one\nreturn 42;\nthree`;\n<img src=x>\n"
         field.fill(source)
         page.wait_for_function("""()=>{

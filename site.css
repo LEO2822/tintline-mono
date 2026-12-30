@@ -373,6 +373,85 @@ input[type="range"]::-moz-range-thumb {
   font-size: 19px;
 }
 
+/* Tester */
+.tester {
+  --bg: var(--yellow);
+  --fg: var(--ink);
+  --accent: var(--ink);
+  --rail: #16151340;
+  background: var(--bg);
+  padding-block: clamp(32px, 3.6vw, 64px);
+}
+.tester-top {
+  display: grid;
+  gap: 4px 32px;
+}
+.tester-top h2 {
+  margin-bottom: 14px;
+}
+#test-weight-value {
+  min-width: 14ch;
+}
+#test-size-value {
+  min-width: 5ch;
+}
+.tester-line {
+  display: grid;
+  align-items: center;
+  min-height: clamp(150px, 25vw, 460px);
+  margin-top: clamp(16px, 2vw, 32px);
+  border-block: 1px solid var(--ink);
+}
+#test {
+  width: var(--w);
+  margin-inline: auto;
+  min-width: 0;
+  height: 1.3em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--face, var(--mono));
+  font-size: calc(var(--w) * var(--size, 12.4) / 100);
+  line-height: 1.3;
+  font-palette: --site-deep;
+  caret-color: #b3200f;
+  cursor: text;
+}
+.vf #test {
+  font-weight: var(--weight);
+}
+#test:focus-visible {
+  outline: 0;
+}
+.tester-line:has(:focus-visible) {
+  box-shadow:
+    0 -3px var(--ink),
+    0 3px var(--ink);
+}
+.styles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.styles button {
+  min-height: 60px;
+  padding-top: 4px;
+  text-align: left;
+  font-family: var(--face, var(--mono));
+}
+.styles span {
+  display: block;
+  font-size: 12px;
+}
+.tester-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 18px;
+}
+
 /* Code editor. The whole band takes the chosen palette. */
 .playground {
   --bg: #17191d;
@@ -856,6 +935,14 @@ input[type="range"]::-moz-range-thumb {
 .proof-controls [aria-pressed="true"] {
   box-shadow: inset 0 -2px var(--ink);
 }
+.vf .styles button {
+  font-weight: var(--own);
+}
+.styles button:hover,
+.styles [aria-pressed="true"] {
+  box-shadow: inset 0 5px var(--ink);
+}
+
 footer {
   background: var(--ink);
   color: var(--paper);
@@ -907,8 +994,12 @@ footer {
 }
 
 @media (min-width: 620px) {
+  .tester-top,
   .proof-controls {
     grid-template-columns: 1fr 1fr;
+  }
+  .tester-top h2 {
+    grid-column: 1 / -1;
   }
   .size {
     flex: none;
@@ -996,6 +1087,9 @@ footer {
     padding-top: 14px;
     border-top: 1px solid var(--rule);
   }
+  .styles {
+    grid-template-columns: repeat(9, 1fr);
+  }
   .section-head {
     grid-template-columns: calc(var(--c) * 7) calc(var(--c) * 3);
     align-items: end;
@@ -1046,6 +1140,16 @@ footer {
     gap: 0;
   }
 }
+@media (min-width: 1100px) {
+  .tester-top {
+    grid-template-columns: calc(var(--c) * 4 - 32px) 1fr 1fr;
+    align-items: end;
+  }
+  .tester-top h2 {
+    grid-column: auto;
+    margin: 0;
+  }
+}
 @media (forced-colors: active) {
   .mark-track {
     forced-color-adjust: none;
@@ -1063,7 +1167,7 @@ footer {
   :is(.switch, .check) input::before {
     display: none;
   }
-  :is(.samples, #sets) [aria-pressed="true"] {
+  :is(.samples, .styles, #sets) [aria-pressed="true"] {
     text-decoration: underline;
   }
   .alphabet [aria-current="true"] {
@@ -1074,6 +1178,7 @@ footer {
   .snippet {
     border: 1px solid CanvasText;
   }
+  .tester-line:has(:focus-visible),
   .editor:focus-within {
     outline: 3px solid Highlight;
   }

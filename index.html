@@ -34,7 +34,8 @@
           <img src="mark.svg" alt="" width="32" height="32">Tintline
         </a>
         <div class="nav-links">
-          <a href="#playground">Editor</a><a href="#glyphs">Glyphs</a><a href="#install">Install</a>
+          <a href="#tester">Tester</a><a href="#playground">Editor</a><a href="#glyphs">Glyphs</a
+          ><a href="#install">Install</a>
         </div>
         <a class="button" href="downloads/TintlineMono.zip" download
           ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download</a
@@ -87,6 +88,66 @@
           <li><strong>6</strong> Palettes</li>
           <li><strong>Free</strong> Open Font License</li>
         </ul>
+      </section>
+      <section id="tester" class="tester" aria-labelledby="tester-heading">
+        <div class="tester-top band">
+          <h2 id="tester-heading">Type tester</h2>
+          <label class="slider js" hidden
+            >Weight
+            <input type="range" id="test-weight" min="100" max="900" value="400">
+            <output for="test-weight" id="test-weight-value">400 Regular</output>
+          </label>
+          <label class="slider js" hidden
+            >Size
+            <input type="range" id="test-size" min="4" max="34" step="0.1" value="12.4">
+            <output for="test-size" id="test-size-value"></output>
+          </label>
+        </div>
+        <div class="tester-line">
+          <input
+            type="text"
+            id="test"
+            class="tintline"
+            autocomplete="off"
+            dir="ltr"
+            data-language="javascript"
+            value='paint("mint")'
+            aria-label="Type tester text"
+            spellcheck="false"
+            writingsuggestions="false"
+            autocapitalize="off"
+            autocorrect="off"
+          >
+        </div>
+        <div class="tester-bottom band js" hidden>
+          <fieldset class="styles" aria-label="Named weights">
+            <button type="button" value="100" aria-pressed="false"><span>100</span> Thin</button
+            ><button type="button" value="200" aria-pressed="false">
+              <span>200</span> ExtraLight
+            </button><button type="button" value="300" aria-pressed="false">
+              <span>300</span> Light
+            </button><button type="button" value="400" aria-pressed="true">
+              <span>400</span> Regular
+            </button><button type="button" value="500" aria-pressed="false">
+              <span>500</span> Medium
+            </button><button type="button" value="600" aria-pressed="false">
+              <span>600</span> SemiBold
+            </button><button type="button" value="700" aria-pressed="false">
+              <span>700</span> Bold
+            </button><button type="button" value="800" aria-pressed="false">
+              <span>800</span> ExtraBold
+            </button><button type="button" value="900" aria-pressed="false">
+              <span>900</span> Black
+            </button>
+          </fieldset>
+          <div class="tester-actions">
+            <button type="button" id="next-line" class="line-button">Next sample</button>
+            <button type="button" id="restore-line" class="line-button" hidden>
+              Restore my text
+            </button>
+            <label class="check">Color <input id="test-color" type="checkbox" checked></label>
+          </div>
+        </div>
       </section>
       <section
         id="playground"
