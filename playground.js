@@ -18,6 +18,7 @@ const formats = document.querySelector(".formats");
 const buttons = document.querySelectorAll("[data-example]");
 const more = document.getElementById("more");
 const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
+const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const examples = {
   js: code.defaultValue,
@@ -431,23 +432,6 @@ window.addEventListener("pageshow", () => {
   }, 0);
 });
 
-function setWeight(section, value) {
-  section.style.setProperty("--weight", value);
-  if (section.classList.contains("vf") || section.hasAttribute("aria-busy")) return;
-  // Keep Regular on screen while the variable font loads.
-  const face = '1em "Tintline Mono VF"';
-  if (document.fonts.check(face)) {
-    section.classList.add("vf");
-    return;
-  }
-  section.setAttribute("aria-busy", "true");
-  document.fonts
-    .load(face)
-    .then(() => section.classList.add("vf"))
-    .catch(() => showNotice("Variable font unavailable. Showing Regular."))
-    .finally(() => section.removeAttribute("aria-busy"));
-}
-
 const stack = document.getElementById("stack");
 const marks = document.getElementById("marks");
 const tags = document.querySelectorAll(".tag");
@@ -480,19 +464,13 @@ const lineSamples = [
   'new Color("coral", 100)',
 ];
 
-for (const button of styles) button.style.setProperty("--own", button.value);
-for (const event of ["pointerenter", "focusin"]) {
-  tester
-    .querySelector(".styles")
-    .addEventListener(event, () => setWeight(tester, lineWeight.value), { once: true });
-}
+for (const button of styles) button.firstElementChild.style.fontWeight = button.value;
 
 function updateTester() {
   const name = weight.options[Math.round(lineWeight.value / 100) - 1].text;
   document.getElementById("test-weight-value").value = `${lineWeight.value} ${name}`;
   lineWeight.setAttribute("aria-valuetext", `${lineWeight.value}, ${name}`);
-  if (lineWeight.value !== "400" || tester.style.getPropertyValue("--weight"))
-    setWeight(tester, lineWeight.value);
+  tester.style.setProperty("--weight", lineWeight.value);
   for (const button of styles)
     button.setAttribute("aria-pressed", String(button.value === lineWeight.value));
   // Size is a share of the page width, so a line keeps its fit on any screen.
@@ -556,7 +534,7 @@ function expand(ranges) {
   });
 }
 
-function showGlyph(button) {
+function showGlyph(button, stamp = true) {
   const previous = alphabet.querySelector("[aria-current]");
   previous?.removeAttribute("aria-current");
   if (previous) previous.tabIndex = -1;
@@ -567,6 +545,14 @@ function showGlyph(button) {
   // The plate draws the dotted circle in CSS so a manual copy gets only the mark.
   specimen.toggleAttribute("data-combining", glyph !== button.textContent);
   specimen.textContent = glyph;
+  if (stamp) {
+    for (const animation of specimen.getAnimations()) animation.cancel();
+    if (!still.matches)
+      specimen.animate([{ fontWeight: 100 }, { fontWeight: proofWeight.value }], {
+        duration: 220,
+        easing: "ease-out",
+      });
+  }
   document.getElementById("codepoint").value = `U+${hex.padStart(4, "0")}`;
   document.getElementById("entity").textContent = `&#x${hex};`;
 }
@@ -591,7 +577,7 @@ function showSet(key) {
     }),
   );
   alphabet.scrollTop = 0;
-  showGlyph(alphabet.querySelector('[value="&"]') ?? alphabet.firstChild);
+  showGlyph(alphabet.querySelector('[value="&"]') ?? alphabet.firstChild, false);
 }
 
 function pickGlyph(event) {
@@ -610,9 +596,9 @@ for (const button of sets) button.addEventListener("click", () => showSet(button
 document.getElementById("copy-glyph").addEventListener("click", () => copy(specimen, glyph));
 
 function updateProof() {
+  for (const animation of specimen.getAnimations()) animation.cancel();
   document.getElementById("weight-value").value = proofWeight.value;
-  if (proofWeight.value !== "400" || proof.style.getPropertyValue("--weight"))
-    setWeight(proof, proofWeight.value);
+  proof.style.setProperty("--weight", proofWeight.value);
 }
 proofWeight.addEventListener("input", updateProof);
 showSet("latin");

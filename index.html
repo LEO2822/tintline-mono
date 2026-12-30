@@ -114,24 +114,15 @@
         </ul>
       </section>
       <section id="tester" class="tester" aria-labelledby="tester-heading">
-        <div class="tester-top band">
-          <h2 id="tester-heading">Type tester</h2>
-          <label class="slider js" hidden
-            >Weight
-            <input type="range" id="test-weight" min="100" max="900" value="400">
-            <output for="test-weight" id="test-weight-value">400 Regular</output>
-          </label>
-          <label class="slider js" hidden
-            >Size
-            <input type="range" id="test-size" min="4" max="34" step="0.1" value="12.4">
-            <output for="test-size" id="test-size-value"></output>
-          </label>
+        <div class="band">
+          <h2 id="tester-heading">Type here</h2>
         </div>
         <div class="tester-line">
           <input
             type="text"
             id="test"
             class="tintline"
+            data-variable
             autocomplete="off"
             dir="ltr"
             data-language="javascript"
@@ -143,33 +134,60 @@
             autocorrect="off"
           >
         </div>
-        <div class="tester-bottom band js" hidden>
+        <div class="band js" hidden>
           <fieldset class="styles" aria-label="Named weights">
-            <button type="button" value="100" aria-pressed="false"><span>100</span> Thin</button
-            ><button type="button" value="200" aria-pressed="false">
-              <span>200</span> ExtraLight
-            </button><button type="button" value="300" aria-pressed="false">
-              <span>300</span> Light
-            </button><button type="button" value="400" aria-pressed="true">
-              <span>400</span> Regular
-            </button><button type="button" value="500" aria-pressed="false">
-              <span>500</span> Medium
-            </button><button type="button" value="600" aria-pressed="false">
-              <span>600</span> SemiBold
-            </button><button type="button" value="700" aria-pressed="false">
-              <span>700</span> Bold
-            </button><button type="button" value="800" aria-pressed="false">
-              <span>800</span> ExtraBold
-            </button><button type="button" value="900" aria-pressed="false">
-              <span>900</span> Black
+            <button type="button" value="100" aria-pressed="false" aria-label="100 Thin">
+              <span aria-hidden="true">a</span><small>100</small>
+            </button>
+            <button type="button" value="200" aria-pressed="false" aria-label="200 ExtraLight">
+              <span aria-hidden="true">a</span><small>200</small>
+            </button>
+            <button type="button" value="300" aria-pressed="false" aria-label="300 Light">
+              <span aria-hidden="true">a</span><small>300</small>
+            </button>
+            <button type="button" value="400" aria-pressed="false" aria-label="400 Regular">
+              <span aria-hidden="true">a</span><small>400</small>
+            </button>
+            <button type="button" value="500" aria-pressed="false" aria-label="500 Medium">
+              <span aria-hidden="true">a</span><small>500</small>
+            </button>
+            <button type="button" value="600" aria-pressed="false" aria-label="600 SemiBold">
+              <span aria-hidden="true">a</span><small>600</small>
+            </button>
+            <button type="button" value="700" aria-pressed="true" aria-label="700 Bold">
+              <span aria-hidden="true">a</span><small>700</small>
+            </button>
+            <button type="button" value="800" aria-pressed="false" aria-label="800 ExtraBold">
+              <span aria-hidden="true">a</span><small>800</small>
+            </button>
+            <button type="button" value="900" aria-pressed="false" aria-label="900 Black">
+              <span aria-hidden="true">a</span><small>900</small>
             </button>
           </fieldset>
-          <div class="tester-actions">
-            <button type="button" id="next-line" class="line-button">Next sample</button>
-            <button type="button" id="restore-line" class="line-button" hidden>
-              Restore my text
-            </button>
-            <label class="check">Color <input id="test-color" type="checkbox" checked></label>
+          <div class="ramp">
+            <input
+              type="range"
+              id="test-weight"
+              min="100"
+              max="900"
+              value="700"
+              aria-label="Weight"
+            >
+          </div>
+          <div class="tester-bottom">
+            <output for="test-weight" id="test-weight-value" class="readout">700 Bold</output>
+            <label class="slider"
+              >Size
+              <input type="range" id="test-size" min="4" max="34" step="0.1" value="12.4">
+              <output for="test-size" id="test-size-value"></output>
+            </label>
+            <div class="tester-actions">
+              <button type="button" id="next-line" class="line-button">Next sample</button>
+              <button type="button" id="restore-line" class="line-button" hidden>
+                Restore my text
+              </button>
+              <label class="check">Color <input id="test-color" type="checkbox" checked></label>
+            </div>
           </div>
         </div>
       </section>
@@ -179,7 +197,7 @@
         aria-label="Editable playground"
         data-theme="ink"
       >
-        <h2>Code editor</h2>
+        <h2>Paste some code</h2>
         <div class="editor-top js" hidden>
           <fieldset class="samples" aria-label="Example code">
             <button type="button" data-example="js" aria-pressed="true">JavaScript</button>
@@ -332,10 +350,10 @@ paint("Hello, world!", 2);</textarea>
       </section>
       <section class="glyphs band" id="glyphs" aria-labelledby="glyph-heading">
         <div class="section-head">
-          <h2 id="glyph-heading">Glyphs</h2>
+          <h2 id="glyph-heading">913 characters</h2>
           <p>
-            913 characters from Thin to Black.
-            <span class="js" hidden>Select a character to see its shape and copy it.</span>
+            Latin, Cyrillic, symbols and box drawing, from Thin to Black.
+            <span class="js" hidden>Select one to see its shape and copy it.</span>
           </p>
         </div>
         <div class="proof-controls js" hidden>
@@ -348,8 +366,8 @@ paint("Hello, world!", 2);</textarea>
           </fieldset>
           <label class="slider"
             >Weight
-            <input type="range" min="100" max="900" value="400" id="proof-weight">
-            <output for="proof-weight" id="weight-value">400</output>
+            <input type="range" min="100" max="900" value="700" id="proof-weight">
+            <output for="proof-weight" id="weight-value">700</output>
           </label>
         </div>
         <div class="browser">
@@ -371,7 +389,7 @@ paint("Hello, world!", 2);</textarea>
             &amp;@#$%/?!*+-_=()&lt;&gt;
           </section>
         </div>
-        <p class="lookalikes cells">0O 1lI i!j</p>
+        <p class="lookalikes">0O 1lI i!j</p>
         <p class="lookalikes-note">
           Similar characters keep their own shapes. The zero has a slash and the one has a flag.
         </p>

@@ -151,7 +151,6 @@ def check_specimen(page):
     page.locator("#test-color").check()
     assert sample.get_attribute("data-highlight") == "on"
     page.locator('.styles [value="900"]').click()
-    page.wait_for_selector("#tester.vf")
     assert sample.evaluate("e=>getComputedStyle(e).fontWeight") == "900"
     assert page.locator("#test-weight-value").text_content() == "900 Black"
     page.locator("#test-weight").press("ArrowLeft")
