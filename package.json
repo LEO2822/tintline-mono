@@ -3,6 +3,12 @@
   "version": "0.4.0",
   "type": "module",
   "description": "A self-hosted color font for code with optional offline multiline support.",
+  "homepage": "https://leo2822.github.io/tintline-mono/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LEO2822/tintline-mono.git"
+  },
+  "bugs": "https://github.com/LEO2822/tintline-mono/issues",
   "license": "OFL-1.1",
   "style": "./tintline.css",
   "files": [
