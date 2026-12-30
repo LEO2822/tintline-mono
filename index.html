@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Tintline Mono · Syntax highlighting in a font</title>
     <meta
       name="description"
       content="Try Tintline Mono, a free monospaced font that colors code as you type. Download desktop and web fonts for personal or commercial work."
     >
-    <meta name="theme-color" content="#f2efe6">
+    <meta name="theme-color" content="#19191a">
     <link rel="canonical" href="https://leo2822.github.io/tintline-mono/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://leo2822.github.io/tintline-mono/">
@@ -22,7 +22,7 @@
     <meta property="og:image:height" content="630">
     <meta
       property="og:image:alt"
-      content="Tintline Mono shows return as a red keyword, a green string and a gray comment."
+      content='Tintline Mono shows tint("line") above a comment. The letters get bolder across coral, yellow and mint stripes.'
     >
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="mark.svg" type="image/svg+xml">
@@ -47,83 +47,90 @@
     <header class="masthead">
       <nav class="band" aria-label="Main">
         <a class="brand" href="#top" aria-label="Tintline home">
-          <img src="mark.svg" alt="" width="32" height="32">Tintline
+          <svg class="mark" viewBox="4 10 32 20" aria-hidden="true">
+            <path d="M4 30 12 10h6l-8 20Z" />
+            <path d="m13 30 8-20h6l-8 20Z" />
+            <path d="m22 30 8-20h6l-8 20Z" />
+          </svg><span>Tintline</span>
         </a>
         <div class="nav-links">
-          <a href="#tester">Tester</a><a href="#playground">Editor</a><a href="#glyphs">Glyphs</a
+          <a href="#tester">Type</a><a href="#playground">Code</a><a href="#glyphs">Glyphs</a
           ><a href="#install">Install</a>
         </div>
-        <a class="button" href="downloads/TintlineMono.zip" download
-          ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download</a
+        <a
+          class="button"
+          href="downloads/TintlineMono.zip"
+          download
+          aria-label="Download the family"
+          ><svg class="icon" aria-hidden="true"><use href="#down" /></svg><span>Download</span></a
         >
       </nav>
     </header>
     <main id="top">
-      <section class="hero band" aria-labelledby="title">
-        <div class="stage cells">
-          <h1 id="title">Tintline Mono</h1>
-          <pre id="stack" class="stack tintline" data-language="javascript">   return
-  "return"
-// return</pre>
-          <span class="tag" aria-hidden="true">Keyword</span>
-          <span class="tag" aria-hidden="true">String</span>
-          <span class="tag" aria-hidden="true">Comment</span>
-        </div>
-        <div class="intro">
-          <button
-            type="button"
-            id="marks"
-            class="js"
-            role="switch"
-            aria-checked="true"
-            aria-controls="stack"
-            hidden
-          >
-            <span class="mark-track" aria-hidden="true"></span> Punctuation
-          </button>
-          <p>
-            A monospaced font that colors code without JavaScript.
-            <span class="js" hidden>Try turning off the quotes and slashes.</span>
-          </p>
-          <div class="actions">
-            <a href="downloads/TintlineMono.zip" download
-              >Download the family<svg class="icon" aria-hidden="true"><use href="#down" /></svg></a
-            >
-            <a href="#playground">Type in the code editor</a>
-            <a href="example.html"
-              >Try without JavaScript<svg class="icon" aria-hidden="true">
-                <use href="#external" />
-              </svg></a
-            >
+      <section class="hero" aria-labelledby="title">
+        <h1 id="title" class="sr">Tintline Mono</h1>
+        <div class="poster">
+          <div class="frame" id="poster">
+            <pre class="tintline" data-variable data-highlight="off" aria-hidden="true">Tint()
+"line"
+//Mono</pre>
+            <div class="lens slash coral">
+              <pre
+                class="tintline"
+                data-variable
+                data-language="javascript"
+                aria-hidden="true"
+              >Tint()
+"line"
+//Mono</pre>
+              <span class="slash-label" aria-hidden="true">100</span>
+            </div>
+            <div class="lens slash yellow">
+              <pre
+                class="tintline"
+                data-variable
+                data-language="javascript"
+                aria-hidden="true"
+              >Tint()
+"line"
+//Mono</pre>
+              <span class="slash-label" aria-hidden="true">500</span>
+            </div>
+            <div class="lens slash mint">
+              <pre
+                class="tintline"
+                data-variable
+                data-language="javascript"
+                aria-hidden="true"
+              >Tint()
+"line"
+//Mono</pre>
+              <span class="slash-label" aria-hidden="true">900</span>
+            </div>
           </div>
         </div>
-        <ul class="facts">
-          <li><strong>100 to 900</strong> Variable weight</li>
-          <li><strong>913</strong> Characters</li>
-          <li><strong>7</strong> Color roles</li>
-          <li><strong>6</strong> Palettes</li>
-          <li><strong>Free</strong> Open Font License</li>
-        </ul>
+        <div class="pitch band">
+          <p class="claim">A font that colors code. No&nbsp;JavaScript needed.</p>
+          <p class="hint">
+            <span class="scripted">Drag the slashes. </span>Each one shows the same letters from the
+            same font file in another palette and weight.
+          </p>
+          <a class="cta" href="downloads/TintlineMono.zip" download
+            ><span>Download free</span
+            ><svg class="icon" aria-hidden="true"><use href="#down" /></svg></a
+          >
+        </div>
       </section>
       <section id="tester" class="tester" aria-labelledby="tester-heading">
-        <div class="tester-top band">
-          <h2 id="tester-heading">Type tester</h2>
-          <label class="slider js" hidden
-            >Weight
-            <input type="range" id="test-weight" min="100" max="900" value="400">
-            <output for="test-weight" id="test-weight-value">400 Regular</output>
-          </label>
-          <label class="slider js" hidden
-            >Size
-            <input type="range" id="test-size" min="4" max="34" step="0.1" value="12.4">
-            <output for="test-size" id="test-size-value"></output>
-          </label>
+        <div class="band">
+          <h2 id="tester-heading">Type here</h2>
         </div>
         <div class="tester-line">
           <input
             type="text"
             id="test"
             class="tintline"
+            data-variable
             autocomplete="off"
             dir="ltr"
             data-language="javascript"
@@ -135,33 +142,128 @@
             autocorrect="off"
           >
         </div>
-        <div class="tester-bottom band js" hidden>
+        <div class="band js" hidden>
           <fieldset class="styles" aria-label="Named weights">
-            <button type="button" value="100" aria-pressed="false"><span>100</span> Thin</button
-            ><button type="button" value="200" aria-pressed="false">
-              <span>200</span> ExtraLight
-            </button><button type="button" value="300" aria-pressed="false">
-              <span>300</span> Light
-            </button><button type="button" value="400" aria-pressed="true">
-              <span>400</span> Regular
-            </button><button type="button" value="500" aria-pressed="false">
-              <span>500</span> Medium
-            </button><button type="button" value="600" aria-pressed="false">
-              <span>600</span> SemiBold
-            </button><button type="button" value="700" aria-pressed="false">
-              <span>700</span> Bold
-            </button><button type="button" value="800" aria-pressed="false">
-              <span>800</span> ExtraBold
-            </button><button type="button" value="900" aria-pressed="false">
-              <span>900</span> Black
+            <button type="button" value="100" aria-pressed="false" aria-label="100 Thin">
+              <span aria-hidden="true">a</span><small>100</small>
+            </button>
+            <button type="button" value="200" aria-pressed="false" aria-label="200 ExtraLight">
+              <span aria-hidden="true">a</span><small>200</small>
+            </button>
+            <button type="button" value="300" aria-pressed="false" aria-label="300 Light">
+              <span aria-hidden="true">a</span><small>300</small>
+            </button>
+            <button type="button" value="400" aria-pressed="false" aria-label="400 Regular">
+              <span aria-hidden="true">a</span><small>400</small>
+            </button>
+            <button type="button" value="500" aria-pressed="false" aria-label="500 Medium">
+              <span aria-hidden="true">a</span><small>500</small>
+            </button>
+            <button type="button" value="600" aria-pressed="false" aria-label="600 SemiBold">
+              <span aria-hidden="true">a</span><small>600</small>
+            </button>
+            <button type="button" value="700" aria-pressed="true" aria-label="700 Bold">
+              <span aria-hidden="true">a</span><small>700</small>
+            </button>
+            <button type="button" value="800" aria-pressed="false" aria-label="800 ExtraBold">
+              <span aria-hidden="true">a</span><small>800</small>
+            </button>
+            <button type="button" value="900" aria-pressed="false" aria-label="900 Black">
+              <span aria-hidden="true">a</span><small>900</small>
             </button>
           </fieldset>
-          <div class="tester-actions">
-            <button type="button" id="next-line" class="line-button">Next sample</button>
-            <button type="button" id="restore-line" class="line-button" hidden>
-              Restore my text
+          <div class="ramp">
+            <input
+              type="range"
+              id="test-weight"
+              min="100"
+              max="900"
+              value="700"
+              aria-label="Weight"
+            >
+          </div>
+          <div class="tester-bottom">
+            <output for="test-weight" id="test-weight-value" class="readout">700 Bold</output>
+            <label class="slider"
+              >Size
+              <input type="range" id="test-size" min="4" max="34" step="0.1" value="12.4">
+              <output for="test-size" id="test-size-value"></output>
+            </label>
+            <div class="tester-actions">
+              <button type="button" id="next-line" class="line-button">Next sample</button>
+              <button type="button" id="restore-line" class="line-button" hidden>
+                Restore my text
+              </button>
+              <label class="check">Color <input id="test-color" type="checkbox" checked></label>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="rules" id="marks-section" aria-labelledby="rules-heading">
+        <div class="band">
+          <h2 id="rules-heading">One mark changes the rest of the line</h2>
+        </div>
+        <div class="mover band">
+          <div class="mover-line">
+            <span class="mover-slab" aria-hidden="true"></span>
+            <pre
+              id="moved"
+              class="tintline"
+              data-variable
+              data-language="javascript"
+            >tint("ink"//, 42)</pre>
+            <input
+              type="range"
+              id="mover"
+              class="js"
+              min="0"
+              max="15"
+              value="10"
+              aria-label="Position of the mark"
+              hidden
+            >
+          </div>
+          <div class="mover-bottom">
+            <fieldset class="chips js" aria-label="Mark to move" hidden>
+              <button type="button" value="//" aria-pressed="true" aria-label="Slashes">//</button>
+              <button type="button" value='"' aria-pressed="false" aria-label="Quote">"</button>
+            </fieldset>
+            <p id="moved-note">
+              <span class="js" hidden>Drag the white tile along the code. </span>The font reads each
+              character and its neighbors. Slashes inside a string stay part of the string.
+            </p>
+          </div>
+        </div>
+        <div class="band readings">
+          <div class="readings-text">
+            <h3>Same six letters</h3>
+            <p>A keyword, a string and a comment. The marks around the word decide.</p>
+            <button
+              type="button"
+              id="marks"
+              class="js"
+              role="switch"
+              aria-checked="true"
+              aria-controls="stack"
+              hidden
+            >
+              <span class="mark-track" aria-hidden="true"></span> Punctuation
             </button>
-            <label class="check">Color <input id="test-color" type="checkbox" checked></label>
+          </div>
+          <div class="stage">
+            <pre
+              id="stack"
+              class="stack tintline"
+              data-variable
+              data-language="javascript"
+            >   return
+  "return"
+// return</pre>
+            <ol class="tags" aria-hidden="true">
+              <li class="tag">Keyword</li>
+              <li class="tag">String</li>
+              <li class="tag">Comment</li>
+            </ol>
           </div>
         </div>
       </section>
@@ -171,7 +273,8 @@
         aria-label="Editable playground"
         data-theme="ink"
       >
-        <h2>Code editor</h2>
+        <div class="sweep" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h2>Paste some code</h2>
         <div class="editor-top js" hidden>
           <fieldset class="samples" aria-label="Example code">
             <button type="button" data-example="js" aria-pressed="true">JavaScript</button>
@@ -297,6 +400,80 @@ paint("Hello, world!", 2);</textarea>
             </label>
           </div>
         </div>
+        <fieldset class="palettes js" aria-label="Palettes" hidden>
+          <button
+            type="button"
+            class="tintline"
+            value="ink"
+            data-variable
+            data-language="javascript"
+            data-palette="ink"
+            aria-pressed="true"
+            aria-label="Ink palette"
+          >
+            tint("ink")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="paper"
+            data-variable
+            data-language="javascript"
+            data-palette="paper"
+            aria-pressed="false"
+            aria-label="Paper palette"
+          >
+            tint("paper")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="clay"
+            data-variable
+            data-language="javascript"
+            data-palette="clay"
+            aria-pressed="false"
+            aria-label="Clay palette"
+          >
+            tint("clay")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="lagoon"
+            data-variable
+            data-language="javascript"
+            data-palette="lagoon"
+            aria-pressed="false"
+            aria-label="Lagoon palette"
+          >
+            tint("lagoon")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="signal"
+            data-variable
+            data-language="javascript"
+            data-palette="signal"
+            aria-pressed="false"
+            aria-label="Signal palette"
+          >
+            tint("signal")
+          </button>
+          <button
+            type="button"
+            class="tintline"
+            value="duplex"
+            data-variable
+            data-language="javascript"
+            data-palette="duplex"
+            aria-pressed="false"
+            aria-label="Duplex palette"
+          >
+            tint("duplex")
+          </button>
+        </fieldset>
         <div class="notice" id="notice" role="status"></div>
         <div class="caption">
           <p id="editor-note">Type or paste code above. Everything stays in your browser.</p>
@@ -324,10 +501,10 @@ paint("Hello, world!", 2);</textarea>
       </section>
       <section class="glyphs band" id="glyphs" aria-labelledby="glyph-heading">
         <div class="section-head">
-          <h2 id="glyph-heading">Glyphs</h2>
+          <h2 id="glyph-heading">913 characters</h2>
           <p>
-            913 characters from Thin to Black.
-            <span class="js" hidden>Select a character to see its shape and copy it.</span>
+            Latin, Cyrillic, symbols and box drawing, from Thin to Black.
+            <span class="js" hidden>Select one to see its shape and copy it.</span>
           </p>
         </div>
         <div class="proof-controls js" hidden>
@@ -340,8 +517,8 @@ paint("Hello, world!", 2);</textarea>
           </fieldset>
           <label class="slider"
             >Weight
-            <input type="range" min="100" max="900" value="400" id="proof-weight">
-            <output for="proof-weight" id="weight-value">400</output>
+            <input type="range" min="100" max="900" value="700" id="proof-weight">
+            <output for="proof-weight" id="weight-value">700</output>
           </label>
         </div>
         <div class="browser">
@@ -363,60 +540,63 @@ paint("Hello, world!", 2);</textarea>
             &amp;@#$%/?!*+-_=()&lt;&gt;
           </section>
         </div>
-        <p class="lookalikes cells">0O 1lI i!j</p>
+        <p class="lookalikes">0O 1lI i!j</p>
         <p class="lookalikes-note">
           Similar characters keep their own shapes. The zero has a slash and the one has a flag.
         </p>
       </section>
-      <section class="inside band" id="inside" aria-labelledby="inside-heading">
-        <div class="section-head">
-          <h2 id="inside-heading">How it works</h2>
+      <section class="inside" id="inside" aria-labelledby="inside-heading">
+        <div class="section-head band">
+          <h2 id="inside-heading">Seven colors inside the font</h2>
           <p>
             OpenType rules read nearby characters. Then they swap each letter for a copy that points
             to one of seven palette colors.
           </p>
         </div>
-        <dl class="ledger">
-          <div>
-            <dt><span>0</span> Keyword</dt>
-            <dd class="tintline" data-language="javascript">return</dd>
-            <dd class="why">A word from the language list</dd>
-          </div>
-          <div>
-            <dt><span>1</span> String</dt>
-            <dd class="tintline" data-language="javascript">"mint"</dd>
-            <dd class="why">Between matching quotes</dd>
-          </div>
-          <div>
-            <dt><span>2</span> Comment</dt>
-            <dd class="tintline" data-language="javascript">// note</dd>
-            <dd class="why">From two slashes to the end of the line</dd>
-          </div>
-          <div>
-            <dt><span>3</span> Number</dt>
-            <dd class="tintline" data-language="javascript">0xFF6A4D</dd>
-            <dd class="why">Decimal, hex, octal and binary</dd>
-          </div>
-          <div>
-            <dt><span>4</span> Call</dt>
-            <dd class="tintline" data-language="javascript">paint()</dd>
-            <dd class="why">A name before a parenthesis</dd>
-          </div>
-          <div>
-            <dt><span>5</span> Type</dt>
-            <dd class="tintline" data-language="javascript">String</dd>
-            <dd class="why">A known type name</dd>
-          </div>
-          <div>
-            <dt><span>6</span> Value</dt>
-            <dd class="tintline" data-language="javascript">true</dd>
-            <dd class="why">A literal such as true or null</dd>
-          </div>
-        </dl>
-        <div class="details">
+        <div class="card" id="card">
+          <dl class="ledger">
+            <div>
+              <dt>Keyword</dt>
+              <dd class="token tintline" data-variable data-language="javascript">return</dd>
+              <dd class="why">A word from the language list</dd>
+            </div>
+            <div>
+              <dt>String</dt>
+              <dd class="token tintline" data-variable data-language="javascript">"mint"</dd>
+              <dd class="why">Between matching quotes</dd>
+            </div>
+            <div>
+              <dt>Comment</dt>
+              <dd class="token tintline" data-variable data-language="javascript">// note</dd>
+              <dd class="why">From // to the end of the line</dd>
+            </div>
+            <div>
+              <dt>Number</dt>
+              <dd class="token tintline" data-variable data-language="javascript">0xFF6A4D</dd>
+              <dd class="why">Decimal, hex, octal and binary</dd>
+            </div>
+            <div>
+              <dt>Call</dt>
+              <dd class="token tintline" data-variable data-language="javascript">paint()</dd>
+              <dd class="why">A name before a parenthesis</dd>
+            </div>
+            <div>
+              <dt>Type</dt>
+              <dd class="token tintline" data-variable data-language="javascript">String</dd>
+              <dd class="why">A known type name</dd>
+            </div>
+            <div>
+              <dt>Value</dt>
+              <dd class="token tintline" data-variable data-language="javascript">true</dd>
+              <dd class="why">A literal such as true or null</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="details band">
           <p>
             <strong>One font file</strong>The font draws each color from a built-in palette. No
             extra markup, tokenizer, or network service is required.
+            <a href="example.html">Try it without JavaScript</a>.
           </p>
           <p>
             <strong>Across lines</strong>The optional helper follows strings and comments across
@@ -430,14 +610,15 @@ paint("Hello, world!", 2);</textarea>
       </section>
       <section class="install band" id="install" aria-labelledby="install-heading">
         <div class="section-head">
-          <h2 id="install-heading">Install</h2>
+          <h2 id="install-heading">Take it</h2>
           <p>
             Free for personal and commercial projects under the
             <a href="OFL.txt">SIL Open Font License 1.1</a>.
           </p>
         </div>
         <a class="big-download" href="downloads/TintlineMono.zip" download
-          >Download family<span>ZIP</span></a
+          ><span class="wipes" aria-hidden="true"><i></i><i></i><i></i></span><b>Download</b
+          ><span class="big-meta">Free family, ZIP</span></a
         >
         <div class="install-layout">
           <div>
@@ -508,13 +689,10 @@ paint("Hello, world!", 2);</textarea>
       </section>
     </main>
     <footer class="band">
-      <p class="signoff" aria-hidden="true">Tintline Mono</p>
+      <p class="signoff" aria-hidden="true">
+        <b>T</b><b>i</b><b>n</b><b>t</b><b>l</b><b>i</b><b>n</b><b>e</b>
+      </p>
       <div class="credits">
-        <svg class="trio" aria-hidden="true" viewBox="0 0 40 28">
-          <path fill="#fa786c" d="M0 28 10 0h7L7 28Z" />
-          <path fill="#ffdf66" d="m11.5 28 10-28h7l-10 28Z" />
-          <path fill="#88ddbb" d="M23 28 33 0h7L30 28Z" />
-        </svg>
         <span
           >Tintline Mono v0.4.0<br><a href="https://github.com/LEO2822/tintline-mono"
             >GitHub</a

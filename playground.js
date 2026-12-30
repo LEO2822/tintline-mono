@@ -17,7 +17,9 @@ const snippet = document.getElementById("snippet");
 const formats = document.querySelector(".formats");
 const buttons = document.querySelectorAll("[data-example]");
 const more = document.getElementById("more");
+const tiles = document.querySelectorAll(".palettes button");
 const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
+const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const examples = {
   js: code.defaultValue,
@@ -299,6 +301,7 @@ function theme() {
   for (const [i, color] of swatches[active].entries()) {
     panel.style.setProperty(`--swatch-${i + 1}`, color);
   }
+  for (const tile of tiles) tile.setAttribute("aria-pressed", String(tile.value === active));
   updateSnippet();
 }
 
@@ -357,8 +360,26 @@ code.addEventListener("scroll", scheduleGutter);
 preview.addEventListener("scroll", scheduleGutter);
 showPreview.addEventListener("change", () => previewMode());
 window.addEventListener("resize", scheduleGutter);
-palette.addEventListener("change", theme);
+palette.addEventListener("change", () => {
+  theme();
+  if (still.matches) return;
+  // The new colors are already in place. The slashes only pass over them.
+  const lean = "skewX(-21.8deg)";
+  document.querySelector(".sweep").animate(
+    [
+      { visibility: "visible", transform: `translateX(-120vw) ${lean}` },
+      { visibility: "visible", transform: `translateX(220vw) ${lean}` },
+    ],
+    { duration: 700, easing: "cubic-bezier(0.4, 0, 0.3, 1)" },
+  );
+});
 darkMode.addEventListener("change", theme);
+for (const tile of tiles)
+  tile.addEventListener("click", () => {
+    if (palette.value === tile.value) return;
+    palette.value = tile.value;
+    palette.dispatchEvent(new Event("change"));
+  });
 size.addEventListener("input", typography);
 highlight.addEventListener("change", typography);
 multiline.addEventListener("change", typography);
@@ -431,22 +452,295 @@ window.addEventListener("pageshow", () => {
   }, 0);
 });
 
-function setWeight(section, value) {
-  section.style.setProperty("--weight", value);
-  if (section.classList.contains("vf") || section.hasAttribute("aria-busy")) return;
-  // Keep Regular on screen while the variable font loads.
-  const face = '1em "Tintline Mono VF"';
-  if (document.fonts.check(face)) {
-    section.classList.add("vf");
-    return;
+const poster = document.getElementById("poster");
+const slashes = [...poster.querySelectorAll(".slash")];
+const LEAN = 0.4; // The logo moves 8 units across for every 20 up.
+const spots = []; // Left edges at mid height, as a share of the poster width.
+const speeds = [0, 0, 0];
+let share = 0; // Width of one slash, as a share of the poster width.
+let held = -1;
+let finger = 0; // The pointer that holds the slash. Other fingers are ignored.
+let goal = null;
+let grabbed = 0;
+let tick = 0;
+let last = 0;
+
+// Read the slashes from the screen, so a grab during the entrance does not jump.
+function place() {
+  if (poster.classList.contains("placed")) return;
+  const box = poster.getBoundingClientRect();
+  share = slashes[0].offsetWidth / box.width;
+  for (const [i, slash] of slashes.entries()) {
+    const open = Number.parseFloat(slash.style.getPropertyValue("--open")) || 0;
+    const left = slash.getBoundingClientRect().left - box.left + open;
+    spots[i] = (left + (box.height * LEAN) / 2) / box.width;
   }
-  section.setAttribute("aria-busy", "true");
-  document.fonts
-    .load(face)
-    .then(() => section.classList.add("vf"))
-    .catch(() => showNotice("Variable font unavailable. Showing Regular."))
-    .finally(() => section.removeAttribute("aria-busy"));
+  poster.classList.add("placed");
 }
+
+function drawSlashes() {
+  for (const [i, slash] of slashes.entries()) {
+    slash.style.setProperty("--x", `${spots[i] * 100}cqw`);
+    slash.setAttribute("aria-valuenow", Math.round((spots[i] / (1 - share)) * 100));
+  }
+}
+
+// Every slash keeps room for its neighbors. A push moves them and passes on speed.
+function settle() {
+  const gap = share * 1.2;
+  const room = (i) => [i * gap, 1 - share - (slashes.length - 1 - i) * gap];
+  for (const i of spots.keys()) {
+    const [low, high] = room(i);
+    if (spots[i] > low && spots[i] < high) continue;
+    spots[i] = Math.min(high, Math.max(low, spots[i]));
+    speeds[i] *= -0.15;
+  }
+  const order = held === 0 ? [0, 1] : [1, 0];
+  for (const i of order) {
+    const overlap = spots[i] + gap - spots[i + 1];
+    if (overlap <= 0) continue;
+    const fixed = goal ? goal.index : held;
+    if (fixed <= i && fixed >= 0) spots[i + 1] += overlap;
+    else if (fixed > i) spots[i] -= overlap;
+    else {
+      spots[i] -= overlap / 2;
+      spots[i + 1] += overlap / 2;
+    }
+    if (speeds[i] > speeds[i + 1])
+      [speeds[i], speeds[i + 1]] = [speeds[i + 1] * 0.9, speeds[i] * 0.9];
+  }
+}
+
+function step(now) {
+  const time = Math.min(0.032, (now - last) / 1000);
+  last = now;
+  for (const i of spots.keys()) {
+    if (i === held) continue;
+    if (goal?.index === i) {
+      spots[i] += (goal.spot - spots[i]) * (1 - Math.exp(-time * 9));
+      if (Math.abs(goal.spot - spots[i]) < 0.001) goal = null;
+      continue;
+    }
+    spots[i] += speeds[i] * time;
+    speeds[i] *= Math.exp(-time * 2.4);
+  }
+  settle();
+  drawSlashes();
+  const moving = Boolean(goal) || speeds.some((speed) => Math.abs(speed) > 0.01);
+  tick = moving ? requestAnimationFrame(step) : 0;
+  poster.classList.toggle("moving", moving);
+}
+
+// Go to the end of the movement at once.
+function rest() {
+  cancelAnimationFrame(tick);
+  tick = 0;
+  if (goal) spots[goal.index] = goal.spot;
+  settle();
+  goal = null;
+  speeds.fill(0);
+  poster.classList.remove("moving");
+  drawSlashes();
+}
+
+function roll() {
+  if (still.matches) rest();
+  else if (!tick) {
+    last = performance.now();
+    poster.classList.add("moving");
+    tick = requestAnimationFrame(step);
+  }
+}
+
+function pointed(event) {
+  const box = poster.getBoundingClientRect();
+  // Undo the lean, so the whole parallelogram answers to a finger.
+  return (event.clientX - box.left + LEAN * (event.clientY - box.top - box.height / 2)) / box.width;
+}
+
+let trail = [];
+poster.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || held >= 0) return;
+  place();
+  const spot = pointed(event);
+  const away = (i) => Math.abs(spots[i] + share / 2 - spot);
+  held = [0, 1, 2].reduce((best, i) => (away(i) < away(best) ? i : best));
+  grabbed = spot - spots[held];
+  finger = event.pointerId;
+  goal = null;
+  speeds.fill(0);
+  trail = [[event.timeStamp, spot]];
+  poster.setPointerCapture(finger);
+});
+poster.addEventListener("pointermove", (event) => {
+  if (held < 0 || event.pointerId !== finger) return;
+  const spot = pointed(event);
+  if (!poster.classList.contains("held")) {
+    if (Math.abs(spot - trail[0][1]) * poster.clientWidth < 4) return;
+    poster.classList.add("held", "moving");
+  }
+  trail = [...trail.filter(([time]) => event.timeStamp - time < 80), [event.timeStamp, spot]];
+  const before = spots[held];
+  // Someone who grabs the gap pulls the nearest slash to the finger.
+  if (Math.abs(grabbed - share / 2) > share / 2) grabbed = share / 2;
+  spots[held] = spot - grabbed;
+  settle();
+  if (spots[held] === before) return;
+  drawSlashes();
+});
+for (const type of ["pointerup", "pointercancel"])
+  poster.addEventListener(type, (event) => {
+    if (held < 0 || event.pointerId !== finger) return;
+    const index = held;
+    held = -1;
+    if (poster.classList.contains("held")) {
+      poster.classList.remove("held");
+      const [time, spot] = trail[0];
+      const [end, stop] = trail.at(-1);
+      if (type === "pointerup" && event.timeStamp - end < 60 && end > time)
+        speeds[index] = Math.max(-3, Math.min(3, ((stop - spot) / (end - time)) * 1000));
+    } else if (type === "pointerup") {
+      // A tap brings the nearest slash to the finger, so nobody has to drag.
+      goal = { index, spot: pointed(event) - share / 2 };
+    }
+    roll();
+  });
+for (const [i, slash] of slashes.entries()) {
+  slash.tabIndex = 0;
+  slash.setAttribute("role", "slider");
+  slash.setAttribute("aria-label", `${["Coral", "Yellow", "Mint"][i]} slash`);
+  slash.setAttribute("aria-valuemin", 0);
+  slash.setAttribute("aria-valuemax", 100);
+  const at = Number(getComputedStyle(slash).getPropertyValue("--at")) / 100;
+  const free = 1 - slash.offsetWidth / poster.clientWidth;
+  slash.setAttribute("aria-valuenow", Math.round((at / free) * 100));
+  slash.addEventListener("keydown", (event) => {
+    const move = { ArrowLeft: -0.04, ArrowDown: -0.04, ArrowRight: 0.04, ArrowUp: 0.04 }[event.key];
+    const edge = { Home: 0, End: 1 }[event.key];
+    if (move === undefined && edge === undefined) return;
+    event.preventDefault();
+    place();
+    const from = goal?.index === i ? goal.spot : spots[i];
+    goal = { index: i, spot: Math.min(1 - share, Math.max(0, edge ?? from + move)) };
+    roll();
+  });
+}
+window.addEventListener("resize", () => {
+  if (!spots.length) return;
+  share = slashes[0].offsetWidth / poster.clientWidth;
+  roll();
+});
+poster.classList.add("live");
+
+// Scrolling opens the yellow slash until it becomes the yellow section below.
+// It also pulls the tint line across the seven colors.
+const card = document.getElementById("card");
+const tinted = document.createElement("div");
+tinted.className = "lens";
+tinted.setAttribute("aria-hidden", "true");
+tinted.append(card.firstElementChild.cloneNode(true));
+card.append(tinted);
+let scrolled = 0;
+let gone = false;
+function openPoster() {
+  const height = poster.clientHeight;
+  const width = poster.clientWidth;
+  const past = still.matches ? 0 : Math.min(height, Math.max(0, scrollY));
+  const open = Math.min(1, Math.max(0, past / (height * 0.8) - 0.1));
+  slashes[1].style.setProperty("--open", `${open ** 2 * (width + height * LEAN)}px`);
+  poster.classList.toggle("open", open > 0);
+  // The name leaves more slowly than the page, so it is still there when the color fills.
+  poster.style.translate = still.matches ? "" : `0 ${past * 0.4}px`;
+}
+function scrollLenses() {
+  scrolled = 0;
+  const left = gone;
+  gone = scrollY >= poster.clientHeight;
+  // Nothing in the poster moves while it is off the screen.
+  if (gone && tick) rest();
+  if (!gone || !left) openPoster();
+  const box = card.getBoundingClientRect();
+  if (box.top > innerHeight || box.bottom < 0) return;
+  const reach = box.height * LEAN;
+  const done = (innerHeight * 0.85 - box.top) / (innerHeight * 0.75);
+  const seen = still.matches ? 0.5 : Math.min(1, Math.max(0, done));
+  tinted.style.setProperty("--x", `${box.width + reach / 2 - seen * (box.width + reach)}px`);
+}
+function scheduleLenses() {
+  if (!scrolled) scrolled = requestAnimationFrame(scrollLenses);
+}
+window.addEventListener("scroll", scheduleLenses, { passive: true });
+window.addEventListener("resize", () => {
+  gone = false;
+  scheduleLenses();
+});
+still.addEventListener("change", () => {
+  // Keep the slashes where they are, so the entrance cannot play again.
+  place();
+  if (still.matches) {
+    rest();
+    for (const animation of document.getAnimations()) animation.cancel();
+  }
+  gone = false;
+  scheduleLenses();
+});
+scheduleLenses();
+
+const mover = document.getElementById("mover");
+const moved = document.getElementById("moved");
+const moverLine = moved.parentElement;
+const chips = document.querySelectorAll(".chips button");
+const sentence = moved.textContent.replace("//", "");
+let mark = "//";
+function moveMark() {
+  const at = Number(mover.value);
+  // One text node. The font finds the comment or the string by itself.
+  moved.textContent = sentence.slice(0, at) + mark + sentence.slice(at);
+  moverLine.style.setProperty("--i", at);
+  moverLine.style.setProperty("--span", mark.length);
+  mover.setAttribute("aria-valuetext", moved.textContent);
+}
+mover.addEventListener("input", moveMark);
+for (const chip of chips)
+  chip.addEventListener("click", () => {
+    mark = chip.value;
+    for (const other of chips) other.setAttribute("aria-pressed", String(other === chip));
+    moveMark();
+  });
+moveMark();
+// Show once that the mark moves. Any input takes over from where the mark is.
+let demo = 0;
+let home = 0;
+function stopDemo() {
+  demoView.disconnect();
+  clearInterval(demo);
+  demo = 0;
+}
+function endDemo() {
+  if (!demo) return;
+  stopDemo();
+  mover.value = home;
+  moveMark();
+}
+const demoView = new IntersectionObserver(
+  ([entry]) => {
+    if (demo && !entry.isIntersecting) endDemo();
+    if (demo || still.matches || entry.intersectionRatio < 0.98) return;
+    home = Number(mover.value);
+    mover.value = mover.max;
+    moveMark();
+    demo = setInterval(() => {
+      mover.value = Number(mover.value) - 1;
+      moveMark();
+      if (Number(mover.value) <= home) stopDemo();
+    }, 130);
+  },
+  { threshold: [0, 0.98] },
+);
+demoView.observe(moverLine);
+still.addEventListener("change", endDemo);
+for (const type of ["pointerdown", "keydown", "focusin", "input", "click"])
+  moverLine.parentElement.addEventListener(type, stopDemo);
 
 const stack = document.getElementById("stack");
 const marks = document.getElementById("marks");
@@ -480,19 +774,13 @@ const lineSamples = [
   'new Color("coral", 100)',
 ];
 
-for (const button of styles) button.style.setProperty("--own", button.value);
-for (const event of ["pointerenter", "focusin"]) {
-  tester
-    .querySelector(".styles")
-    .addEventListener(event, () => setWeight(tester, lineWeight.value), { once: true });
-}
+for (const button of styles) button.firstElementChild.style.fontWeight = button.value;
 
 function updateTester() {
   const name = weight.options[Math.round(lineWeight.value / 100) - 1].text;
   document.getElementById("test-weight-value").value = `${lineWeight.value} ${name}`;
   lineWeight.setAttribute("aria-valuetext", `${lineWeight.value}, ${name}`);
-  if (lineWeight.value !== "400" || tester.style.getPropertyValue("--weight"))
-    setWeight(tester, lineWeight.value);
+  tester.style.setProperty("--weight", lineWeight.value);
   for (const button of styles)
     button.setAttribute("aria-pressed", String(button.value === lineWeight.value));
   // Size is a share of the page width, so a line keeps its fit on any screen.
@@ -556,7 +844,7 @@ function expand(ranges) {
   });
 }
 
-function showGlyph(button) {
+function showGlyph(button, stamp = true) {
   const previous = alphabet.querySelector("[aria-current]");
   previous?.removeAttribute("aria-current");
   if (previous) previous.tabIndex = -1;
@@ -567,6 +855,14 @@ function showGlyph(button) {
   // The plate draws the dotted circle in CSS so a manual copy gets only the mark.
   specimen.toggleAttribute("data-combining", glyph !== button.textContent);
   specimen.textContent = glyph;
+  if (stamp) {
+    for (const animation of specimen.getAnimations()) animation.cancel();
+    if (!still.matches)
+      specimen.animate([{ fontWeight: 100 }, { fontWeight: proofWeight.value }], {
+        duration: 220,
+        easing: "ease-out",
+      });
+  }
   document.getElementById("codepoint").value = `U+${hex.padStart(4, "0")}`;
   document.getElementById("entity").textContent = `&#x${hex};`;
 }
@@ -591,7 +887,7 @@ function showSet(key) {
     }),
   );
   alphabet.scrollTop = 0;
-  showGlyph(alphabet.querySelector('[value="&"]') ?? alphabet.firstChild);
+  showGlyph(alphabet.querySelector('[value="&"]') ?? alphabet.firstChild, false);
 }
 
 function pickGlyph(event) {
@@ -610,9 +906,9 @@ for (const button of sets) button.addEventListener("click", () => showSet(button
 document.getElementById("copy-glyph").addEventListener("click", () => copy(specimen, glyph));
 
 function updateProof() {
+  for (const animation of specimen.getAnimations()) animation.cancel();
   document.getElementById("weight-value").value = proofWeight.value;
-  if (proofWeight.value !== "400" || proof.style.getPropertyValue("--weight"))
-    setWeight(proof, proofWeight.value);
+  proof.style.setProperty("--weight", proofWeight.value);
 }
 proofWeight.addEventListener("input", updateProof);
 showSet("latin");
@@ -622,5 +918,6 @@ window.addEventListener("pageshow", () => {
   setTimeout(() => {
     updateTester();
     updateProof();
+    moveMark();
   }, 0);
 });
