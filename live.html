@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tintline Mono / Offline editor</title>
+    <link rel="stylesheet" href="tintline.css">
+    <link rel="stylesheet" href="tintline-live.css">
+    <style>
+    body {
+      margin: clamp(1.25rem, 6vw, 4rem) auto;
+      width: min(92%, 56rem);
+      background: #f9f9f6;
+      color: #18191b;
+      font:
+        1rem / 1.5 system-ui,
+        sans-serif;
+    }
+    h1 {
+      margin: 0;
+      font:
+        400 clamp(1.8rem, 9.5vw, 5rem) / 1.2 "Tintline Mono",
+        monospace;
+      letter-spacing: -0.065em;
+    }
+    h1::after {
+      content: "";
+      display: inline-block;
+      width: 1.68em;
+      height: 0.68em;
+      margin-left: 0.42em;
+      transform: skew(-19deg);
+      background: linear-gradient(
+        90deg,
+        #ff6043 15%,
+        transparent 15% 17%,
+        #ffac26 17% 32%,
+        transparent 32% 34%,
+        #e6d940 34% 49%,
+        transparent 49% 51%,
+        #3cbb86 51% 66%,
+        transparent 66% 68%,
+        #4599f5 68% 83%,
+        transparent 83% 85%,
+        #9566ed 85%
+      );
+    }
+    p {
+      margin: 1rem 0 1.5rem;
+    }
+    #settings:not([hidden]) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+    button,
+    select,
+    label {
+      font:
+        500 0.9rem / 1.5 system-ui,
+        sans-serif;
+      color: inherit;
+      cursor: pointer;
+    }
+    button,
+    select {
+      border: 1px solid #d6d6d4;
+      border-radius: 0.45rem;
+      padding: 0.5rem;
+      background: white;
+    }
+    button {
+      margin-left: auto;
+      background: #18191b;
+      color: white;
+      min-width: 5rem;
+    }
+    label:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: auto;
+    }
+    input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: #18744d;
+    }
+    textarea,
+    :where(pre[contenteditable]),
+    :where(#preview) {
+      margin: 0;
+      overflow: auto;
+      box-sizing: border-box;
+      width: 100%;
+      height: clamp(18rem, 52vh, 40rem);
+      resize: vertical;
+      padding: clamp(0.75rem, 2vw, 1.5rem);
+      border: 1px solid #8888;
+      border-radius: 0.75rem;
+      font: 16px / 26px monospace;
+      tab-size: 4;
+    }
+    textarea:not([hidden]) {
+      display: block;
+    }
+    pre[contenteditable],
+    #preview {
+      white-space: pre;
+      overflow-wrap: normal;
+    }
+    #preview::after {
+      content: "";
+      display: inline-block;
+    }
+    :focus-visible {
+      outline: 2px solid #7342c5;
+      outline-offset: 3px;
+    }
+    details,
+    small {
+      display: block;
+      color: #525354;
+      font-size: 0.86rem;
+      margin-top: 1rem;
+    }
+    details pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      cursor: pointer;
+    }
+    .extra,
+    main:has(.tintline-layer:not([hidden])) .base {
+      display: none;
+    }
+    main:has(.tintline-layer:not([hidden])) .extra {
+      display: inline;
+    }
+    @media (pointer: coarse) {
+      select,
+      button,
+      label:not([hidden]) {
+        min-height: 2.75rem;
+        padding-inline: 0.35rem;
+      }
+    }
+    @media (pointer: coarse) and (max-width: 38rem) {
+      #settings:not([hidden]) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      select,
+      button,
+      label:not([hidden]) {
+        min-width: 0;
+        margin-left: 0;
+      }
+    }
+    @media (max-width: 450px) {
+      #settings:not([hidden]) {
+        gap: 0.4rem;
+      }
+      label:not([hidden]) {
+        margin-left: 0;
+      }
+    }
+    @media print {
+      #settings:not([hidden]),
+      small {
+        display: none;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tintline Mono</h1>
+      <p>Edit the sample or paste your own code. Your text stays on this device.</p>
+      <div id="settings" hidden>
+        <select id="language" aria-label="Code language">
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="python">Python</option>
+          <option value="rust">Rust</option>
+          <option value="sql">SQL</option>
+          <option value="mysql">MySQL</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="go">Go</option>
+          <option value="json">JSON</option>
+        </select>
+        <select id="theme" aria-label="Color palette">
+          <option value="ink">Ink</option>
+          <option value="paper">Paper</option>
+          <option value="clay">Clay</option>
+          <option value="lagoon">Lagoon</option>
+          <option value="signal">Signal</option>
+          <option value="duplex">Duplex</option>
+          <option value="auto">System</option>
+        </select>
+        <label><input type="checkbox" id="multi" checked>Multiline</label>
+        <button hidden type="button" id="read" aria-controls="preview">Preview</button>
+      </div>
+      <div class="tintline-live">
+        <textarea
+          id="source"
+          data-fast-paste
+          class="tintline"
+          data-palette="ink"
+          data-language="javascript"
+          data-comments="c"
+          wrap="off"
+          spellcheck="false"
+          writingsuggestions="false"
+          autocapitalize="off"
+          autocorrect="off"
+          aria-label="Source"
+        >/* Inside a comment,
+   return "blue";
+   is still a comment. */
+
+function color() {
+  return "blue";
+}
+
+const note = `Line one
+return "blue";
+Line three`;</textarea>
+        <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to scroll this code. -->
+        <section id="preview" class="tintline" aria-label="Preview" hidden tabindex="0"></section>
+      </div>
+      <small>
+        <span class="base" role="status">The font is coloring the text on its own.</span>
+        <span class="extra">Multiline colors are on while you type.</span>
+        Copy your edits before closing.
+      </small>
+    </main>
+    <script src="tintline-editor.js"></script>
+    <script>
+    const code = document.getElementById("source");
+    const language = document.getElementById("language");
+    const multi = document.getElementById("multi");
+    const theme = document.getElementById("theme");
+    const settings = document.getElementById("settings");
+    const fine = matchMedia("(pointer: fine)");
+    const read = document.getElementById("read");
+    const preview = document.getElementById("preview");
+    const base = document.querySelector(".base");
+    const fontOnly = base.textContent;
+    function view(show) {
+      const from = preview.hidden ? code : preview;
+      const to = show ? preview : code;
+      const top = from.scrollTop;
+      const left = from.scrollLeft;
+      if (show) {
+        const text = window.Tintline.sourceText(code);
+        const output = text !== null && window.Tintline.preview(text, language.value);
+        if (!output) {
+          if (code.hidden) view(false);
+          base.textContent = "This sample is too large to preview. The font still works.";
+          return;
+        }
+        preview.replaceChildren(output);
+        Object.assign(preview.dataset, code.dataset);
+      } else preview.replaceChildren();
+      code.hidden = show;
+      preview.hidden = !show;
+      multi.disabled = show;
+      to.scrollTop = top;
+      to.scrollLeft = left;
+      read.textContent = show ? "Edit" : "Preview";
+      base.textContent = show ? "Read-only preview with multiline colors." : fontOnly;
+    }
+    function sync() {
+      code.dataset.language = language.value;
+      code.dataset.comments =
+        { python: "python", sql: "sql", mysql: "sql", rust: "rust" }[language.value] ?? "c";
+      code.dataset.palette = theme.value;
+      code.dataset.multiline = multi.checked ? "on" : "off";
+      multi.parentElement.hidden = !window.Tintline;
+      read.hidden = fine.matches || !window.Tintline;
+      view(!read.hidden && !preview.hidden);
+    }
+    read.addEventListener("click", () => view(preview.hidden));
+    code.addEventListener("input", () => {
+      if (!read.hidden && base.textContent !== fontOnly) base.textContent = fontOnly;
+    });
+    settings.hidden = false;
+    settings.addEventListener("change", sync);
+    fine.addEventListener("change", sync);
+    window.addEventListener("pageshow", () => setTimeout(sync, 0));
+    sync();
+    </script>
+  </body>
+</html>

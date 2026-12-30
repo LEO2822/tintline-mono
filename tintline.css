@@ -1,0 +1,235 @@
+@font-face {
+  font-family: "Tintline Mono";
+  src: url("./fonts/TintlineMono-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tintline Mono";
+  src: url("./fonts/TintlineMono-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tintline Mono VF";
+  src: url("./fonts/TintlineMono-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tintline ASCII";
+  src: url("./fonts/TintlineMono-ASCII.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tintline Latin";
+  src: url("./fonts/TintlineMono-Latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-palette-values --tintline-clay {
+  font-family: "Tintline Mono", "Tintline Mono VF", "Tintline ASCII", "Tintline Latin";
+  base-palette: 3;
+}
+
+@font-palette-values --tintline-lagoon {
+  font-family: "Tintline Mono", "Tintline Mono VF", "Tintline ASCII", "Tintline Latin";
+  base-palette: 4;
+}
+
+@font-palette-values --tintline-signal {
+  font-family: "Tintline Mono", "Tintline Mono VF", "Tintline ASCII", "Tintline Latin";
+  base-palette: 5;
+}
+
+.tintline {
+  --tintline-doc: 0;
+  font-family: "Tintline Mono", ui-monospace, monospace;
+  font-kerning: none;
+  font-synthesis: none;
+  letter-spacing: normal;
+  font-feature-settings: "calt" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tintline[data-subset="ascii"] {
+  font-family: "Tintline ASCII", ui-monospace, monospace;
+}
+
+.tintline[data-subset="latin"] {
+  font-family: "Tintline Latin", ui-monospace, monospace;
+}
+
+.tintline[data-variable] {
+  font-family: "Tintline Mono VF", ui-monospace, monospace;
+}
+
+.tintline[data-palette] {
+  color: var(--tintline-ink, inherit);
+}
+
+.tintline[data-palette="paper"],
+.tintline[data-palette="auto"] {
+  font-palette: light;
+  background-color: #fff;
+  --tintline-ink: #24232a;
+}
+
+.tintline[data-palette="ink"] {
+  font-palette: dark;
+  background-color: #17191d;
+  --tintline-ink: #eeedf1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tintline[data-palette="auto"] {
+    font-palette: dark;
+    background-color: #17191d;
+    --tintline-ink: #eeedf1;
+  }
+}
+
+.tintline[data-palette="clay"] {
+  font-palette: --tintline-clay;
+  background-color: #f8f7f2;
+  --tintline-ink: #342822;
+}
+
+.tintline[data-palette="lagoon"] {
+  font-palette: --tintline-lagoon;
+  background-color: #172236;
+  --tintline-ink: #ecf3ff;
+}
+
+.tintline[data-palette="signal"] {
+  font-palette: --tintline-signal;
+  background-color: #0b1118;
+  --tintline-ink: #fff;
+}
+
+.tintline[data-comments="python"],
+.tintline[data-language="python"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss01" 1;
+}
+
+.tintline[data-comments="doc"] {
+  --tintline-doc: 1;
+}
+
+.tintline[data-comments="doc"],
+.tintline[data-comments="c"],
+.tintline[data-language="json"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss08" var(--tintline-doc);
+}
+
+.tintline[data-language="javascript"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss08" var(--tintline-doc),
+    "ss09" 1;
+}
+
+.tintline[data-language="typescript"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss08" var(--tintline-doc),
+    "ss10" 1;
+}
+
+.tintline[data-language="c"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss08" var(--tintline-doc),
+    "ss11" 1;
+}
+
+.tintline[data-language="cpp"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss08" var(--tintline-doc),
+    "ss12" 1;
+}
+
+.tintline[data-language="go"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss08" var(--tintline-doc),
+    "ss13" 1;
+}
+
+.tintline[data-comments="rust"],
+.tintline[data-language="rust"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss02" 1,
+    "ss08" var(--tintline-doc),
+    "ss05" 1;
+}
+
+.tintline[data-comments="sql"],
+.tintline[data-language="mysql"],
+.tintline[data-language="sql"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss03" 1;
+}
+
+.tintline[data-comments="continue"] {
+  font-feature-settings:
+    "calt" 1,
+    "ss04" 1;
+}
+
+.tintline > code {
+  font-family: inherit;
+}
+
+.tintline [data-tintline="string"] {
+  font-feature-settings:
+    "calt" 0,
+    "ss06" 1;
+}
+
+.tintline [data-tintline="comment"] {
+  font-feature-settings:
+    "calt" 0,
+    "ss07" 1;
+}
+
+.tintline[data-highlight="off"],
+.tintline [data-tintline="plain"],
+.tintline[data-highlight="tokens"],
+.tintline[data-highlight="off"] [data-tintline] {
+  font-feature-settings: "calt" 0;
+}
+
+@media (forced-colors: active), print {
+  .tintline,
+  .tintline[data-comments],
+  .tintline[data-language],
+  .tintline [data-tintline] {
+    font-feature-settings: "calt" 0;
+  }
+
+  .tintline[data-palette] {
+    color: CanvasText;
+    background-color: Canvas;
+  }
+}

@@ -1,0 +1,54 @@
+.tintline-live {
+  position: relative;
+  --tintline-ink: CanvasText;
+}
+
+.tintline-layer {
+  display: none;
+}
+
+@media screen and (forced-colors: none) {
+  .tintline-live:has(> .tintline[data-language]) {
+    --tintline-live: 1;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  .tintline-live > .tintline[data-language] {
+    caret-color: var(--tintline-ink);
+    transition: none;
+  }
+
+  .tintline-live::selection,
+  .tintline-live > .tintline-layer:not([data-fill]) + .tintline[data-language]::selection {
+    background-color: #7099da42;
+  }
+
+  .tintline-live > .tintline-layer:not([hidden]):has(+ .tintline[data-language]) {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    contain: strict;
+  }
+
+  .tintline-layer > .tintline[data-palette] {
+    position: absolute;
+    white-space: pre;
+    text-align: left;
+    width: max-content;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+  }
+
+  .tintline-live > .tintline-layer:not([hidden], [data-fill]) + .tintline[data-language] {
+    font-feature-settings: "calt" 0;
+  }
+
+  .tintline-live > .tintline-layer:not([hidden]):has(> .tintline) + .tintline[data-language] {
+    color: transparent;
+  }
+}
