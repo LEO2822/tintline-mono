@@ -6,7 +6,7 @@ Tintline Mono highlights code in a plain text box or code block. The 48 KB Regul
 
 Free for personal and commercial use under the [SIL Open Font License](OFL.txt).
 
-[![Tintline Mono shows return as a red keyword, a green string and a gray comment.](tintline-mono.png)](https://leo2822.github.io/tintline-mono/#tester)
+[![Tintline Mono shows tint("line") above a comment. The letters get bolder across coral, yellow and mint stripes.](tintline-mono.png)](https://leo2822.github.io/tintline-mono/#tester)
 
 ## Try the same line in three places
 
