@@ -35,6 +35,7 @@ SITE = [
     *(path for path in FONTS if path.endswith(".woff2")),
     "index.html",
     "mark.svg",
+    "tintline-mono.png",
     "site.css",
     "playground.js",
     "tintline-live.js",

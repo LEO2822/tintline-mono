@@ -25,6 +25,21 @@ def gzip_size(data):
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_share_image_is_in_the_site_only(self):
+        name = "tintline-mono.png"
+        self.assertIn(name, SITE)
+        self.assertNotIn(name, BUNDLE)
+        image = (ROOT / name).read_bytes()
+        self.assertTrue(image.startswith(b"\x89PNG\r\n\x1a\n"))
+        html = (ROOT / "index.html").read_text()
+        self.assertIn(
+            f'property="og:image" content="https://leo2822.github.io/tintline-mono/{name}"',
+            html,
+        )
+        for key, offset in [("width", 16), ("height", 20)]:
+            value = int.from_bytes(image[offset : offset + 4], "big")
+            self.assertIn(f'property="og:image:{key}" content="{value}"', html)
+
     def test_optional_token_colors_match_the_font(self):
         css = (ROOT / "tintline-tokens.css").read_text()
         for name, _, colors in PALETTES:
