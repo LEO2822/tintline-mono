@@ -81,7 +81,11 @@ def check_size_transitions(page, state, *, paste):
             assert field.evaluate("""e=>!CSS.highlights?.size &&
                 document.getElementById('mirror').hidden &&
                 getComputedStyle(e).color!=='rgba(0, 0, 0, 0)'""")
+        look = field.evaluate("e=>[e.dataset.highlight,e.dataset.palette]")
         page.tap("#preview")
+        # Rebuilding or restyling thousands of hidden lines blocks the next tap.
+        assert field.evaluate("e=>e.clientHeight>200 && e.scrollHeight>9000")
+        assert field.evaluate("e=>[e.dataset.highlight,e.dataset.palette]") == look
         if size <= 65_536:
             state(page)
             assert page.locator("#result code").text_content() == source
@@ -91,6 +95,74 @@ def check_size_transitions(page, state, *, paste):
             assert page.locator("#save").is_disabled()
         page.tap("#edit")
         assert field.input_value() == source
+
+
+def check_hidden_pane(page, state, wait):
+    """The covered pane keeps its layout but nobody can reach it."""
+    field = page.locator("#source")
+    result = page.locator("#result")
+    field.fill(SAMPLE)
+    wait(page)
+    status = page.locator("#status")
+    top = status.evaluate("e=>e.getBoundingClientRect().top+scrollY")
+    for view, shown, covered in (
+        ("preview", "output", "input"),
+        ("edit", "input", "output"),
+    ):
+        page.tap("#" + view)
+        if view == "preview":
+            state(page)
+        assert page.locator("#" + shown).is_visible()
+        assert page.locator("#" + covered).is_hidden()
+        assert page.get_by_role("textbox").count() == (view == "edit")
+        assert page.get_by_role("region", name="Preview").count() == (view == "preview")
+        # The page below must not jump between the two views.
+        now = status.evaluate("e=>e.getBoundingClientRect().top+scrollY")
+        assert abs(now - top) < 1
+        assert page.evaluate(
+            """([shown,covered])=>{
+          const pane=document.getElementById(covered)
+          const box=pane.getBoundingClientRect()
+          for(const e of pane.querySelectorAll('textarea,input,[tabindex]')){
+            e.focus()
+            if(document.activeElement===e) return false
+          }
+          return box.height>200 && [.05,.5,.95].every(y=>{
+            const at=document.elementFromPoint(box.left+box.width/2,box.top+box.height*y)
+            return at?.closest('#'+shown)
+          })
+        }""",
+            [shown, covered],
+        )
+        page.locator("#" + view).focus()
+        for _ in range(4):
+            page.keyboard.press("Tab")
+            assert not page.evaluate(
+                "id=>document.getElementById(id).contains(document.activeElement)",
+                covered,
+            )
+    # Printing from Edit still prints only the code.
+    page.emulate_media(media="print")
+    assert result.is_visible() and field.is_hidden()
+    assert result.text_content() == SAMPLE
+    page.emulate_media(media="screen")
+    # A palette chosen in Preview reaches the field when it returns.
+    page.tap("#preview")
+    page.select_option("#palette", "paper")
+    page.tap("#edit")
+    wait(page)
+    check_rows(field, 1)
+    page.select_option("#palette", "ink")
+    # Leaving the narrow layout from Preview shows both panes in plain colors.
+    page.tap("#preview")
+    size = page.viewport_size
+    page.set_viewport_size({"width": 1050, "height": 700})
+    page.locator('#source[data-highlight="off"]').wait_for()
+    assert field.is_visible() and result.is_visible()
+    assert field.get_attribute("data-palette") is None
+    page.set_viewport_size(size)
+    page.tap("#edit")
+    wait(page)
 
 
 def check_scroll_edits(page, state, wait):

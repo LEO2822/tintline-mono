@@ -16,7 +16,11 @@ from checks.precision_safety import (
     check_worker_failure,
     delay_confirmation,
 )
-from checks.precision_touch import check_size_transitions, check_touch_input
+from checks.precision_touch import (
+    check_hidden_pane,
+    check_size_transitions,
+    check_touch_input,
+)
 from checks.touch import SAMPLE, check_rows
 from checks.web_fonts import contains
 from tintline.base import ROOT
@@ -179,6 +183,7 @@ def check_phone(browser, errors, *, paste=False):
         assert page.locator("#live").is_visible()
         wait_for_colors(page, "keyword")
         check_size_transitions(page, state, paste=paste)
+        check_hidden_pane(page, state, wait_for_colors)
         for sample in [SAMPLE, SAMPLE[:-2]]:
             field.fill(sample)
             state(page, "editing")

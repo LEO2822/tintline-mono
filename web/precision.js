@@ -175,9 +175,12 @@ function refresh(delay = 0) {
 
 function syncColors() {
   const active = editing() && enabled();
-  field.dataset.highlight = active ? "tokens" : "off";
-  if (active) field.dataset.palette = palette.value;
-  else field.removeAttribute("data-palette");
+  // A long field can take seconds to restyle. Leave it alone behind Preview.
+  if (editing() || !compact.matches) {
+    field.dataset.highlight = active ? "tokens" : "off";
+    if (active) field.dataset.palette = palette.value;
+    else field.removeAttribute("data-palette");
+  }
   paint?.(active ? savedTokens : null);
   if (dirty || (active && !savedTokens && field.textLength <= editLimit && save.disabled))
     refresh();

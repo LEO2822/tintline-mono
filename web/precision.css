@@ -373,11 +373,17 @@ summary {
   }
   #panes {
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     margin-top: 0.75rem;
+  }
+  /* Keep the hidden pane laid out. After display: none, Chromium can take
+     seconds to rebuild a long textarea. */
+  #panes > * {
+    grid-area: 1 / 1;
   }
   [data-view="edit"] #output,
   [data-view="preview"] #input {
-    display: none;
+    visibility: hidden;
   }
   .foot {
     margin-block: 0.8rem 1.25rem;
@@ -408,6 +414,7 @@ html:not([data-running]) :is(.tools, .tabs, #output, .intro, #device) {
 html:not([data-running]) #panes,
 html:not([data-running]) #panes #input {
   display: block;
+  visibility: visible;
 }
 @media print {
   header,
@@ -427,6 +434,7 @@ html:not([data-running]) #panes #input {
     display: block;
     height: auto;
     overflow: visible;
+    visibility: visible;
     border: 0;
   }
   #result pre {
