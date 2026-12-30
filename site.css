@@ -327,42 +327,67 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* Masthead */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--night);
+  color: var(--white);
+}
 .masthead nav {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
-  padding-top: 12px;
+  justify-content: space-between;
+  gap: 8px;
+  height: var(--nav);
 }
 .masthead a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
   text-decoration: none;
 }
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-self: start;
-  min-height: 44px;
+  gap: 12px;
   font-size: 19px;
+  font-weight: 800;
+}
+.brand span {
+  display: none;
+}
+.mark {
+  width: 42px;
+  height: 26px;
+  overflow: visible;
+}
+.mark path {
+  fill: var(--coral);
+}
+.mark path + path {
+  fill: var(--yellow);
+}
+.mark path + path + path {
+  fill: var(--mint);
 }
 .nav-links {
-  grid-row: 2;
-  grid-column: 1 / -1;
   display: flex;
-  justify-content: space-between;
+  flex: 1;
+  justify-content: space-evenly;
+  font-weight: 600;
 }
 .nav-links a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
+  padding-inline: 4px;
 }
 .button {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 16px;
-  background: var(--ink);
-  color: var(--paper);
+  justify-content: center;
+  min-width: 44px;
+}
+.button span {
+  display: none;
+}
+.button .icon {
+  width: 24px;
+  height: 24px;
 }
 
 /* Opening lines */
@@ -1100,6 +1125,17 @@ footer {
   }
 }
 
+@media (max-width: 350px) {
+  .masthead nav {
+    gap: 0;
+  }
+  .nav-links {
+    font-size: 14px;
+  }
+  .nav-links a {
+    padding-inline: 2px;
+  }
+}
 @media (min-width: 620px) {
   :root {
     --plate: calc(var(--c) * 5);
@@ -1133,23 +1169,21 @@ footer {
   body {
     font-size: 16px;
   }
-  .masthead nav,
+  .brand span,
+  .button span {
+    display: inline;
+  }
+  .nav-links {
+    flex: none;
+    gap: 36px;
+  }
+  .button {
+    gap: 10px;
+    font-weight: 700;
+  }
   .intro {
     grid-template-columns: calc(var(--c) * 3) calc(var(--c) * 4) calc(var(--c) * 3);
   }
-  .masthead nav {
-    padding-block: 12px;
-    border-bottom: 1px solid var(--rule);
-  }
-  .nav-links {
-    grid-area: auto;
-    justify-content: start;
-    gap: 28px;
-  }
-  .button {
-    justify-self: end;
-  }
-
   .stage {
     display: grid;
     padding-block: 1.6vw 1.4vw;

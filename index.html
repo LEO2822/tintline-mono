@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Tintline Mono · Syntax highlighting in a font</title>
     <meta
       name="description"
       content="Try Tintline Mono, a free monospaced font that colors code as you type. Download desktop and web fonts for personal or commercial work."
     >
-    <meta name="theme-color" content="#f2efe6">
+    <meta name="theme-color" content="#19191a">
     <link rel="canonical" href="https://leo2822.github.io/tintline-mono/">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://leo2822.github.io/tintline-mono/">
@@ -47,14 +47,22 @@
     <header class="masthead">
       <nav class="band" aria-label="Main">
         <a class="brand" href="#top" aria-label="Tintline home">
-          <img src="mark.svg" alt="" width="32" height="32">Tintline
+          <svg class="mark" viewBox="4 10 32 20" aria-hidden="true">
+            <path d="M4 30 12 10h6l-8 20Z" />
+            <path d="m13 30 8-20h6l-8 20Z" />
+            <path d="m22 30 8-20h6l-8 20Z" />
+          </svg><span>Tintline</span>
         </a>
         <div class="nav-links">
-          <a href="#tester">Tester</a><a href="#playground">Editor</a><a href="#glyphs">Glyphs</a
+          <a href="#tester">Type</a><a href="#playground">Code</a><a href="#glyphs">Glyphs</a
           ><a href="#install">Install</a>
         </div>
-        <a class="button" href="downloads/TintlineMono.zip" download
-          ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download</a
+        <a
+          class="button"
+          href="downloads/TintlineMono.zip"
+          download
+          aria-label="Download the family"
+          ><svg class="icon" aria-hidden="true"><use href="#down" /></svg><span>Download</span></a
         >
       </nav>
     </header>
