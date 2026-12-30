@@ -531,15 +531,21 @@ function step(now) {
   poster.classList.toggle("moving", moving);
 }
 
+// Go to the end of the movement at once.
+function rest() {
+  cancelAnimationFrame(tick);
+  tick = 0;
+  if (goal) spots[goal.index] = goal.spot;
+  settle();
+  goal = null;
+  speeds.fill(0);
+  poster.classList.remove("moving");
+  drawSlashes();
+}
+
 function roll() {
-  if (still.matches) {
-    if (goal) spots[goal.index] = goal.spot;
-    settle();
-    goal = null;
-    speeds.fill(0);
-    poster.classList.remove("moving");
-    drawSlashes();
-  } else if (!tick) {
+  if (still.matches) rest();
+  else if (!tick) {
     last = performance.now();
     poster.classList.add("moving");
     tick = requestAnimationFrame(step);
@@ -635,15 +641,24 @@ tinted.setAttribute("aria-hidden", "true");
 tinted.append(card.firstElementChild.cloneNode(true));
 card.append(tinted);
 let scrolled = 0;
-function scrollLenses() {
-  scrolled = 0;
+let gone = false;
+function openPoster() {
   const height = poster.clientHeight;
   const width = poster.clientWidth;
-  const open = still.matches ? 0 : Math.min(1, Math.max(0, scrollY / (height * 0.8) - 0.1));
+  const past = still.matches ? 0 : Math.min(height, Math.max(0, scrollY));
+  const open = Math.min(1, Math.max(0, past / (height * 0.8) - 0.1));
   slashes[1].style.setProperty("--open", `${open ** 2 * (width + height * LEAN)}px`);
   poster.classList.toggle("open", open > 0);
   // The name leaves more slowly than the page, so it is still there when the color fills.
-  poster.style.translate = still.matches ? "" : `0 ${Math.max(0, scrollY) * 0.4}px`;
+  poster.style.translate = still.matches ? "" : `0 ${past * 0.4}px`;
+}
+function scrollLenses() {
+  scrolled = 0;
+  const left = gone;
+  gone = scrollY >= poster.clientHeight;
+  // Nothing in the poster moves while it is off the screen.
+  if (gone && tick) rest();
+  if (!gone || !left) openPoster();
   const box = card.getBoundingClientRect();
   if (box.top > innerHeight || box.bottom < 0) return;
   const reach = box.height * LEAN;
@@ -655,8 +670,20 @@ function scheduleLenses() {
   if (!scrolled) scrolled = requestAnimationFrame(scrollLenses);
 }
 window.addEventListener("scroll", scheduleLenses, { passive: true });
-window.addEventListener("resize", scheduleLenses);
-still.addEventListener("change", scheduleLenses);
+window.addEventListener("resize", () => {
+  gone = false;
+  scheduleLenses();
+});
+still.addEventListener("change", () => {
+  // Keep the slashes where they are, so the entrance cannot play again.
+  place();
+  if (still.matches) {
+    rest();
+    for (const animation of document.getAnimations()) animation.cancel();
+  }
+  gone = false;
+  scheduleLenses();
+});
 scheduleLenses();
 
 const mover = document.getElementById("mover");
@@ -681,32 +708,39 @@ for (const chip of chips)
     moveMark();
   });
 moveMark();
-// Show once that the mark moves. Any input takes over.
-if (!still.matches) {
-  let timer = 0;
-  const stop = () => clearInterval(timer);
-  const seen = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      seen.disconnect();
-      const end = Number(mover.value);
-      mover.value = mover.max;
-      moveMark();
-      timer = setInterval(() => {
-        mover.value = Number(mover.value) - 1;
-        moveMark();
-        if (Number(mover.value) <= end) stop();
-      }, 130);
-    },
-    { threshold: 1 },
-  );
-  seen.observe(moverLine);
-  for (const type of ["pointerdown", "keydown"])
-    mover.addEventListener(type, () => {
-      seen.disconnect();
-      stop();
-    });
+// Show once that the mark moves. Any input takes over from where the mark is.
+let demo = 0;
+let home = 0;
+function stopDemo() {
+  demoView.disconnect();
+  clearInterval(demo);
+  demo = 0;
 }
+function endDemo() {
+  if (!demo) return;
+  stopDemo();
+  mover.value = home;
+  moveMark();
+}
+const demoView = new IntersectionObserver(
+  ([entry]) => {
+    if (demo && !entry.isIntersecting) endDemo();
+    if (demo || still.matches || entry.intersectionRatio < 0.98) return;
+    home = Number(mover.value);
+    mover.value = mover.max;
+    moveMark();
+    demo = setInterval(() => {
+      mover.value = Number(mover.value) - 1;
+      moveMark();
+      if (Number(mover.value) <= home) stopDemo();
+    }, 130);
+  },
+  { threshold: [0, 0.98] },
+);
+demoView.observe(moverLine);
+still.addEventListener("change", endDemo);
+for (const type of ["pointerdown", "keydown", "focusin", "input", "click"])
+  moverLine.parentElement.addEventListener(type, stopDemo);
 
 const stack = document.getElementById("stack");
 const marks = document.getElementById("marks");

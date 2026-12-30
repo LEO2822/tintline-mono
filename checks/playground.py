@@ -330,6 +330,102 @@ def check_one_font(browser, url):
         page.close()
 
 
+def check_motion(browser, url):
+    """Movement ends off the screen, on request and when a person takes over."""
+    page = browser.new_page(viewport={"width": 390, "height": 760})
+    page.set_default_timeout(8000)
+    mover = page.locator("#mover")
+
+    def show_mark():
+        page.evaluate("""document.querySelector('.mover-line')
+          .scrollIntoView({block: 'center', behavior: 'instant'})""")
+
+    def start_demo():
+        page.goto(url)
+        show_mark()
+        page.wait_for_function("document.querySelector('#mover').value === '14'")
+
+    def value_holds():
+        value = mover.input_value()
+        page.wait_for_timeout(400)
+        assert mover.input_value() == value
+        return value
+
+    try:
+        start_demo()
+        page.wait_for_function("document.querySelector('#mover').value === '10'")
+        assert value_holds() == "10"
+
+        # A chip takes the mark where it is. The demonstration does not come back.
+        start_demo()
+        page.get_by_role("button", name="Quote").click()
+        assert int(value_holds()) > 10
+        assert page.locator("#moved").text_content().count('"') == 3
+        page.evaluate("scrollTo(0, 0)")
+        page.wait_for_timeout(100)
+        show_mark()
+        value_holds()
+
+        start_demo()
+        box = mover.bounding_box()
+        page.mouse.move(box["x"] + 4, box["y"] + box["height"] / 2)
+        page.mouse.down()
+        assert value_holds() != "10"
+        page.mouse.up()
+
+        # It ends in its first position when the tile leaves the screen.
+        start_demo()
+        page.evaluate("scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_function("document.querySelector('#mover').value === '10'")
+        assert value_holds() == "10"
+
+        # Scrolling below the poster changes nothing in it.
+        page.evaluate("""() => {
+          window.changes = 0
+          new MutationObserver(list => changes += list.length)
+            .observe(document.querySelector('.poster'), {attributes: true, subtree: true})
+        }""")
+        for y in (3000, 3400, 5000):
+            page.evaluate("y => scrollTo(0, y)", y)
+            page.wait_for_timeout(60)
+        assert page.evaluate("changes") == 0
+
+        # A throw stops when the poster leaves the screen.
+        page.evaluate("scrollTo(0, 0)")
+        page.wait_for_function("!document.querySelector('#poster.open')")
+        wait_for_slashes(page)
+        slash = page.get_by_role("slider", name="Coral slash")
+        slash.press("End")
+        page.evaluate("scrollTo(0, 3000)")
+        page.wait_for_function("!document.querySelector('#poster.moving')")
+
+        # The system setting can change while the page is open.
+        start_demo()
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_function("document.querySelector('#mover').value === '10'")
+        value_holds()
+        page.evaluate("scrollTo(0, 200)")
+        page.wait_for_timeout(100)
+        assert not page.locator("#poster.open").count()
+        assert page.locator("#poster").evaluate("e => e.style.translate") == ""
+        assert page.evaluate("document.getAnimations().length") == 0
+        before = slash_edges(page)
+        page.emulate_media(reduced_motion="no-preference")
+        page.evaluate("scrollTo(0, 0)")
+        page.wait_for_function("!document.querySelector('#poster.open')")
+        assert page.evaluate("""!document.querySelector('#poster')
+          .getAnimations({subtree: true}).length""")
+        assert all(
+            abs(a[0] - b[0]) < 1 for a, b in zip(before, slash_edges(page), strict=True)
+        )
+        slash.press("End")
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_function("!document.querySelector('#poster.moving')")
+        assert lens_gap(page) < 0.6
+    finally:
+        page.close()
+
+
 def check_specimen(page):
     toggle = page.get_by_role("switch", name="Punctuation")
     hero = page.locator("#stack")
@@ -693,6 +789,7 @@ def main(names):
                 check_no_script(browser, url)
                 check_calm(browser, url)
                 check_one_font(browser, url)
+                check_motion(browser, url)
                 check_touch(browser, ROOT / "index.html", playground=True)
                 check_history(browser, ROOT)
                 for width in (1440, 768, 390, 320):
