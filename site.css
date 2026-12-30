@@ -966,18 +966,50 @@ input[type="range"]::-moz-range-thumb {
   background: var(--coral);
 }
 .big-download {
-  display: flex;
-  justify-content: space-between;
-  border-block: 1px solid var(--ink);
-  padding-block: 0.3em;
-  font-size: calc(var(--w) / 11.8);
-  line-height: 1.2;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0.08em 0.16em 0.14em;
+  background: var(--ink);
+  color: var(--white);
+  font-size: calc(var(--w) / 5.1);
+  line-height: 1;
   text-decoration: none;
+}
+.big-download b {
+  position: relative;
+  display: block;
+  font-weight: 850;
+}
+.big-meta {
+  position: relative;
+  display: block;
+  font-size: max(15px, 0.12em);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.wipes {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  display: flex;
+  width: 300%;
+  transform: translateX(-120%) skewX(calc(var(--lean) * -1));
+}
+.wipes > * {
+  flex: 1;
+  background: var(--yellow);
+}
+.wipes i:first-child {
+  background: var(--mint);
+}
+.wipes i:last-child {
+  background: var(--coral);
 }
 .install-layout {
   display: grid;
-  gap: 36px;
-  margin-top: clamp(32px, 4vw, 72px);
+  gap: 40px;
+  margin-top: clamp(40px, 5vw, 88px);
 }
 .install-layout > * {
   min-width: 0;
@@ -993,15 +1025,19 @@ input[type="range"]::-moz-range-thumb {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 48px;
   cursor: pointer;
+}
+.formats [type="radio"] {
+  width: 18px;
+  height: 18px;
 }
 .snippet {
   display: flex;
   align-items: flex-start;
-  margin: 8px 0 36px;
+  margin: 8px 0 40px;
   padding: 8px;
-  background: var(--paper);
+  background: var(--white);
 }
 .snippet pre {
   flex: 1;
@@ -1015,51 +1051,67 @@ input[type="range"]::-moz-range-thumb {
 .snippet .icon-button {
   flex: none;
 }
-.downloads {
-  border-bottom: 1px solid var(--ink);
-}
 .downloads a {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 46px;
-  border-top: 1px solid var(--ink);
+  min-height: 48px;
+  border-bottom: 1px solid var(--ink);
+  font-weight: 600;
   text-decoration: none;
 }
 .samples button:hover,
 .samples [aria-pressed="true"] {
   color: var(--fg);
 }
-.proof-controls button:hover,
 .proof-controls [aria-pressed="true"] {
-  box-shadow: inset 0 -2px var(--ink);
-}
-.vf .styles button {
-  font-weight: var(--own);
-}
-.styles button:hover,
-.styles [aria-pressed="true"] {
-  box-shadow: inset 0 5px var(--ink);
+  box-shadow: inset 0 -4px var(--ink);
 }
 
 footer {
-  background: var(--ink);
-  color: var(--paper);
-  padding-block: clamp(28px, 3vw, 56px) 40px;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--white);
+  padding-block: clamp(48px, 6vw, 112px) calc(40px + env(safe-area-inset-bottom, 0px));
 }
 .signoff {
-  font-size: calc(var(--w) / 7.8);
-  line-height: 1.2;
+  font-size: calc(var(--w) / 4.8);
+  line-height: 1;
   white-space: nowrap;
+}
+.signoff b {
+  font-weight: 100;
+}
+.signoff b:nth-child(2) {
+  font-weight: 200;
+}
+.signoff b:nth-child(3) {
+  font-weight: 300;
+}
+.signoff b:nth-child(4) {
+  font-weight: 400;
+}
+.signoff b:nth-child(5) {
+  font-weight: 550;
+}
+.signoff b:nth-child(6) {
+  font-weight: 700;
+}
+.signoff b:nth-child(7) {
+  font-weight: 800;
+}
+.signoff b:nth-child(8) {
+  font-weight: 900;
 }
 .credits {
   display: grid;
   gap: 18px;
   margin-top: 28px;
 }
-.trio {
-  width: 54px;
+.credits a {
+  display: inline-block;
+  padding-block: 4px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1086,9 +1138,24 @@ footer {
     color: var(--ink);
   }
   .big-download:hover {
-    background: var(--ink);
-    color: var(--coral);
+    color: var(--ink);
   }
+  .big-download:hover .wipes {
+    transform: translateX(-20%) skewX(calc(var(--lean) * -1));
+  }
+}
+:is(.cta, .line-button, .chips button, .styles button, .icon-button, .button):active {
+  scale: 0.95;
+}
+.alphabet button:active {
+  background: var(--white);
+  color: var(--ink);
+}
+.big-download:active {
+  color: var(--ink);
+}
+.big-download:active .wipes {
+  transform: translateX(-20%) skewX(calc(var(--lean) * -1));
 }
 @media (prefers-reduced-motion: no-preference) {
   .mark:hover path {
@@ -1119,6 +1186,12 @@ footer {
       scale 0.12s ease-out,
       background-color 0.16s,
       color 0.16s;
+  }
+  .wipes {
+    transition: transform 0.55s var(--ease);
+  }
+  .big-download {
+    transition: color 0.2s 0.05s;
   }
 }
 
@@ -1275,16 +1348,12 @@ footer {
     grid-template-columns: repeat(3, 1fr);
     gap: calc(var(--c) / 2);
   }
-  .big-download {
-    font-size: calc(var(--c) / 1.2);
-  }
   .install-layout {
     grid-template-columns: calc(var(--c) * 5) calc(var(--c) * 4);
     gap: var(--c);
   }
   .credits {
-    grid-template-columns: calc(var(--c) * 3) calc(var(--c) * 4) calc(var(--c) * 3);
-    gap: 0;
+    grid-template-columns: 1fr 1fr;
   }
 }
 @media (forced-colors: active) {
