@@ -180,6 +180,7 @@ def check_no_script(browser, url):
         ):
             assert page.locator(selector).is_hidden(), selector
         assert page.locator("#stack").is_visible()
+        assert page.locator(".ledger div:visible").count() == 7
         assert page.locator(".masthead [download]").is_visible()
         assert page.locator("#test").is_editable()
         assert page.locator("#code").is_editable()

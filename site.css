@@ -42,18 +42,6 @@
     1 #0a7a4f,
     2 #857c6b;
 }
-@font-palette-values --site-deep {
-  font-family: "Tintline Mono", "Tintline Mono VF";
-  base-palette: 1;
-  override-colors:
-    0 #b3200f,
-    1 #0a5c3e,
-    2 #5f5930,
-    3 #1f3fc4,
-    4 #7a1fa0,
-    5 #7d3c00,
-    6 #00596b;
-}
 /* Large type on each brand color. Every color that the page uses has at least 3:1
    contrast. Coral only shows a call, a string and a comment. */
 @font-palette-values --on-coral {
@@ -931,39 +919,46 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 14px;
 }
 
-/* How it works */
+/* How it works. The tint line crosses the seven rows while the page scrolls. */
 .inside {
-  background: var(--mint);
+  background: var(--night);
+  color: var(--white);
+}
+.card {
+  position: relative;
+  overflow: hidden;
+  container: card / inline-size;
+}
+.ledger {
+  width: 100cqw;
 }
 .ledger div {
   display: grid;
-  grid-template-columns: 4fr 6fr;
+  grid-template-columns: 1fr auto;
   align-items: baseline;
   gap: 0 16px;
-  padding-block: 10px 6px;
-  border-top: 1px solid var(--ink);
+  padding: 12px calc((100cqw - var(--w)) / 2) 14px;
 }
-.ledger .tintline {
-  grid-row: 2;
+.ledger .token {
+  grid-row: 1;
   grid-column: 1 / -1;
-  font-size: calc(var(--w) / 6);
-  line-height: 1.2;
+  font-size: calc(var(--w) / 5.2);
+  font-weight: 800;
+  line-height: 1.1;
   white-space: pre;
-  font-palette: --site-deep;
+  font-palette: dark;
 }
-.ledger dt span {
-  margin-right: 1ch;
+.ledger dt {
+  font-weight: 800;
+}
+.ledger .why {
+  font-size: 14px;
+  text-align: right;
 }
 .details {
   display: grid;
-  gap: 28px;
-  padding-top: clamp(28px, 4vw, 72px);
-  border-top: 1px solid var(--ink);
-}
-.details strong {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 19px;
+  gap: 32px;
+  padding-top: clamp(40px, 5vw, 88px);
 }
 
 /* Install */
@@ -1264,21 +1259,21 @@ footer {
     max-height: calc(var(--plate) * 1.1);
   }
   .ledger div {
-    grid-template-columns: calc(var(--c) * 3) calc(var(--c) * 4) calc(var(--c) * 3);
+    grid-template-columns: calc(var(--c) * 1.8) calc(var(--c) * 5) calc(var(--c) * 3.2);
     gap: 0;
-    padding-block: 4px;
+    padding-block: 6px 10px;
   }
-  .ledger .tintline {
+  .ledger .token {
     grid-area: auto;
-    font-size: calc(var(--c) / 1.31);
-    line-height: 1.15;
+    font-size: calc(var(--c) / 1.1);
+  }
+  .ledger .why {
+    font-size: inherit;
+    text-align: left;
   }
   .details {
-    grid-template-columns: calc(var(--c) * 3) calc(var(--c) * 4) calc(var(--c) * 3);
-    gap: 0;
-  }
-  .details p:not(:last-child) {
-    padding-right: calc(var(--c) / 2);
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(var(--c) / 2);
   }
   .big-download {
     font-size: calc(var(--c) / 1.2);

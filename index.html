@@ -394,55 +394,58 @@ paint("Hello, world!", 2);</textarea>
           Similar characters keep their own shapes. The zero has a slash and the one has a flag.
         </p>
       </section>
-      <section class="inside band" id="inside" aria-labelledby="inside-heading">
-        <div class="section-head">
-          <h2 id="inside-heading">How it works</h2>
+      <section class="inside" id="inside" aria-labelledby="inside-heading">
+        <div class="section-head band">
+          <h2 id="inside-heading">Seven colors inside the font</h2>
           <p>
             OpenType rules read nearby characters. Then they swap each letter for a copy that points
             to one of seven palette colors.
           </p>
         </div>
-        <dl class="ledger">
-          <div>
-            <dt><span>0</span> Keyword</dt>
-            <dd class="tintline" data-language="javascript">return</dd>
-            <dd class="why">A word from the language list</dd>
-          </div>
-          <div>
-            <dt><span>1</span> String</dt>
-            <dd class="tintline" data-language="javascript">"mint"</dd>
-            <dd class="why">Between matching quotes</dd>
-          </div>
-          <div>
-            <dt><span>2</span> Comment</dt>
-            <dd class="tintline" data-language="javascript">// note</dd>
-            <dd class="why">From two slashes to the end of the line</dd>
-          </div>
-          <div>
-            <dt><span>3</span> Number</dt>
-            <dd class="tintline" data-language="javascript">0xFF6A4D</dd>
-            <dd class="why">Decimal, hex, octal and binary</dd>
-          </div>
-          <div>
-            <dt><span>4</span> Call</dt>
-            <dd class="tintline" data-language="javascript">paint()</dd>
-            <dd class="why">A name before a parenthesis</dd>
-          </div>
-          <div>
-            <dt><span>5</span> Type</dt>
-            <dd class="tintline" data-language="javascript">String</dd>
-            <dd class="why">A known type name</dd>
-          </div>
-          <div>
-            <dt><span>6</span> Value</dt>
-            <dd class="tintline" data-language="javascript">true</dd>
-            <dd class="why">A literal such as true or null</dd>
-          </div>
-        </dl>
-        <div class="details">
+        <div class="card" id="card">
+          <dl class="ledger">
+            <div>
+              <dt>Keyword</dt>
+              <dd class="token tintline" data-variable data-language="javascript">return</dd>
+              <dd class="why">A word from the language list</dd>
+            </div>
+            <div>
+              <dt>String</dt>
+              <dd class="token tintline" data-variable data-language="javascript">"mint"</dd>
+              <dd class="why">Between matching quotes</dd>
+            </div>
+            <div>
+              <dt>Comment</dt>
+              <dd class="token tintline" data-variable data-language="javascript">// note</dd>
+              <dd class="why">From // to the end of the line</dd>
+            </div>
+            <div>
+              <dt>Number</dt>
+              <dd class="token tintline" data-variable data-language="javascript">0xFF6A4D</dd>
+              <dd class="why">Decimal, hex, octal and binary</dd>
+            </div>
+            <div>
+              <dt>Call</dt>
+              <dd class="token tintline" data-variable data-language="javascript">paint()</dd>
+              <dd class="why">A name before a parenthesis</dd>
+            </div>
+            <div>
+              <dt>Type</dt>
+              <dd class="token tintline" data-variable data-language="javascript">String</dd>
+              <dd class="why">A known type name</dd>
+            </div>
+            <div>
+              <dt>Value</dt>
+              <dd class="token tintline" data-variable data-language="javascript">true</dd>
+              <dd class="why">A literal such as true or null</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="details band">
           <p>
             <strong>One font file</strong>The font draws each color from a built-in palette. No
             extra markup, tokenizer, or network service is required.
+            <a href="example.html">Try it without JavaScript</a>.
           </p>
           <p>
             <strong>Across lines</strong>The optional helper follows strings and comments across
