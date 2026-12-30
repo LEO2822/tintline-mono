@@ -432,6 +432,55 @@ window.addEventListener("pageshow", () => {
   }, 0);
 });
 
+const mover = document.getElementById("mover");
+const moved = document.getElementById("moved");
+const moverLine = moved.parentElement;
+const chips = document.querySelectorAll(".chips button");
+const sentence = moved.textContent.replace("//", "");
+let mark = "//";
+function moveMark() {
+  const at = Number(mover.value);
+  // One text node. The font finds the comment or the string by itself.
+  moved.textContent = sentence.slice(0, at) + mark + sentence.slice(at);
+  moverLine.style.setProperty("--i", at);
+  moverLine.style.setProperty("--span", mark.length);
+  mover.setAttribute("aria-valuetext", moved.textContent);
+}
+mover.addEventListener("input", moveMark);
+for (const chip of chips)
+  chip.addEventListener("click", () => {
+    mark = chip.value;
+    for (const other of chips) other.setAttribute("aria-pressed", String(other === chip));
+    moveMark();
+  });
+moveMark();
+// Show once that the mark moves. Any input takes over.
+if (!still.matches) {
+  let timer = 0;
+  const stop = () => clearInterval(timer);
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      const end = Number(mover.value);
+      mover.value = mover.max;
+      moveMark();
+      timer = setInterval(() => {
+        mover.value = Number(mover.value) - 1;
+        moveMark();
+        if (Number(mover.value) <= end) stop();
+      }, 130);
+    },
+    { threshold: 1 },
+  );
+  seen.observe(moverLine);
+  for (const type of ["pointerdown", "keydown"])
+    mover.addEventListener(type, () => {
+      seen.disconnect();
+      stop();
+    });
+}
+
 const stack = document.getElementById("stack");
 const marks = document.getElementById("marks");
 const tags = document.querySelectorAll(".tag");
@@ -608,5 +657,6 @@ window.addEventListener("pageshow", () => {
   setTimeout(() => {
     updateTester();
     updateProof();
+    moveMark();
   }, 0);
 });

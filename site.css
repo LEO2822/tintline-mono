@@ -604,6 +604,98 @@ input[type="range"]::-moz-range-thumb {
 .rules h2 {
   max-width: 17ch;
 }
+.mover {
+  margin-top: clamp(32px, 4vw, 72px);
+}
+.mover-line {
+  position: relative;
+  height: calc(var(--cell) * 3.4);
+}
+#moved {
+  position: absolute;
+  inset: 0;
+  font-size: calc(var(--cell) / 0.6);
+  font-weight: 800;
+  line-height: calc(var(--cell) * 3.2);
+  font-palette: --on-mint;
+  white-space: pre;
+  pointer-events: none;
+}
+.mover-slab {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--cell) * (var(--i, 10) - 0.7));
+  width: calc(var(--cell) * (var(--span, 2) + 1.4));
+  background: var(--white);
+  clip-path: polygon(
+    calc(var(--cell) * 1.36) 0,
+    100% 0,
+    calc(100% - var(--cell) * 1.36) 100%,
+    0 100%
+  );
+}
+#mover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: calc(var(--cell) * (15 + var(--span, 2)));
+  height: 100%;
+  cursor: grab;
+}
+#mover:active {
+  cursor: grabbing;
+}
+#mover::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+#mover::-moz-range-track {
+  height: 100%;
+  background: none;
+}
+#mover::-webkit-slider-thumb {
+  width: calc(var(--cell) * var(--span, 2));
+  height: 100%;
+  margin: 0;
+  background: none;
+  clip-path: none;
+}
+#mover::-moz-range-thumb {
+  width: calc(var(--cell) * var(--span, 2));
+  height: 100%;
+  background: none;
+  clip-path: none;
+}
+#mover:focus-visible {
+  outline: 0;
+}
+.mover-line:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 8px;
+}
+.mover-bottom {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+}
+.chips button {
+  width: 76px;
+  height: 56px;
+  font-size: 28px;
+  font-weight: 800;
+  background: #19191a1f;
+}
+.chips [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+#moved-note {
+  max-width: 62ch;
+}
 .readings {
   display: grid;
   gap: 32px;
@@ -1414,6 +1506,11 @@ footer {
   .styles small {
     font-size: 15px;
   }
+  .mover-bottom {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 32px;
+  }
   .readings {
     grid-template-columns: calc(var(--c) * 2.6) 1fr;
     align-items: end;
@@ -1476,6 +1573,7 @@ footer {
 @media (forced-colors: active) {
   .slash,
   .hint,
+  .mover-slab,
   .wipes,
   .card .lens {
     display: none;
@@ -1514,6 +1612,7 @@ footer {
     border: 1px solid CanvasText;
   }
   .tester-line:has(:focus-visible),
+  .mover-line,
   .editor:focus-within {
     outline: 3px solid Highlight;
   }

@@ -130,6 +130,32 @@ def lens_gap(page):
     }""")
 
 
+def check_moving_mark(page):
+    mover = page.get_by_role("slider", name="Position of the mark")
+    text = page.locator("#moved")
+    mover.press("Home")
+    assert text.text_content() == '//tint("ink", 42)'
+    for _ in range(6):
+        mover.press("ArrowRight")
+    assert text.text_content() == 'tint("//ink", 42)'
+    assert mover.get_attribute("aria-valuetext") == text.text_content()
+    # The tile sits exactly under the two slashes.
+    page.wait_for_function("""() => {
+      const range = document.createRange()
+      const text = document.querySelector('#moved').firstChild
+      range.setStart(text, 6)
+      range.setEnd(text, 8)
+      const mark = range.getBoundingClientRect()
+      const tile = document.querySelector('.mover-slab').getBoundingClientRect()
+      return Math.abs(mark.left + mark.right - tile.left - tile.right) < 2.5
+    }""")
+    page.get_by_role("button", name="Quote").click()
+    assert text.text_content() == 'tint(""ink", 42)'
+    mover.press("End")
+    assert text.text_content() == 'tint("ink", 42)"'
+    page.get_by_role("button", name="Slashes").click()
+
+
 def check_specimen(page):
     toggle = page.get_by_role("switch", name="Punctuation")
     hero = page.locator("#stack")
@@ -191,11 +217,13 @@ def check_no_script(browser, url):
             "#next-line",
             "#test-weight",
             "#test-color",
+            "#mover",
         ):
             assert page.locator(selector).is_hidden(), selector
         assert page.locator("#stack").is_visible()
-        # The slashes and seven colors are plain markup.
+        # The slashes, the moved mark and all seven colors are plain markup.
         assert lens_gap(page) < 0.6
+        assert page.locator("#moved").text_content() == 'tint("ink"//, 42)'
         assert page.locator(".ledger div:visible").count() == 7
         assert page.locator(".masthead [download]").is_visible()
         assert page.locator("#test").is_editable()
@@ -402,6 +430,7 @@ def check(browser, width, url):
           lines.textContent.split('\\n').length < 30 &&
           Math.abs(lines.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) < 2
     }"""), (browser.version, width)
+    check_moving_mark(page)
     check_specimen(page)
     displayed = []
     for key in ["accents", "cyrillic", "symbols", "boxes", "latin"]:

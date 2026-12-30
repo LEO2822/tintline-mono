@@ -202,6 +202,37 @@
         <div class="band">
           <h2 id="rules-heading">One mark changes the rest of the line</h2>
         </div>
+        <div class="mover band">
+          <div class="mover-line">
+            <span class="mover-slab" aria-hidden="true"></span>
+            <pre
+              id="moved"
+              class="tintline"
+              data-variable
+              data-language="javascript"
+            >tint("ink"//, 42)</pre>
+            <input
+              type="range"
+              id="mover"
+              class="js"
+              min="0"
+              max="15"
+              value="10"
+              aria-label="Position of the mark"
+              hidden
+            >
+          </div>
+          <div class="mover-bottom">
+            <fieldset class="chips js" aria-label="Mark to move" hidden>
+              <button type="button" value="//" aria-pressed="true" aria-label="Slashes">//</button>
+              <button type="button" value='"' aria-pressed="false" aria-label="Quote">"</button>
+            </fieldset>
+            <p id="moved-note">
+              <span class="js" hidden>Drag the white tile along the code. </span>The font reads each
+              character and its neighbors. Slashes inside a string stay part of the string.
+            </p>
+          </div>
+        </div>
         <div class="band readings">
           <div class="readings-text">
             <h3>Same six letters</h3>
