@@ -8,6 +8,7 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from threading import Thread
 
+from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
 
 from checks.touch import check_history, check_touch
@@ -347,16 +348,34 @@ def check(browser, width, url):
           Math.abs(lines.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) < 2
     }"""), (browser.version, width)
     check_specimen(page)
+    displayed = []
     for key in ["accents", "cyrillic", "symbols", "boxes", "latin"]:
         button = page.locator(f"#sets [data-set={key}]")
         button.click()
         assert button.get_attribute("aria-pressed") == "true"
         alphabet = page.locator(".alphabet")
         assert alphabet.get_attribute("data-set") == key
+        displayed.extend(
+            alphabet.locator("button").evaluate_all("bs=>bs.map(b=>b.value)")
+        )
         assert alphabet.evaluate("el=>el.scrollWidth <= el.clientWidth + 1"), (
             width,
             key,
         )
+    with TTFont(ROOT / "fonts/TintlineMono-Regular.ttf") as font:
+        visible = {
+            chr(n) for n in font.getBestCmap() if n != 32 and chr(n).isprintable()
+        }
+    assert sorted(displayed) == sorted(visible)
+    alphabet.locator('[value="A"]').click()
+    alphabet.locator('[value="B"]').hover()
+    assert page.locator("#specimen").text_content() == "A"
+    page.locator("#copy-glyph").click()
+    assert page.evaluate("window.copied") == "A"
+    alphabet.locator('[value="A"]').press("ArrowRight")
+    assert page.locator("#codepoint").text_content() == "U+0042"
+    assert page.locator("#entity").text_content() == "&#x42;"
+    assert alphabet.locator('[tabindex="0"]').count() == 1
     page.locator("#proof-weight").press("End")
     assert (
         page.locator(".specimen").evaluate("el=>getComputedStyle(el).fontWeight")
@@ -375,6 +394,11 @@ def check(browser, width, url):
     ):
         assert setting in copied
     page.evaluate("window.denyCopy = true")
+    page.locator("#sets [data-set=accents]").click()
+    accent = page.locator(".alphabet button").filter(has_text="◌").first
+    accent.click()
+    page.locator("#copy-glyph").click()
+    assert page.evaluate("getSelection().toString()") == accent.get_attribute("value")
     page.locator("#copy-snippet").click()
     assert page.evaluate("getSelection().toString()") == copied
     if width > 800:

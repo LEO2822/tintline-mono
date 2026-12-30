@@ -317,8 +317,7 @@ function typography() {
   scheduleGutter();
 }
 
-async function copy(element) {
-  const text = element.value ?? element.textContent;
+async function copy(element, text = element.value ?? element.textContent) {
   try {
     await navigator.clipboard.writeText(text);
     showNotice("Copied");
@@ -464,22 +463,82 @@ marks.addEventListener("click", () => {
 
 const proof = document.getElementById("glyphs");
 const alphabet = proof.querySelector(".alphabet");
+const specimen = document.getElementById("specimen");
 const proofWeight = document.getElementById("proof-weight");
 const sets = document.querySelectorAll("[data-set]");
-const samples = {
-  latin: "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 &@#$%/?!*+-_=()<>",
-  accents: "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÜ\nàáâãäåæçèéêëìíîïñòóôõöøùúü\nŁł Ĳĳ Ŀŀ Ĕĕ Ŏŏ Ǯǯ Ǿǿ Ȟȟ ß",
-  cyrillic: "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧ\nабвгдеёжзийклмнопрстуфхцч\nШш Щщ Ъъ Ыы Ьь Ээ Юю Яя Її",
-  symbols: "←↑→↓↔↕↖↗↘↙↩↪↰↱↳↴↵⇤⇥⇧\n∂∆∏∑−√∞∫≈≠≤≥ ⅓⅔⅕⅛⅜⅝⅞\n₹€$£¥₽₱₪₴ ©®™ № ⌦⌧⌫⏎",
-  boxes: "┌─────┬─────┬─────┬─────┐\n│ ░░░ │ ▒▒▒ │ ▓▓▓ │ ███ │\n└─────┴─────┴─────┴─────┘",
+// Every visible character in the font, as hexadecimal code point ranges.
+const characters = {
+  latin: "21-7e",
+  accents:
+    "c0-d6 d8-f6 f8-17f 18f 192 1a0-1a1 1af-1b0 1b7 1cd-1ce 1d3-1d4 1e4-1e9 1ee-1ef 1fe-1ff 218-21b 21e-21f 237 259 292 1e20-1e21 1e80-1e85 1e9e 1ea0-1ef9 a78b-a78c 300-304 306-30c 312 31b 323 326-328 335-338",
+  cyrillic:
+    "400-45f 462-463 46a-46b 472-475 490-493 496-497 49a-49b 4a2-4a3 4ae-4b3 4b6-4b7 4ba-4bb 4c0 4cf 4d8-4d9 4e2-4e3 4e8-4e9 4ee-4ef",
+  symbols:
+    "a1-ac ae-bf d7 f7 2b9 2bb-2bc 2c6-2c8 2d8-2dd 39b 3a9 3bb-3bc 3c0 e3f 2013-2014 2018-201a 201c-201e 2020-2022 2026 2030 2032-2033 2039-203a 2044 2070 2074-2079 2080-2089 20aa 20ac 20b1 20b4 20b9 20bd 2107 2116-2117 2122 2153-2155 215b-215e 2190-2199 219d 21a9-21aa 21b0-21b1 21b3-21b5 21e4-21e5 21e7 2202 2206 220f 2211-2212 221a 221e 222b 2236 2248 2260 2264-2265 2326-2327 232b 23ce 240b-240c 2423 2460-2468 24ea 24ff 25b2-25b3 25b6-25b7 25bc-25bd 25c0-25c1 25ca-25cc 25cf 2776-277e 3003 301c",
+  boxes: "2500-259f",
 };
+let glyph = specimen.textContent;
+
+function expand(ranges) {
+  return ranges.split(" ").flatMap((range) => {
+    const [first, last = first] = range.split("-").map((hex) => Number.parseInt(hex, 16));
+    return Array.from({ length: last - first + 1 }, (_, i) => String.fromCodePoint(first + i));
+  });
+}
+
+function showGlyph(button) {
+  const previous = alphabet.querySelector("[aria-current]");
+  previous?.removeAttribute("aria-current");
+  if (previous) previous.tabIndex = -1;
+  button.setAttribute("aria-current", "true");
+  button.tabIndex = 0;
+  glyph = button.value;
+  const hex = glyph.codePointAt(0).toString(16).toUpperCase();
+  // The plate draws the dotted circle in CSS so a manual copy gets only the mark.
+  specimen.toggleAttribute("data-combining", glyph !== button.textContent);
+  specimen.textContent = glyph;
+  document.getElementById("codepoint").value = `U+${hex.padStart(4, "0")}`;
+  document.getElementById("entity").textContent = `&#x${hex};`;
+}
+
 function showSet(key) {
   for (const button of sets)
     button.setAttribute("aria-pressed", String(button.dataset.set === key));
   alphabet.dataset.set = key;
-  alphabet.textContent = samples[key];
+  alphabet.replaceChildren(
+    ...expand(characters[key]).map((character) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.value = character;
+      button.tabIndex = -1;
+      // Combining marks have no width. Show them on a dotted circle.
+      button.textContent = /\p{M}/u.test(character) ? `\u25cc${character}` : character;
+      button.setAttribute(
+        "aria-label",
+        `${character} U+${character.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`,
+      );
+      return button;
+    }),
+  );
+  alphabet.scrollTop = 0;
+  showGlyph(alphabet.querySelector('[value="&"]') ?? alphabet.firstChild);
 }
+
+function pickGlyph(event) {
+  const button = event.target.closest("button");
+  if (button && button.value !== glyph) showGlyph(button);
+}
+for (const type of ["click", "focusin"]) alphabet.addEventListener(type, pickGlyph);
+alphabet.addEventListener("keydown", (event) => {
+  const columns = getComputedStyle(alphabet).gridTemplateColumns.split(" ").length;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
+  if (!step || event.ctrlKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  alphabet.children[[...alphabet.children].indexOf(event.target) + step]?.focus();
+});
 for (const button of sets) button.addEventListener("click", () => showSet(button.dataset.set));
+document.getElementById("copy-glyph").addEventListener("click", () => copy(specimen, glyph));
+
 function updateProof() {
   document.getElementById("weight-value").value = proofWeight.value;
   if (proofWeight.value !== "400" || proof.style.getPropertyValue("--weight"))

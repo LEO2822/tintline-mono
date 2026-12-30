@@ -646,15 +646,94 @@ input[type="range"]::-moz-range-thumb {
 #weight-value {
   min-width: 3ch;
 }
+.browser {
+  display: grid;
+  gap: 24px;
+}
+.plate {
+  position: relative;
+  height: calc(var(--plate) * 1.1);
+  border-block: 1px solid var(--ink);
+}
+.plate::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - var(--plate) * 0.3);
+  width: calc(var(--plate) * 0.6);
+  border-inline: 1px solid var(--rule);
+}
+.metric {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--plate) * 0.195);
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 11px;
+}
+.metric + .metric {
+  top: calc(var(--plate) * 0.375);
+}
+.metric + .metric + .metric {
+  top: calc(var(--plate) * 0.905);
+}
+.specimen {
+  position: relative;
+  font-family: var(--face, var(--mono));
+  font-size: var(--plate);
+  line-height: 1.1;
+  text-align: center;
+  white-space: pre;
+}
+.specimen[data-combining]::before {
+  content: "◌";
+}
 .vf :is(.specimen, .alphabet, .lookalikes) {
   font-weight: var(--weight);
 }
+.glyph-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 14px;
+}
+.glyph-data button {
+  margin-left: auto;
+}
 .alphabet {
   font-family: var(--face, var(--mono));
-  font-size: calc(var(--w) / 21);
-  white-space: pre-wrap;
+  font-size: calc(var(--w) / 16);
   line-height: 1;
   overflow-wrap: anywhere;
+}
+.alphabet[data-set] {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  /* Safari squeezes automatic rows in a scrolling grid. */
+  grid-auto-rows: calc(var(--w) / 8);
+  align-content: start;
+  max-height: 60vh;
+  overflow: hidden auto;
+  border: solid var(--rule);
+  border-width: 1px 0 1px 1px;
+}
+.alphabet button {
+  min-width: 0;
+  overflow: hidden;
+  border: solid var(--rule);
+  border-width: 0 1px 1px 0;
+}
+.alphabet button:focus-visible {
+  outline-offset: -4px;
+}
+.alphabet button:hover {
+  background: var(--yellow);
+}
+.alphabet [aria-current="true"],
+.alphabet [aria-current="true"]:hover {
+  background: var(--ink);
+  color: var(--paper);
 }
 .lookalikes {
   margin-top: clamp(52px, 7vw, 132px);
@@ -922,6 +1001,22 @@ footer {
     align-items: end;
     gap: 0;
   }
+  .browser {
+    grid-template-columns: calc(var(--c) * 4) calc(var(--c) * 6);
+    gap: 0;
+  }
+  .inspector {
+    padding-right: calc(var(--c) / 2);
+  }
+  .alphabet {
+    font-size: calc(var(--c) / 4);
+  }
+  .alphabet[data-set] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: calc(var(--c) / 2);
+    align-self: start;
+    max-height: calc(var(--plate) * 1.1);
+  }
   .ledger div {
     grid-template-columns: calc(var(--c) * 3) calc(var(--c) * 4) calc(var(--c) * 3);
     gap: 0;
@@ -970,6 +1065,10 @@ footer {
   }
   :is(.samples, #sets) [aria-pressed="true"] {
     text-decoration: underline;
+  }
+  .alphabet [aria-current="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
   }
   .button,
   .snippet {

@@ -248,7 +248,10 @@ paint("Hello, world!", 2);</textarea>
       <section class="glyphs band" id="glyphs" aria-labelledby="glyph-heading">
         <div class="section-head">
           <h2 id="glyph-heading">Glyphs</h2>
-          <p>913 characters from Thin to Black.</p>
+          <p>
+            913 characters from Thin to Black.
+            <span class="js" hidden>Select a character to see its shape and copy it.</span>
+          </p>
         </div>
         <div class="proof-controls js" hidden>
           <fieldset id="sets" aria-label="Character sets">
@@ -264,10 +267,26 @@ paint("Hello, world!", 2);</textarea>
             <output for="proof-weight" id="weight-value">400</output>
           </label>
         </div>
-        <p class="alphabet" aria-live="polite">
-          ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789
-        </p>
-        <p class="lookalikes cells specimen">0O 1lI i!j</p>
+        <div class="browser">
+          <div class="inspector">
+            <div class="plate">
+              <span class="metric" aria-hidden="true">Cap 710</span>
+              <span class="metric" aria-hidden="true">x 530</span>
+              <span class="metric" aria-hidden="true">Base 0</span>
+              <div class="specimen" id="specimen">&amp;</div>
+            </div>
+            <div class="glyph-data js" hidden>
+              <output id="codepoint">U+0026</output>
+              <code id="entity">&amp;#x26;</code>
+              <button type="button" id="copy-glyph" class="line-button">Copy character</button>
+            </div>
+          </div>
+          <section class="alphabet" aria-label="Characters. Use the arrow keys to move.">
+            ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789
+            &amp;@#$%/?!*+-_=()&lt;&gt;
+          </section>
+        </div>
+        <p class="lookalikes cells">0O 1lI i!j</p>
         <p class="lookalikes-note">
           Similar characters keep their own shapes. The zero has a slash and the one has a flag.
         </p>
