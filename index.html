@@ -67,51 +67,58 @@
       </nav>
     </header>
     <main id="top">
-      <section class="hero band" aria-labelledby="title">
-        <div class="stage cells">
-          <h1 id="title">Tintline Mono</h1>
-          <pre id="stack" class="stack tintline" data-language="javascript">   return
-  "return"
-// return</pre>
-          <span class="tag" aria-hidden="true">Keyword</span>
-          <span class="tag" aria-hidden="true">String</span>
-          <span class="tag" aria-hidden="true">Comment</span>
-        </div>
-        <div class="intro">
-          <button
-            type="button"
-            id="marks"
-            class="js"
-            role="switch"
-            aria-checked="true"
-            aria-controls="stack"
-            hidden
-          >
-            <span class="mark-track" aria-hidden="true"></span> Punctuation
-          </button>
-          <p>
-            A monospaced font that colors code without JavaScript.
-            <span class="js" hidden>Try turning off the quotes and slashes.</span>
-          </p>
-          <div class="actions">
-            <a href="downloads/TintlineMono.zip" download
-              >Download the family<svg class="icon" aria-hidden="true"><use href="#down" /></svg></a
-            >
-            <a href="#playground">Type in the code editor</a>
-            <a href="example.html"
-              >Try without JavaScript<svg class="icon" aria-hidden="true">
-                <use href="#external" />
-              </svg></a
-            >
+      <section class="hero" aria-labelledby="title">
+        <h1 id="title" class="sr">Tintline Mono</h1>
+        <div class="poster">
+          <div class="frame" id="poster">
+            <pre class="tintline" data-variable data-highlight="off" aria-hidden="true">Tint()
+"line"
+//Mono</pre>
+            <div class="lens slash coral">
+              <pre
+                class="tintline"
+                data-variable
+                data-language="javascript"
+                aria-hidden="true"
+              >Tint()
+"line"
+//Mono</pre>
+              <span class="slash-label" aria-hidden="true">100</span>
+            </div>
+            <div class="lens slash yellow">
+              <pre
+                class="tintline"
+                data-variable
+                data-language="javascript"
+                aria-hidden="true"
+              >Tint()
+"line"
+//Mono</pre>
+              <span class="slash-label" aria-hidden="true">500</span>
+            </div>
+            <div class="lens slash mint">
+              <pre
+                class="tintline"
+                data-variable
+                data-language="javascript"
+                aria-hidden="true"
+              >Tint()
+"line"
+//Mono</pre>
+              <span class="slash-label" aria-hidden="true">900</span>
+            </div>
           </div>
         </div>
-        <ul class="facts">
-          <li><strong>100 to 900</strong> Variable weight</li>
-          <li><strong>913</strong> Characters</li>
-          <li><strong>7</strong> Color roles</li>
-          <li><strong>6</strong> Palettes</li>
-          <li><strong>Free</strong> Open Font License</li>
-        </ul>
+        <div class="pitch band">
+          <p class="claim">A font that colors code. No&nbsp;JavaScript needed.</p>
+          <p class="hint">
+            Each slash shows the same letters from the same font file in another palette and weight.
+          </p>
+          <a class="cta" href="downloads/TintlineMono.zip" download
+            ><span>Download free</span
+            ><svg class="icon" aria-hidden="true"><use href="#down" /></svg></a
+          >
+        </div>
       </section>
       <section id="tester" class="tester" aria-labelledby="tester-heading">
         <div class="band">
@@ -188,6 +195,43 @@
               </button>
               <label class="check">Color <input id="test-color" type="checkbox" checked></label>
             </div>
+          </div>
+        </div>
+      </section>
+      <section class="rules" id="marks-section" aria-labelledby="rules-heading">
+        <div class="band">
+          <h2 id="rules-heading">One mark changes the rest of the line</h2>
+        </div>
+        <div class="band readings">
+          <div class="readings-text">
+            <h3>Same six letters</h3>
+            <p>A keyword, a string and a comment. The marks around the word decide.</p>
+            <button
+              type="button"
+              id="marks"
+              class="js"
+              role="switch"
+              aria-checked="true"
+              aria-controls="stack"
+              hidden
+            >
+              <span class="mark-track" aria-hidden="true"></span> Punctuation
+            </button>
+          </div>
+          <div class="stage">
+            <pre
+              id="stack"
+              class="stack tintline"
+              data-variable
+              data-language="javascript"
+            >   return
+  "return"
+// return</pre>
+            <ol class="tags" aria-hidden="true">
+              <li class="tag">Keyword</li>
+              <li class="tag">String</li>
+              <li class="tag">Comment</li>
+            </ol>
           </div>
         </div>
       </section>

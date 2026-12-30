@@ -116,6 +116,20 @@ def check_snippets(page):
         page.locator("iframe").evaluate("e=>e.remove()")
 
 
+def lens_gap(page):
+    """Return the largest distance between a letter and its copy in a slash."""
+    return page.evaluate("""() => {
+      const [base, ...copies] = [...document.querySelectorAll('#poster pre')]
+        .map(e => {
+          const range = document.createRange()
+          range.selectNodeContents(e)
+          return range.getBoundingClientRect()
+        })
+      return Math.max(...copies.flatMap(b =>
+        ['left', 'top', 'right', 'bottom'].map(k => Math.abs(b[k] - base[k]))))
+    }""")
+
+
 def check_specimen(page):
     toggle = page.get_by_role("switch", name="Punctuation")
     hero = page.locator("#stack")
@@ -180,6 +194,8 @@ def check_no_script(browser, url):
         ):
             assert page.locator(selector).is_hidden(), selector
         assert page.locator("#stack").is_visible()
+        # The slashes and seven colors are plain markup.
+        assert lens_gap(page) < 0.6
         assert page.locator(".ledger div:visible").count() == 7
         assert page.locator(".masthead [download]").is_visible()
         assert page.locator("#test").is_editable()
