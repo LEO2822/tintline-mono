@@ -8,7 +8,7 @@
 - See [device coverage](reports/devices.md) for what ran on Android, macOS and desktop browsers.
 
 Measurements used an Apple M4 Max on macOS 27.3 arm64 on 29 December 2026 local time.
-The typing tests, paste tests and download sizes use the files in `3fa26f7`. The earlier font and parser timings used `618a6e6`.
+The typing tests, paste tests and download sizes use the files in `e671f3a`. The earlier font and parser timings used `62a40e6`.
 The font files and parser module are unchanged. The syntax comparison also passed on the new build.
 
 ## Difficult syntax
@@ -266,7 +266,7 @@ uv run --locked -m checks.holdout .work/qa-sources --reference .work/GeistMonoHi
 uv run --locked -m checks.examples .work/qa-sources/pygments-2.21.0.tar.gz
 uv run --locked -m checks.comparison .work/GeistMonoHighlight.ttf --archive .work/qa-sources/pygments-2.21.0.tar.gz
 uv run --locked -m checks.continuations .work/browsers .work/uv-cache/archive-v0 .venv --reference .work/GeistMonoHighlight.ttf
-git show 8e3a5e7:fonts/TintlineMono-Regular.ttf > .work/regular-020.ttf
+git show db76731:fonts/TintlineMono-Regular.ttf > .work/regular-020.ttf
 uv run --locked -m checks.holdout .work/qa-sources --all --font .work/regular-020.ttf
 ```
 

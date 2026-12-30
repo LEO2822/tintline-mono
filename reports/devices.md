@@ -69,7 +69,7 @@ It did not use a physical phone, public URL or sync service.
 - [Parser limits](../tests/parser_limits.test.js) exercise all six modes near 65,536 units. Inputs must finish with valid ranges or an explicit fallback.
 - The [distribution checks](../checks/distribution.py) compare archive contents and install the package offline in a temporary consumer project.
 
-A separate clean copy of the release inputs at `7a54905` built offline with Python 3.12.16, Bun 1.5.0 and local dependency caches.
+A separate clean copy of the release inputs at `354c078` built offline with Python 3.12.16, Bun 1.5.0 and local dependency caches.
 It passed the unit tests and the package installation check. All 21 outputs matched the Python 3.15.3 build byte for byte.
 We checked all six download hashes, both distribution hashes, all 18 font ZIP files and all 25 site ZIP files.
 

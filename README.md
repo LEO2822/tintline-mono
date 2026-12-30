@@ -1,16 +1,18 @@
 # Tintline Mono
 
-Tintline Mono colors code in a plain text box or a code block. One font file handles basic highlighting without a script. Text remains editable, searchable and copyable.
+Tintline Mono highlights code in a plain text box or code block. The 48 KB Regular web font works without JavaScript. You can still edit, search and copy the text.
 
-[Playground](index.html) · [Font-only demo](downloads/TintlineMono-demo.html) · [Offline editor](downloads/TintlineMono-live.html) · [Precision editor](downloads/TintlineMono-precision.html) · [Download the family](downloads/TintlineMono.zip) · [Installation guide](INSTALL.md)
+**[Try it live](https://leo2822.github.io/tintline-mono/)** · **[Download the fonts](https://github.com/LEO2822/tintline-mono/releases/download/v0.4.0/TintlineMono.zip)** · [Installation guide](INSTALL.md) · [All downloads](https://github.com/LEO2822/tintline-mono/releases/tag/v0.4.0)
 
-Version 0.4.0 is a local release candidate. It adapts the upright [Geist Mono](source/README.md) outlines. The family adds its own drawings, color palettes and OpenType rules. The work grew out of [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
+Free for personal and commercial use under the [SIL Open Font License](OFL.txt).
 
-**On a phone**, open the [offline editor](downloads/TintlineMono-live.html) with **Multiline** on. Try editing the three lines that say `return "blue";`.
+## Try the same line in three places
+
+Open the [multiline editor](https://leo2822.github.io/tintline-mono/downloads/TintlineMono-live.html) on your phone or desktop. Leave **Multiline** on. Edit the three lines that say `return "blue";`.
 In the Ink palette, the comment stays gray, the code uses pink and green, and the string stays green.
-The local helper remembers which lines belong together. The font alone can lose that context at a line break.
+The optional helper remembers which lines belong together. [Try the font alone](https://leo2822.github.io/tintline-mono/downloads/TintlineMono-demo.html) to see where a line break can change the colors.
 
-For more complex code, tap **Edit** in [Precision](downloads/TintlineMono-precision.html) and leave **Live color** on.
+For more complex code, tap **Edit** in [Precision](https://leo2822.github.io/tintline-mono/downloads/TintlineMono-precision.html) and leave **Live color** on.
 It checks the code when you pause. Tap **Preview** before saving. Both editors work offline and keep your text on the device.
 
 The full Regular web font is 48.0 KB. The variable web font is 81.3 KB. See the [performance and compatibility report](BENCHMARKS.md) for measurements and limits.
@@ -18,11 +20,11 @@ The full Regular web font is 48.0 KB. The variable web font is 81.3 KB. See the 
 | What you need | What to load |
 | --- | --- |
 | Everyday code | One font and `tintline.css` |
-| Nested expressions, JSX or Python template strings | [Open the precision editor](downloads/TintlineMono-precision.html) or [parse during the build](INSTALL.md#use-the-parser-in-a-site-build) with the [standalone module](downloads/tintline-precision.mjs). |
+| Nested expressions, JSX or Python template strings | [Open the precision editor](https://leo2822.github.io/tintline-mono/downloads/TintlineMono-precision.html) or [parse during the build](INSTALL.md#use-the-parser-in-a-site-build) with the [standalone module](https://github.com/LEO2822/tintline-mono/releases/download/v0.4.0/tintline-precision.mjs). |
 | Starred documentation comments | The font recognizes common lines like ` * Read this`. Add `data-comments="doc"` for short lines or other indentation. |
 | Published multiline code | [Generate HTML once](INSTALL.md#keep-multiline-examples-in-color) in JavaScript or Python. No browser script. |
 | Editable multiline code | [Add the local editor helper](INSTALL.md#edit-across-lines) to a text box. |
-| Large pastes | Open the [offline editor](downloads/TintlineMono-live.html). It checks edits in small pieces and can [speed up pastes](INSTALL.md#opt-in-to-faster-pastes) in desktop Chromium. |
+| Large pastes | Open the [offline editor](https://leo2822.github.io/tintline-mono/downloads/TintlineMono-live.html). It checks edits in small pieces and can [speed up pastes](INSTALL.md#opt-in-to-faster-pastes) in desktop Chromium. |
 | Touch screens | [Use live colors while typing](INSTALL.md#preview-on-touch-screens) or tap Preview for a read-only view. |
 
 ## Use it
@@ -35,7 +37,7 @@ The full Regular web font is 48.0 KB. The variable web font is 81.3 KB. See the 
 <pre class="tintline" data-palette="auto">return "return"; // return early</pre>
 ```
 
-For a bundled website, import `tintline-mono/tintline.css` from the installed package. [Keep fonts separate](INSTALL.md#keep-font-downloads-separate) so browsers can fetch them on demand. Add `data-variable` for continuous weight control. For short ASCII-only snippets, use `data-subset="ascii"` to load the smallest font.
+For a bundled website, [download the package](https://github.com/LEO2822/tintline-mono/releases/download/v0.4.0/tintline-mono-0.4.0.tgz) and follow the [package guide](PACKAGE.md). [Keep fonts separate](INSTALL.md#keep-font-downloads-separate) so browsers can fetch them on demand. Add `data-variable` for continuous weight control. For short ASCII-only snippets, use `data-subset="ascii"` to load the smallest font.
 
 On the desktop, install the Regular and Bold TTF files or the Variable TTF. Select **Tintline Mono** or **Tintline Mono VF**. Enable contextual alternates if the app provides that option.
 
@@ -134,6 +136,8 @@ On macOS, run `uv run --locked -m checks.coretext` with a Core Text enabled `hb-
 The [test report](BENCHMARKS.md#reproduce) has the commands for comparing local fonts and testing additional source files. These checks keep the comparison fonts and sample code out of the release.
 
 ## License and credits
+
+Tintline Mono adapts the upright [Geist Mono](source/README.md) outlines and adds new drawings, palettes and OpenType rules. [Shu’s original post](https://x.com/shuding/status/2135014212271550877) and [Better Stack’s video](https://youtu.be/S16NiG5y6sw) about [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/) inspired this project.
 
 Use, study, modify and redistribute the family under the [SIL Open Font License 1.1](OFL.txt). Personal and commercial use are welcome. Include the license when sharing the fonts. Do not sell the fonts by themselves.
 
