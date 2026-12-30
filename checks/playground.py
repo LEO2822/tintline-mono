@@ -115,6 +115,39 @@ def check_snippets(page):
         page.locator("iframe").evaluate("e=>e.remove()")
 
 
+def check_specimen(page):
+    toggle = page.get_by_role("switch", name="Punctuation")
+    hero = page.locator("#stack")
+    marked = hero.text_content()
+    assert marked.splitlines() == ["   return", '  "return"', "// return"]
+    toggle.click()
+    assert toggle.get_attribute("aria-checked") == "false"
+    assert hero.text_content().splitlines() == ["   return", "   return ", "   return"]
+    assert page.locator(".tag").all_text_contents() == ["Keyword"] * 3
+    toggle.press("Space")
+    assert toggle.get_attribute("aria-checked") == "true"
+    assert hero.text_content() == marked
+    assert page.locator(".tag").all_text_contents() == ["Keyword", "String", "Comment"]
+
+
+def check_no_script(browser, url):
+    page = browser.new_page(
+        java_script_enabled=False, viewport={"width": 360, "height": 800}
+    )
+    try:
+        page.goto(url)
+        for selector in (
+            "#marks",
+            "#sets",
+        ):
+            assert page.locator(selector).is_hidden(), selector
+        assert page.locator("#stack").is_visible()
+        assert page.locator(".masthead [download]").is_visible()
+        assert page.locator("#code").is_editable()
+    finally:
+        page.close()
+
+
 def check(browser, width, url):
     page = browser.new_page(viewport={"width": width, "height": 850})
     page.set_default_timeout(8000)
@@ -313,6 +346,7 @@ def check(browser, width, url):
           lines.textContent.split('\\n').length < 30 &&
           Math.abs(lines.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) < 2
     }"""), (browser.version, width)
+    check_specimen(page)
     for key in ["accents", "cyrillic", "symbols", "boxes", "latin"]:
         button = page.locator(f"#sets [data-set={key}]")
         button.click()
@@ -360,6 +394,7 @@ def main():
             browser = engine.launch()
             try:
                 check_strict(browser, url)
+                check_no_script(browser, url)
                 check_touch(browser, ROOT / "index.html", playground=True)
                 check_history(browser, ROOT)
                 for width in (1440, 768, 390, 320):

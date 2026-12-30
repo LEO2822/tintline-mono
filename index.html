@@ -8,6 +8,7 @@
       name="description"
       content="Try Tintline Mono, a free monospaced font that colors code as you type. Download desktop and web fonts for personal or commercial work."
     >
+    <meta name="theme-color" content="#f2efe6">
     <link rel="icon" href="mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="tintline.css">
     <link rel="stylesheet" href="tintline-live.css">
@@ -28,46 +29,72 @@
       <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></symbol>
     </svg>
     <header class="masthead">
-      <nav class="wrap" aria-label="Main">
+      <nav class="band" aria-label="Main">
         <a class="brand" href="#top" aria-label="Tintline home">
-          <svg aria-hidden="true" viewBox="0 0 40 28">
-            <path d="M0 28 10 0h7L7 28Zm11.5 0 10-28h7l-10 28ZM23 28 33 0h7L30 28Z" />
-          </svg>
-          Tintline
+          <img src="mark.svg" alt="" width="32" height="32">Tintline
         </a>
         <div class="nav-links">
-          <a href="#playground">Playground</a>
-          <a href="#glyphs">Glyphs</a>
-          <a href="#install">Install</a>
+          <a href="#playground">Editor</a><a href="#glyphs">Glyphs</a><a href="#install">Install</a>
         </div>
         <a class="button" href="downloads/TintlineMono.zip" download
-          ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download font</a
+          ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download</a
         >
       </nav>
     </header>
-    <main id="top" class="wrap">
-      <section class="hero" aria-labelledby="title">
-        <div class="display">
+    <main id="top">
+      <section class="hero band" aria-labelledby="title">
+        <div class="stage cells">
           <h1 id="title">Tintline Mono</h1>
-          <svg class="spectrum" viewBox="0 0 244 102" aria-hidden="true">
-            <path fill="#ff6043" d="M0 102 36 0h30L30 102Z" />
-            <path fill="#ffac26" d="M35.6 102 71.6 0h30l-36 102Z" />
-            <path fill="#e6d940" d="M71.2 102 107.2 0h30l-36 102Z" />
-            <path fill="#3cbb86" d="M106.8 102 142.8 0h30l-36 102Z" />
-            <path fill="#4599f5" d="M142.4 102 178.4 0h30l-36 102Z" />
-            <path fill="#9566ed" d="M178 102 214 0h30l-36 102Z" />
-          </svg>
+          <pre id="stack" class="stack tintline" data-language="javascript">   return
+  "return"
+// return</pre>
+          <span class="tag" aria-hidden="true">Keyword</span>
+          <span class="tag" aria-hidden="true">String</span>
+          <span class="tag" aria-hidden="true">Comment</span>
         </div>
-        <div class="subhead">
-          <p>A monospaced font with syntax highlighting built in.</p>
-          <a class="plain-link" href="example.html"
-            >Try without JavaScript<svg class="icon" aria-hidden="true">
-              <use href="#external" />
-            </svg></a
+        <div class="intro">
+          <button
+            type="button"
+            id="marks"
+            class="js"
+            role="switch"
+            aria-checked="true"
+            aria-controls="stack"
+            hidden
           >
+            <span class="mark-track" aria-hidden="true"></span> Punctuation
+          </button>
+          <p>
+            A monospaced font that colors code without JavaScript.
+            <span class="js" hidden>Try turning off the quotes and slashes.</span>
+          </p>
+          <div class="actions">
+            <a href="downloads/TintlineMono.zip" download
+              >Download the family<svg class="icon" aria-hidden="true"><use href="#down" /></svg></a
+            >
+            <a href="#playground">Type in the code editor</a>
+            <a href="example.html"
+              >Try without JavaScript<svg class="icon" aria-hidden="true">
+                <use href="#external" />
+              </svg></a
+            >
+          </div>
         </div>
+        <ul class="facts">
+          <li><strong>100 to 900</strong> Variable weight</li>
+          <li><strong>913</strong> Characters</li>
+          <li><strong>7</strong> Color roles</li>
+          <li><strong>6</strong> Palettes</li>
+          <li><strong>Free</strong> Open Font License</li>
+        </ul>
       </section>
-      <section id="playground" class="playground" aria-label="Editable playground" data-theme="ink">
+      <section
+        id="playground"
+        class="playground band"
+        aria-label="Editable playground"
+        data-theme="ink"
+      >
+        <h2>Code editor</h2>
         <div class="editor-top js" hidden>
           <fieldset class="samples" aria-label="Example code">
             <button type="button" data-example="js" aria-pressed="true">JavaScript</button>
@@ -180,8 +207,8 @@ paint("Hello, world!", 2);</textarea>
           </div>
           <div class="switches">
             <label class="switch">
-              <span>Highlighting</span><span aria-hidden="true">Color</span>
-              <input id="highlight" type="checkbox" aria-label="Highlighting" checked>
+              Highlighting
+              <input id="highlight" type="checkbox" checked>
             </label>
             <label class="switch" id="live-option" hidden>
               Multiline
@@ -194,67 +221,102 @@ paint("Hello, world!", 2);</textarea>
           </div>
         </div>
         <div class="notice" id="notice" role="status"></div>
-      </section>
-      <div class="caption">
-        <p id="editor-note">Type or paste code above. Everything stays in your browser.</p>
-        <div class="editor-links">
-          <a
-            class="plain-link"
-            href="downloads/TintlineMono-live.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open the offline editor in a new tab"
-            >Open the offline editor<svg class="icon" aria-hidden="true">
-              <use href="#external" />
-            </svg></a
-          >
-          <a
-            href="downloads/TintlineMono-precision.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open the precision editor in a new tab"
-            >Try the precision editor</a
-          >
-          <a href="#inside">How it works ↓</a>
+        <div class="caption">
+          <p id="editor-note">Type or paste code above. Everything stays in your browser.</p>
+          <div class="editor-links">
+            <a
+              class="plain-link"
+              href="downloads/TintlineMono-live.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open the offline editor in a new tab"
+              >Open the offline editor<svg class="icon" aria-hidden="true">
+                <use href="#external" />
+              </svg></a
+            >
+            <a
+              href="downloads/TintlineMono-precision.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open the precision editor in a new tab"
+              >Try the precision editor</a
+            >
+            <a href="#inside">How it works</a>
+          </div>
         </div>
-      </div>
-      <section class="section" id="glyphs" aria-labelledby="glyph-heading">
+      </section>
+      <section class="glyphs band" id="glyphs" aria-labelledby="glyph-heading">
         <div class="section-head">
           <h2 id="glyph-heading">Glyphs</h2>
-          <p>913 characters from Thin to Black. Each fixed-width cell is 60% of the font size.</p>
-        </div>
-        <div class="specimen">
-          <span>0O</span><span>1lI</span><span>i!j</span><span>{ }</span><span>[ ]</span
-          ><span>.,;</span>
+          <p>913 characters from Thin to Black.</p>
         </div>
         <div class="proof-controls js" hidden>
-          <fieldset id="sets" aria-label="Character samples">
+          <fieldset id="sets" aria-label="Character sets">
             <button type="button" data-set="latin" aria-pressed="true">Latin</button>
             <button type="button" data-set="accents" aria-pressed="false">Accents</button>
             <button type="button" data-set="cyrillic" aria-pressed="false">Cyrillic</button>
             <button type="button" data-set="symbols" aria-pressed="false">Symbols</button>
             <button type="button" data-set="boxes" aria-pressed="false">Boxes</button>
           </fieldset>
-          <label for="proof-weight">
-            Weight
+          <label class="slider"
+            >Weight
             <input type="range" min="100" max="900" value="400" id="proof-weight">
             <output for="proof-weight" id="weight-value">400</output>
           </label>
         </div>
         <p class="alphabet" aria-live="polite">
-          ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789
-          &amp;@#$%/?!*+-_=()&lt;&gt;
+          ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789
+        </p>
+        <p class="lookalikes cells specimen">0O 1lI i!j</p>
+        <p class="lookalikes-note">
+          Similar characters keep their own shapes. The zero has a slash and the one has a flag.
         </p>
       </section>
-      <section class="section" id="inside" aria-labelledby="inside-heading">
+      <section class="inside band" id="inside" aria-labelledby="inside-heading">
         <div class="section-head">
           <h2 id="inside-heading">How it works</h2>
           <p>
-            OpenType rules read nearby characters. The same word can take three colors without
-            changing the text.
+            OpenType rules read nearby characters. Then they swap each letter for a copy that points
+            to one of seven palette colors.
           </p>
         </div>
-        <pre class="tintline roles" data-palette="clay">return "return"; // return</pre>
+        <dl class="ledger">
+          <div>
+            <dt><span>0</span> Keyword</dt>
+            <dd class="tintline" data-language="javascript">return</dd>
+            <dd class="why">A word from the language list</dd>
+          </div>
+          <div>
+            <dt><span>1</span> String</dt>
+            <dd class="tintline" data-language="javascript">"mint"</dd>
+            <dd class="why">Between matching quotes</dd>
+          </div>
+          <div>
+            <dt><span>2</span> Comment</dt>
+            <dd class="tintline" data-language="javascript">// note</dd>
+            <dd class="why">From two slashes to the end of the line</dd>
+          </div>
+          <div>
+            <dt><span>3</span> Number</dt>
+            <dd class="tintline" data-language="javascript">0xFF6A4D</dd>
+            <dd class="why">Decimal, hex, octal and binary</dd>
+          </div>
+          <div>
+            <dt><span>4</span> Call</dt>
+            <dd class="tintline" data-language="javascript">paint()</dd>
+            <dd class="why">A name before a parenthesis</dd>
+          </div>
+          <div>
+            <dt><span>5</span> Type</dt>
+            <dd class="tintline" data-language="javascript">String</dd>
+            <dd class="why">A known type name</dd>
+          </div>
+          <div>
+            <dt><span>6</span> Value</dt>
+            <dd class="tintline" data-language="javascript">true</dd>
+            <dd class="why">A literal such as true or null</dd>
+          </div>
+        </dl>
         <div class="details">
           <p>
             <strong>One font file</strong>The font draws each color from a built-in palette. No
@@ -265,12 +327,12 @@ paint("Hello, world!", 2);</textarea>
             lines. For large pastes in desktop Chromium, open the offline editor.
           </p>
           <p>
-            <strong>Try the difference</strong>Turn off Multiline to see where the font loses
-            context. Complex syntax can still fool both modes.
+            <strong>Try the difference</strong>Turn off Multiline in the code editor to see where
+            the font loses context. Complex syntax can still fool both modes.
           </p>
         </div>
       </section>
-      <section class="section" id="install" aria-labelledby="install-heading">
+      <section class="install band" id="install" aria-labelledby="install-heading">
         <div class="section-head">
           <h2 id="install-heading">Install</h2>
           <p>
@@ -278,6 +340,9 @@ paint("Hello, world!", 2);</textarea>
             <a href="OFL.txt">SIL Open Font License 1.1</a>.
           </p>
         </div>
+        <a class="big-download" href="downloads/TintlineMono.zip" download
+          >Download family<span>ZIP</span></a
+        >
         <div class="install-layout">
           <div>
             <h3>On the web</h3>
@@ -313,11 +378,7 @@ paint("Hello, world!", 2);</textarea>
             </p>
           </div>
           <div class="downloads">
-            <a class="button" href="downloads/TintlineMono.zip" download
-              ><svg class="icon" aria-hidden="true"><use href="#down" /></svg>Download family<span
-                >ZIP</span
-              ></a
-            >
+            <h3>Single files</h3>
             <a href="fonts/TintlineMono-Regular.woff2" download
               >Regular<span>WOFF2 · 48.0 KB</span></a
             >
@@ -350,13 +411,24 @@ paint("Hello, world!", 2);</textarea>
         </div>
       </section>
     </main>
-    <footer class="wrap">
-      <span
-        >Tintline Mono v0.4.0 · <a href="https://github.com/LEO2822/tintline-mono">GitHub</a></span
-      ><span
-        >Based on <a href="https://github.com/vercel/geist-font">Geist Mono</a> · Inspired by
-        <a href="https://geist-mono-highlight.vercel.app/">Geist Mono Highlight</a></span
-      >
+    <footer class="band">
+      <p class="signoff" aria-hidden="true">Tintline Mono</p>
+      <div class="credits">
+        <svg class="trio" aria-hidden="true" viewBox="0 0 40 28">
+          <path fill="#fa786c" d="M0 28 10 0h7L7 28Z" />
+          <path fill="#ffdf66" d="m11.5 28 10-28h7l-10 28Z" />
+          <path fill="#88ddbb" d="M23 28 33 0h7L30 28Z" />
+        </svg>
+        <span
+          >Tintline Mono v0.4.0<br><a href="https://github.com/LEO2822/tintline-mono"
+            >GitHub</a
+          ></span
+        >
+        <span
+          >Based on <a href="https://github.com/vercel/geist-font">Geist Mono</a><br>Inspired by
+          <a href="https://geist-mono-highlight.vercel.app/">Geist Mono Highlight</a></span
+        >
+      </div>
     </footer>
   </body>
 </html>

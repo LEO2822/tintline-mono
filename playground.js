@@ -416,7 +416,7 @@ const dot: Pixel = {
   opacity: 0.75,
 };`;
   if (code.value === code.defaultValue) code.value = examples.js;
-}
+} else if (window.matchMedia("(min-width:1000px)").matches) size.value = "22";
 if (!live) comments.js = "doc";
 code.dataset.comments = comments[current];
 theme();
@@ -430,6 +430,36 @@ window.addEventListener("pageshow", () => {
     typography();
     if (!preview.hidden) previewMode(true);
   }, 0);
+});
+
+function setWeight(section, value) {
+  section.style.setProperty("--weight", value);
+  if (section.classList.contains("vf") || section.hasAttribute("aria-busy")) return;
+  // Keep Regular on screen while the variable font loads.
+  const face = '1em "Tintline Mono VF"';
+  if (document.fonts.check(face)) {
+    section.classList.add("vf");
+    return;
+  }
+  section.setAttribute("aria-busy", "true");
+  document.fonts
+    .load(face)
+    .then(() => section.classList.add("vf"))
+    .catch(() => showNotice("Variable font unavailable. Showing Regular."))
+    .finally(() => section.removeAttribute("aria-busy"));
+}
+
+const stack = document.getElementById("stack");
+const marks = document.getElementById("marks");
+const tags = document.querySelectorAll(".tag");
+const marked = stack.textContent;
+const roles = [...tags].map((tag) => tag.textContent);
+marks.addEventListener("click", () => {
+  const plain = stack.textContent === marked;
+  // Replace each mark with a space so the word stays in its columns.
+  stack.textContent = plain ? marked.replace(/["/]/g, " ") : marked;
+  for (const [i, tag] of tags.entries()) tag.textContent = plain ? roles[0] : roles[i];
+  marks.setAttribute("aria-checked", String(!plain));
 });
 
 const proof = document.getElementById("glyphs");
@@ -450,9 +480,16 @@ function showSet(key) {
   alphabet.textContent = samples[key];
 }
 for (const button of sets) button.addEventListener("click", () => showSet(button.dataset.set));
-proofWeight.addEventListener("input", () => {
-  proof.style.setProperty("--proof-font", '"Tintline Mono VF", monospace');
-  proof.style.setProperty("--proof-weight", proofWeight.value);
+function updateProof() {
   document.getElementById("weight-value").value = proofWeight.value;
-});
+  if (proofWeight.value !== "400" || proof.style.getPropertyValue("--weight"))
+    setWeight(proof, proofWeight.value);
+}
+proofWeight.addEventListener("input", updateProof);
 showSet("latin");
+updateProof();
+window.addEventListener("pageshow", () => {
+  setTimeout(() => {
+    updateProof();
+  }, 0);
+});
